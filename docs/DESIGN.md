@@ -63,6 +63,9 @@ score    = round(1000 * quality) + round(100 * speed * quality)   // max 1100
 ```
 
 - Identical formula and caps across all three modes → cross-mode comparability.
+- **Generator changes are part of the daily contract**: after launch, any change to a
+  generator's output must be date-gated (old algorithm before the cutover date, new after),
+  or mixed app versions would disagree about "today's board".
 - parTime derives from par size (same curve everywhere), so harder boards allow more time.
 - Worlds, levels, and cosmetics NEVER enter the formula. Reactivity is cosmetic by law.
 - Daily Combined leaderboard = sum of the day's three mode scores (max 3300).

@@ -148,6 +148,15 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(a.wheelLetters == b.wheelLetters)
         #expect(a.placements == b.placements)
     }
+
+    @Test(arguments: [UInt64(3), 99, 12345, 777, 424242])
+    func gridsCarryAnOnRamp(seed: UInt64) {
+        // The user-facing difficulty contract: every wheel crossword includes
+        // short words, not just the long anchors.
+        let puzzle = WheelPuzzle.generate(seed: seed, dictionary: dict)
+        let shorts = puzzle.placements.filter { $0.word.count <= 4 }
+        #expect(shorts.count >= 2, "seed \(seed): grid lacks 3–4 letter on-ramp words")
+    }
 }
 
 @Suite struct SearchTests {

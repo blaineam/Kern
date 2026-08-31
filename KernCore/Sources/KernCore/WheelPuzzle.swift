@@ -65,11 +65,17 @@ public struct WheelPuzzle: Sendable {
         rng: inout SplitMix64,
         minimumPlaced: Int = 4
     ) -> WheelPuzzle? {
-        // Grid candidates: longest-first keeps the crossword meaty; the base
-        // word always anchors. Deterministic order = deterministic puzzle.
-        let candidates = buildable
-            .filter { $0.count >= 4 && $0 != base }
+        // Grid candidates: shorts place FIRST so the crossword lands as one
+        // long anchor (the base) over a bed of 3–4 letter words — the on-ramp.
+        // Longer words fill whatever slots remain. Deterministic order =
+        // deterministic puzzle.
+        let shorts = buildable
+            .filter { ($0.count == 3 || $0.count == 4) && $0 != base }
+            .sorted { ($0.count, $0) < ($1.count, $1) }
+        let longs = buildable
+            .filter { $0.count >= 5 && $0 != base }
             .sorted { ($1.count, $1) < ($0.count, $0) }
+        let candidates = shorts + longs
 
         var grid = [Point: Character]()
         // Directions already occupying each cell — a legal crossing shares a
@@ -111,7 +117,7 @@ public struct WheelPuzzle: Sendable {
 
         place(base, at: Point(0, 0), across: true)
 
-        let targetCount = 6
+        let targetCount = 7
         for word in candidates where placements.count < targetCount {
             var done = false
             for placed in placements where !done {
