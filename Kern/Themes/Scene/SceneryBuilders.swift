@@ -723,7 +723,8 @@ enum SceneryBuilders {
         return s
     }
 
-    // MARK: - Snowfall: bright hill bands, dark pines, cabin with a lit window
+    // MARK: - Snowfall: bright hill bands, dark pines, cabin with a lit window,
+    // eave lights, and a decorated tree with a twinkling star
 
     private static func snowfall(_ world: World, _ size: CGSize) -> WorldScenery {
         let w = Double(size.width)
@@ -774,6 +775,57 @@ enum SceneryBuilders {
                               width: cabinHeight * 0.26, height: cabinHeight * 0.22))
         s.mid.append(.init(path: window, color: world.accent.mix(with: world.tileFace, by: 0.35),
                            alpha: 0.95, parallax: 4, phase: 1.6))
+        // A decorated tree beside the cabin: star on top, fairy lights on the tiers,
+        // and a string of lights along both eaves.
+        let treeBase = CGPoint(x: 0.585 * w, y: 0.868 * h)
+        let treeHeight = 0.095 * h
+        var tree = Path()
+        pine(into: &tree, base: treeBase, height: treeHeight, width: treeHeight * 0.56)
+        s.mid.append(.init(path: tree, color: world.backgroundTop.mix(with: world.tileInk, by: 0.3),
+                           alpha: 0.9, parallax: 4, phase: 1.6))
+        let bulb = max(1.1, 0.017 * treeHeight)
+        var redLights = Path()
+        var warmLights = Path()
+        let treeSpots: [(dx: Double, dy: Double)] = [
+            (-0.225, 0.12), (0.10, 0.14), (0.225, 0.12),
+            (-0.17, 0.38), (0.06, 0.40), (0.17, 0.38),
+            (-0.115, 0.64), (0.115, 0.64),
+        ]
+        for (i, spot) in treeSpots.enumerated() {
+            let c = CGPoint(x: treeBase.x + spot.dx * treeHeight, y: treeBase.y - spot.dy * treeHeight)
+            let dot = CGRect(x: c.x - bulb, y: c.y - bulb, width: bulb * 2, height: bulb * 2)
+            if i.isMultiple(of: 2) { redLights.addEllipse(in: dot) } else { warmLights.addEllipse(in: dot) }
+        }
+        let eaveLeft = CGPoint(x: cabinBase.x - cabinHeight * 1.30, y: cabinBase.y - cabinHeight * 0.60)
+        let eaveRight = CGPoint(x: cabinBase.x + cabinHeight * 1.30, y: cabinBase.y - cabinHeight * 0.60)
+        let peak = CGPoint(x: cabinBase.x, y: cabinBase.y - cabinHeight)
+        var eaveIndex = 0
+        for edge in [(eaveLeft, peak), (peak, eaveRight)] {
+            for t in [0.22, 0.5, 0.78] {
+                let c = CGPoint(x: edge.0.x + (edge.1.x - edge.0.x) * t,
+                                y: edge.0.y + (edge.1.y - edge.0.y) * t + cabinHeight * 0.07)
+                let dot = CGRect(x: c.x - bulb, y: c.y - bulb, width: bulb * 2, height: bulb * 2)
+                if eaveIndex.isMultiple(of: 2) { redLights.addEllipse(in: dot) } else { warmLights.addEllipse(in: dot) }
+                eaveIndex += 1
+            }
+        }
+        s.mid.append(.init(path: redLights, color: world.accent, alpha: 0.95, parallax: 4, phase: 1.6))
+        s.mid.append(.init(path: warmLights, color: world.accent.mix(with: world.tileFace, by: 0.62),
+                           alpha: 0.95, parallax: 4, phase: 1.6))
+        let starCenter = CGPoint(x: treeBase.x, y: treeBase.y - treeHeight * 1.10)
+        let starR = treeHeight * 0.085
+        var star = Path()
+        star.move(to: CGPoint(x: starCenter.x, y: starCenter.y - starR))
+        star.addLine(to: CGPoint(x: starCenter.x + starR * 0.32, y: starCenter.y - starR * 0.32))
+        star.addLine(to: CGPoint(x: starCenter.x + starR, y: starCenter.y))
+        star.addLine(to: CGPoint(x: starCenter.x + starR * 0.32, y: starCenter.y + starR * 0.32))
+        star.addLine(to: CGPoint(x: starCenter.x, y: starCenter.y + starR))
+        star.addLine(to: CGPoint(x: starCenter.x - starR * 0.32, y: starCenter.y + starR * 0.32))
+        star.addLine(to: CGPoint(x: starCenter.x - starR, y: starCenter.y))
+        star.addLine(to: CGPoint(x: starCenter.x - starR * 0.32, y: starCenter.y - starR * 0.32))
+        star.closeSubpath()
+        s.mid.append(.init(path: star, color: world.accent.mix(with: world.tileFace, by: 0.75),
+                           alpha: 0.98, parallax: 4, phase: 1.6))
         s.near.append(.init(path: ridgePath(seed: 0x5904_0003, width: w, height: h,
                                             baseY: 0.935 * h, amplitude: 0.020 * h, bumps: 5),
                             color: world.tileFace.mix(with: world.backgroundBottom, by: 0.30),
@@ -783,6 +835,9 @@ enum SceneryBuilders {
                                  radius: 0.035 * m,
                                  color: world.accent.mix(with: world.tileFace, by: 0.3),
                                  alpha: 0.32, pulse: 0.10, rate: 1.3))
+        s.nearGlows.append(.init(center: starCenter, radius: 0.028 * m,
+                                 color: world.accent.mix(with: world.tileFace, by: 0.45),
+                                 alpha: 0.34, pulse: 0.16, rate: 1.7))
         return s
     }
 

@@ -17,7 +17,9 @@ Kern is born: a word game about handling letters with care.
 - **Thirteen worlds**: eight evergreen (Ocean, Sunset, Forest, Desert, Library, Park, River,
   Print Shop) plus five seasonal that appear automatically on the calendar (Autumn, Halloween,
   Harvest, Snowfall, Midnight). Each carries its own palette, tile material, music identity,
-  and a curated resonance vocabulary — 894 words, every one validated playable.
+  and a curated resonance vocabulary — 894 words, every one validated playable. Snowfall
+  dresses for the season: a decorated tree with a twinkling star beside the cabin, and
+  string lights along the eaves.
 - **App shell**: world-of-the-day home, world picker (seasonals surface in season),
   screenshot-route launch argument (`-KernLaunchRoute`), Game Center auth (mirror-only),
   MillerKit rating/about, generated app icon.
