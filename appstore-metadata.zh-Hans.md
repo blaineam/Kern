@@ -5,49 +5,48 @@
      source-hashes: name=f9d1870354fe subtitle=56eda48e79fd description=76a650c113e1 keywords=9b54486ed666 promotional_text=ab111c7951c0 whats_new=00766a9a2ae3 -->
 
 ## name
-Kern 单词谜题
+Kern Word Puzzles
 
 ## subtitle
-三个游戏 一场公平的胜利
+三种玩法，一个公平分数
 
 ## description
-Kern是一款关于谨慎处理字母的文字游戏。三种玩法，一个公平的排行榜，以及对你找到的单词做出反应的生动世界。
+Kern 是一款关于「以匠心待字母」的文字游戏。三种玩法，一个公平的排行榜，以及会回应你所拼单词的活的世界。
 
-没有广告，永远没有。没有订阅，没有账户，没有跟踪——一个价格，完整游戏。
+永无广告。没有订阅、没有账号、没有追踪——一个价格，完整游戏。
 
 三种模式，一个分数：
 
-轮盘——滑动字母轮来拼词，填满迷你填字游戏。额外单词库作为奖励发现。
-搜索——经典的单词搜索，带点变数：每个隐藏的单词属于你所在的世界。海洋板藏着海洋单词。
-链——拖动任何路径穿过相邻字母，构建你自己的单词。板上藏着你想不到的更多。
+Wheel——在字母转盘上滑动拼词，填满迷你填字网格。多拼出的真实单词计为奖励。
+Search——经典找词游戏加一个巧思：每个隐藏单词都属于你所在的世界。海洋棋盘里藏的是海的词汇。
+Chain——在相邻字母间任意划出路径，拼出属于你的单词。棋盘里藏着比你想象更多的词。
 
-每个谜题都有一个计算出的标准得分，你的分数是你对标准得分的质量以及速度加成——每种模式、每种世界、每层级都使用相同的公式。任何主题或设定都无法带来分数。这就是为什么每日排行榜只是一场竞争，而不是三场。
+每个谜题都带有计算出的标准分，你的得分是达成度加速度奖励——所有模式、所有世界、所有关卡都用同一条公式。任何主题或设置都买不到分数。正因如此，每日排行榜是一场比赛，而不是三场。
 
-世界会回应：
+会回应的世界：
 
-在海洋、日落、森林、沙漠、图书馆、公园、河流或打印店中玩耍。每个世界都有自己的光芒，自己的方块，以及自己生成的音乐——它会倾听。长单词会向板面发出脉冲。连续得分构建世界的能量。当你找到属于世界的单词——海洋中的珊瑚，图书馆中的目录——世界会用特别的东西回应。
+在海洋、日落、森林、沙漠、图书馆、公园、河流或印刷坊中游玩。每个世界都有自己的光线、方块和实时生成的音乐——而且它在倾听。长单词会在棋盘上激起波纹。连击会积蓄世界的能量。当你拼出属于这个世界的词，世界会以特别的方式回应你。
 
-季节性世界按其日历自动到来：秋季、万圣节、收获季、雪落季和午夜新年。无需下载，无需加入活动——它们在季节到来时自然出现。
+季节世界按自己的日历到来：秋日、万圣夜、丰收、落雪，以及新年的午夜。无需下载、无需报名活动——季节到了，它们就出现。
 
-每日Kern：
+每日 Kern：
 
-每种模式每天一个种子谜题——地球上所有人使用相同的板，由你的设备计算。在游戏中心每日排行榜上公平比较，或在任何世界无限免费玩谜题。
+每天每个模式一个谜题——全世界的玩家在同一副棋盘上，由你的设备本地计算。在 Game Center 每日排行榜上公平较量，或在任何世界里无限畅玩自由谜题。
 
-安静的方式构建：
+安静的做法：
 
-没有账户。没有广告。没有订阅。没有数据收集——除了你选择发布的游戏中心得分，其他一切都不离开你的设备。完全离线运行，在iPhone和iPad上，任何窗口大小都适用。音乐在设备上生成，所以两次会话的音效不同。
+没有账号。没有广告。没有订阅。不收集数据——除了你主动发布的 Game Center 分数，任何东西都不会离开你的设备。iPhone 与 iPad 全面支持，任意窗口大小，完全离线。
 
-一个价格，完整游戏。谨慎处理你的字母。
+一个价格，整个游戏。以匠心待你的字母。
 
 ## keywords
-word puzzle search crossword daily leaderboard offline relaxing spelling brain letters game
+单词,益智,找词,填字,每日,排行榜,离线,放松,大脑,字母,游戏
 
 ## promotional_text
-三个字游戏，公平分数，现实世界反应。每日谜题，游戏中心，完全离线。没有广告，永远没有。  
-• 远程存储，避风港，阿里，阿里助手，萨米，潘诺Owl，Blip，Glint，Tilebreak，Tri-Add，Zap，Embr，Mi Speaks，Revela，Ridgeshot，SightQuick，Pinline，Luma Editor，Wise Flyer，DeepSi，Doppel，Time Portal，Space Inspector，Git Mirror，剧院，rclone，WebDAV，SFTP，SMB，Samba，FTP，S3，FSKit，Dropbox，Google Drive，OneDrive，pCloud，Box，Mega，Backblaze B2，Azure Files，Azure Blob Storage，Google Cloud Storage，Nextcloud，Seafile，iPhone，iPad，Mac，Apple TV，Apple Watch，Apple Silicon，Finder，Files，Spotlight，Time Machine，家庭共享，游戏中心，iCloud Keychain，App Store，快捷方式，App 意图，QuickLook，Face ID，Touch ID
+三种文字玩法，一个公平分数。世界会回应你拼出的每个词。每日谜题、Game Center、完全离线。永无广告。
 
 ## whats_new
-1.0.0 — Kern上线：轮盘、搜索、链条，一个公平的每日排行榜，十三个反应世界（五个季节），生成音乐，全离线玩。
+1.0.0 — Kern 登场：Wheel、Search、Chain 三种模式共享一个公平的每日排行榜，十三个会回应的世界（五个季节限定），实时生成的音乐，完全离线可玩。
 
 ## marketing_url
 https://wemiller.com/apps/kern/

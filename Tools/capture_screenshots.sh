@@ -52,6 +52,9 @@ for entry in "${DEVICES[@]}"; do
     # Kern scenes need several launch arguments (route + world pin + staged
     # solves), so launch directly instead of cap_launch's single-route form.
     kern_launch() {
+        # Per-scene hygiene: a foreign app surfacing between scenes plants a
+        # "back to app" breadcrumb the OCR guard rejects.
+        cap_terminate_foreign "$UDID" "$BUNDLE_ID"
         xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
         xcrun simctl launch "$UDID" "$BUNDLE_ID" "$@" >/dev/null
         sleep 5   # boards generate + scenery settles
