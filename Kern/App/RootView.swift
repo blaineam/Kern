@@ -147,10 +147,26 @@ struct RootView: View {
 
 struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @AppStorage("kern.music.enabled") private var musicEnabled = true
 
     var body: some View {
         NavigationStack {
             Form {
+                Section {
+                    Toggle(isOn: $musicEnabled) {
+                        Text("Music")
+                    }
+                    Button {
+                        Tutorial.reset()
+                        dismiss()
+                    } label: {
+                        Text("Replay the tutorial")
+                    }
+                } header: {
+                    Text("Game")
+                } footer: {
+                    Text("Music is generated on your device — no two sessions sound the same.")
+                }
                 LoveThisAppSection(app: .kern)
                 AboutSection(app: .kern)
             }
