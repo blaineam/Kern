@@ -56,16 +56,14 @@ struct SearchPlayView: View {
     }
 
     private var foundWords: Set<String> {
-        Set(placementWords.filter { session.found.contains($0) })
+        Set(session.found.map(\.word))
     }
 
     private var foundPlacements: [SearchPuzzle.Placement] {
-        puzzle.placements.filter { session.found.contains($0.word) }
+        puzzle.placements.filter { foundWords.contains($0.word) }
     }
 
-    private var earnedPoints: Int {
-        foundWords.reduce(0) { $0 + Scoring.points(forLength: $1.count) }
-    }
+    private var earnedPoints: Int { session.earnedPoints }
 
     // MARK: - Header
 
@@ -236,7 +234,7 @@ struct SearchPlayView: View {
     }
 
     private func chip(for word: String) -> some View {
-        let isFound = session.found.contains(word)
+        let isFound = foundWords.contains(word)
         return HStack(spacing: 5) {
             if isFound {
                 Image(systemName: "checkmark.circle.fill")
@@ -534,7 +532,9 @@ private struct SearchPlayPreview: View {
                 let board = Daily.board(mode: .search, dictionary: dictionary)
                 let world = WorldCatalog.world(for: board.world)
                 world.backgroundGradient.ignoresSafeArea()
-                SearchPlayView(session: GameSession(board: board), world: world)
+                SearchPlayView(
+                    session: GameSession(mode: .search, board: board, dictionary: dictionary),
+                    world: world)
             }
         }
     }
