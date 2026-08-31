@@ -1,46 +1,12 @@
 import Foundation
 import SwiftUI
 
-/// The always-on layers: two big soft drift shapes, the world's backdrop
-/// dressing (rays, shafts, sky breathing), the particle field itself, and
-/// small foreground dressing (fireflies, press bar, bats, far fireworks).
+/// The always-on layers: the world's backdrop dressing (rays, shafts, sky
+/// breathing) above the scenery, the particle field itself, and small
+/// foreground dressing (fireflies, press bar, bats, far fireworks).
 /// Everything is a pure function of the snapshot — no state, no views,
 /// one Canvas pass.
 enum AmbientFieldRenderer {
-    // MARK: Drift shapes
-
-    /// Two large palette-tinted radial glows on slow lissajous orbits at
-    /// different rates — the subtle parallax breathing behind the field.
-    static func drawDrift(_ snap: FXSnapshot, into context: GraphicsContext, size: CGSize) {
-        let w = Double(size.width)
-        let h = Double(size.height)
-        let m = max(w, h)
-        let t = snap.rawTime
-        let amplitude = snap.calm ? 0.3 : 1.0
-        var g = context
-        g.blendMode = .plusLighter
-
-        let aColor = snap.world.accent.mix(with: snap.world.backgroundMid, by: 0.55)
-        let ax = (0.28 + 0.055 * amplitude * sin(t * 2 * .pi / 47)) * w
-        let ay = (0.30 + 0.045 * amplitude * sin(t * 2 * .pi / 61 + 1.3)) * h
-        let aRadius = 0.62 * m
-        g.fill(Path(ellipseIn: CGRect(x: ax - aRadius, y: ay - aRadius,
-                                      width: aRadius * 2, height: aRadius * 2)),
-               with: .radialGradient(
-                Gradient(colors: [aColor.opacity(0.10 * (1 + 0.35 * snap.energy)), aColor.opacity(0)]),
-                center: CGPoint(x: ax, y: ay), startRadius: 0, endRadius: aRadius))
-
-        let bColor = snap.world.backgroundBottom.mix(with: snap.world.accent, by: 0.22)
-        let bx = (0.76 + 0.05 * amplitude * sin(t * 2 * .pi / 53 + 2.4)) * w
-        let by = (0.76 + 0.06 * amplitude * sin(t * 2 * .pi / 71 + 0.6)) * h
-        let bRadius = 0.72 * m
-        g.fill(Path(ellipseIn: CGRect(x: bx - bRadius, y: by - bRadius,
-                                      width: bRadius * 2, height: bRadius * 2)),
-               with: .radialGradient(
-                Gradient(colors: [bColor.opacity(0.12), bColor.opacity(0)]),
-                center: CGPoint(x: bx, y: by), startRadius: 0, endRadius: bRadius))
-    }
-
     // MARK: Backdrop dressing
 
     static func drawBackdrop(_ snap: FXSnapshot, into context: GraphicsContext, size: CGSize) {

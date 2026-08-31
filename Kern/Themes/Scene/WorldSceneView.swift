@@ -1,8 +1,10 @@
 import Foundation
 import SwiftUI
 
-/// The living world behind a board: the world gradient, two slow ambient
-/// drift shapes, a continuous particle field, and event-driven flourishes.
+/// The living world behind a board: the world gradient, a parametric
+/// flat-silhouette scenery layer (each world reads as a *place* — seafloor
+/// dunes, mountain ridges, bookshelves, a skyline), a continuous particle
+/// field, and event-driven flourishes.
 /// Callers place it in a `ZStack` behind content with `.ignoresSafeArea()`.
 ///
 /// Strictly expressive by construction — it listens to `EventBus` and can
@@ -57,7 +59,7 @@ enum SceneRenderer {
 
     static func draw(_ snap: FXSnapshot, into context: GraphicsContext, size: CGSize) {
         guard size.width > 1, size.height > 1 else { return }
-        AmbientFieldRenderer.drawDrift(snap, into: context, size: size)
+        SceneryRenderer.draw(snap, into: context, size: size)
         AmbientFieldRenderer.drawBackdrop(snap, into: context, size: size)
 
         var field = context
