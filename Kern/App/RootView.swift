@@ -27,7 +27,8 @@ struct RootView: View {
     var body: some View {
         NavigationStack(path: $path) {
             ZStack {
-                world.backgroundGradient.ignoresSafeArea()
+                WorldSceneView(world: world)
+                    .ignoresSafeArea()
                 content
             }
             .navigationDestination(for: GameMode.self) { mode in

@@ -13,7 +13,8 @@ struct GameHostView: View {
 
     var body: some View {
         ZStack {
-            world.backgroundGradient.ignoresSafeArea()
+            WorldSceneView(world: world)
+                .ignoresSafeArea()
             if let session {
                 playView(session)
                 if showTutorial {
