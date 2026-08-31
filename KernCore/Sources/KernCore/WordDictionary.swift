@@ -9,18 +9,46 @@ import Foundation
 public final class WordDictionary: Sendable {
     private let nodes: [UInt32]
     private let root: UInt32
+    /// Everyday-frequency rank (0 = most common); absence marks Scrabble
+    /// arcana the game may ACCEPT but must never REQUIRE or suggest.
+    /// Immutable after init — the class stays honestly Sendable.
+    private let commonRanks: [String: Int]
 
     public enum LoadError: Error { case missingResource, badFormat }
 
     /// Loads the compiled dictionary shipped inside KernCore's resource bundle.
     public convenience init() throws {
-        guard let url = Bundle.module.url(forResource: "kern", withExtension: "dawg") else {
+        guard let url = Bundle.module.url(forResource: "kern", withExtension: "dawg"),
+              let commonURL = Bundle.module.url(forResource: "common", withExtension: "txt")
+        else {
             throw LoadError.missingResource
         }
-        try self.init(contentsOf: url)
+        try self.init(contentsOf: url, commonListURL: commonURL)
     }
 
-    public init(contentsOf url: URL) throws {
+    public func isCommon(_ word: String) -> Bool { commonRanks[word] != nil }
+
+    public func commonRank(of word: String) -> Int? { commonRanks[word] }
+
+    /// The commonness gate (see Tools/build_common.py): one word per line,
+    /// most common first — line order IS the rank.
+    private static func loadCommonList(from url: URL?) -> [String: Int] {
+        guard let url, let text = try? String(contentsOf: url, encoding: .utf8) else {
+            return [:]
+        }
+        var ranks = [String: Int]()
+        var rank = 0
+        for line in text.split(separator: "\n") {
+            let word = line.trimmingCharacters(in: .whitespaces)
+            guard !word.isEmpty else { continue }
+            ranks[word] = rank
+            rank += 1
+        }
+        return ranks
+    }
+
+    public init(contentsOf url: URL, commonListURL: URL? = nil) throws {
+        self.commonRanks = Self.loadCommonList(from: commonListURL)
         let data = try Data(contentsOf: url)
         guard data.count >= 16, data.prefix(4).elementsEqual("KDWG".utf8) else {
             throw LoadError.badFormat

@@ -159,6 +159,73 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
     }
 }
 
+@Suite struct CommonWordTests {
+    @Test func acceptanceStaysBroadButSuggestionsStayFriendly() {
+        #expect(dict.contains("edh"), "arcana still ACCEPTED — finding it scores")
+        #expect(!dict.isCommon("edh"), "…but the game never requires or suggests it")
+        #expect(dict.isCommon("the"))
+        #expect(dict.isCommon("ocean"))
+        #expect((dict.commonRank(of: "the") ?? .max) < (dict.commonRank(of: "ocean") ?? .max),
+                "rank order follows everyday frequency")
+    }
+
+    @Test func wheelCrosswordsNeverRequireArcana() {
+        for seed: UInt64 in 1...12 {
+            let puzzle = WheelPuzzle.generate(seed: seed, world: .ocean, dictionary: dict)
+            for placement in puzzle.placements {
+                #expect(dict.isCommon(placement.word),
+                        "seed \(seed) placed arcana: \(placement.word)")
+            }
+        }
+    }
+
+    @Test func themedWheelsStayDeterministicAndAnchorThemedWhenPossible() {
+        var themedBases = 0
+        let ocean = Resonance.load(.ocean).allWords
+        for seed: UInt64 in 1...10 {
+            let a = WheelPuzzle.generate(seed: seed, world: .ocean, dictionary: dict)
+            let b = WheelPuzzle.generate(seed: seed, world: .ocean, dictionary: dict)
+            #expect(a.placements == b.placements, "seed \(seed) must not wobble")
+            if ocean.contains(a.placements[0].word) { themedBases += 1 }
+        }
+        #expect(themedBases >= 1, "ocean wheels should anchor on ocean words sometimes")
+    }
+}
+
+@Suite struct WheelStarterTests {
+    @Test func startersAreDeterministicAndTruthful() {
+        for seed: UInt64 in [3, 41, 977] {
+            let a = WheelPuzzle.generate(seed: seed, dictionary: dict)
+            let b = WheelPuzzle.generate(seed: seed, dictionary: dict)
+            #expect(a.starters == b.starters, "seed \(seed) starters must not wobble")
+
+            // Every starter letter must be exactly what the grid holds there.
+            var grid = [WheelGridPoint: Character]()
+            for placement in a.placements {
+                for (offset, letter) in placement.word.enumerated() {
+                    let point = placement.across
+                        ? WheelGridPoint(row: placement.row, col: placement.col + offset)
+                        : WheelGridPoint(row: placement.row + offset, col: placement.col)
+                    grid[point] = letter
+                }
+            }
+            #expect(a.starters.count >= 2, "seed \(seed): the board never starts cold")
+            #expect(a.starters.count <= 3)
+            #expect(Set(a.starters.map { WheelGridPoint(row: $0.row, col: $0.col) }).count
+                == a.starters.count, "starter cells never overlap")
+            for starter in a.starters {
+                #expect(grid[WheelGridPoint(row: starter.row, col: starter.col)] == starter.letter,
+                        "seed \(seed): starter must match the solution grid")
+            }
+        }
+    }
+}
+
+private struct WheelGridPoint: Hashable {
+    let row: Int
+    let col: Int
+}
+
 @Suite struct SearchTests {
     @Test func placementsSitInTheGrid() {
         let puzzle = SearchPuzzle.generate(seed: 31, world: .ocean, dictionary: dict)

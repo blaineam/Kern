@@ -1,3 +1,11 @@
 ENABLE word list (enable1.txt) — public domain.
 Fetched 2026-08-30 from https://raw.githubusercontent.com/dolph/dictionary/master/enable1.txt
 Compiled into a DAWG at build time by Tools/build-dictionary; acceptance = this list minus Exclusions.txt.
+
+Common.txt (and KernCore/Sources/KernCore/Resources/common.txt):
+  Derived by Tools/build_common.py from hermitdave/FrequencyWords
+  (https://github.com/hermitdave/FrequencyWords, MIT license) en_50k.txt,
+  2018 OpenSubtitles corpus: top 30,000 ranks, filtered to a-z length 3-15,
+  intersected with enable1.txt, minus Exclusions.txt. Rank order preserved
+  (line number = everyday-frequency rank). Gates only what the game REQUIRES
+  or SUGGESTS (wheel placements, hints, nudges) — acceptance stays broad.

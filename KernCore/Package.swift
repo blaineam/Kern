@@ -16,6 +16,7 @@ let package = Package(
             name: "KernCore",
             resources: [
                 .copy("Resources/kern.dawg"),
+                .copy("Resources/common.txt"),
                 .copy("Resources/Worlds"),
             ]
         ),

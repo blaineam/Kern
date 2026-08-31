@@ -36,6 +36,7 @@ struct SearchPlayView: View {
     @State private var acceptPulse = 0
     @State private var rejectPulse = 0
     @State private var hintSpot: SearchCell?
+    @State private var defining: DefinedWord?
 
     var body: some View {
         VStack(spacing: 18) {
@@ -53,6 +54,7 @@ struct SearchPlayView: View {
         }
         .sensoryFeedback(.success, trigger: acceptPulse)
         .sensoryFeedback(.error, trigger: rejectPulse)
+        .definitionSheet(for: $defining)
         .task(id: session.hint?.seq) {
             hintSpot = nil
             guard case .searchLine(let row, let col, let dr, let dc, let length) =
@@ -104,7 +106,7 @@ struct SearchPlayView: View {
             }
             Spacer(minLength: 16)
             VStack(alignment: .trailing, spacing: 5) {
-                Text("\(earnedPoints) / \(session.board.parPoints) Ems")
+                Text("\(earnedPoints) of \(session.board.parPoints) points")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(world.tileFace)
                 progressBar(fraction: session.board.parPoints == 0
@@ -276,23 +278,35 @@ struct SearchPlayView: View {
 
     private func chip(for word: String) -> some View {
         let isFound = foundWords.contains(word)
-        return HStack(spacing: 5) {
-            if isFound {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.caption2)
+        return Button {
+            guard isFound else { return }
+            defining = DefinedWord(word: word)
+        } label: {
+            HStack(spacing: 5) {
+                if isFound {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.caption2)
+                }
+                Text(verbatim: word.uppercased())
+                    .font(.caption.weight(.semibold))
+                    .strikethrough(isFound)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                if isFound {
+                    Image(systemName: "book")
+                        .font(.system(size: 8, weight: .semibold))
+                        .opacity(0.6)
+                }
             }
-            Text(verbatim: word.uppercased())
-                .font(.caption.weight(.semibold))
-                .strikethrough(isFound)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
+            .foregroundStyle(isFound ? world.tileInk.opacity(0.75) : world.tileInk)
+            .padding(.vertical, 7)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity)
+            .background(isFound ? world.accent.opacity(0.85) : world.tileFace, in: Capsule())
         }
-        .foregroundStyle(isFound ? world.tileInk.opacity(0.75) : world.tileInk)
-        .padding(.vertical, 7)
-        .padding(.horizontal, 12)
-        .frame(maxWidth: .infinity)
-        .background(isFound ? world.accent.opacity(0.85) : world.tileFace, in: Capsule())
+        .buttonStyle(.plain)
         .accessibilityLabel(isFound ? Text("\(word), found") : Text(verbatim: word))
+        .accessibilityHint(isFound ? Text("Shows the definition") : Text(verbatim: ""))
     }
 
     // MARK: - Completion

@@ -5,7 +5,7 @@
     { "id": "kern.daily.wheel", "referenceName": "Daily Wheel", "name": "Daily — Wheel", "formatter": "INTEGER", "sort": "DESC", "suffix": "pts", "suffixSingular": "pt" },
     { "id": "kern.daily.search", "referenceName": "Daily Search", "name": "Daily — Search", "formatter": "INTEGER", "sort": "DESC", "suffix": "pts", "suffixSingular": "pt" },
     { "id": "kern.daily.chain", "referenceName": "Daily Chain", "name": "Daily — Chain", "formatter": "INTEGER", "sort": "DESC", "suffix": "pts", "suffixSingular": "pt" },
-    { "id": "kern.alltime.ems", "referenceName": "Lifetime Ems", "name": "Lifetime Ems", "formatter": "INTEGER", "sort": "DESC", "suffix": "ems", "suffixSingular": "em" }
+    { "id": "kern.alltime.ems", "referenceName": "Lifetime Points", "name": "Lifetime Points", "formatter": "INTEGER", "sort": "DESC", "suffix": "points", "suffixSingular": "point" }
   ],
   "achievements": [
     { "id": "kern.achievement.keming", "referenceName": "Keming", "name": "Keming", "points": 10, "description": "Play a word with r and n side by side. Squint and it's an m." },

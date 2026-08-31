@@ -21,6 +21,8 @@ struct WheelGridView: View {
     let puzzle: WheelPuzzle
     let filled: Set<Int>
     let world: World
+    /// Tapping a solved word in the grid looks it up.
+    var onDefine: ((String) -> Void)? = nil
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -34,7 +36,7 @@ struct WheelGridView: View {
                     GridRow {
                         ForEach(0..<puzzle.cols, id: \.self) { col in
                             if let spec = specs[Cell(row: row, col: col)] {
-                                tile(spec, side: side)
+                                tile(spec, cell: Cell(row: row, col: col), side: side)
                             } else {
                                 Color.clear.frame(width: side, height: side)
                             }
@@ -74,16 +76,34 @@ struct WheelGridView: View {
         return specs
     }
 
-    private func tile(_ spec: Spec, side: CGFloat) -> some View {
+    /// Starter cells by position — the engine pre-reveals these letters.
+    private var starterCells: [Cell: Character] {
+        Dictionary(uniqueKeysWithValues: puzzle.starters.map {
+            (Cell(row: $0.row, col: $0.col), $0.letter)
+        })
+    }
+
+    private func tile(_ spec: Spec, cell: Cell, side: CGFloat) -> some View {
         let revealed = spec.placements.contains { filled.contains($0) }
+        let starter = revealed ? nil : starterCells[cell]
         let radius = side * 0.18
         return ZStack {
-            RoundedRectangle(cornerRadius: radius)
-                .fill(world.tileFace.opacity(0.14))
-                .overlay(
-                    RoundedRectangle(cornerRadius: radius)
-                        .strokeBorder(world.tileFace.opacity(0.3), lineWidth: 1))
-                .opacity(revealed ? 0 : 1)
+            ZStack {
+                RoundedRectangle(cornerRadius: radius)
+                    .fill(world.tileFace.opacity(0.14))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: radius)
+                            .strokeBorder(world.tileFace.opacity(0.3), lineWidth: 1))
+                if let starter {
+                    // The gift letter: ghosted so it reads as "given, not
+                    // found" until its word lands properly.
+                    Text(verbatim: String(starter).uppercased())
+                        .font(.system(size: side * 0.52, weight: .semibold, design: .rounded))
+                        .foregroundStyle(world.tileFace.opacity(0.85))
+                        .minimumScaleFactor(0.5)
+                }
+            }
+            .opacity(revealed ? 0 : 1)
             ZStack {
                 RoundedRectangle(cornerRadius: radius)
                     .fill(world.tileFace)
@@ -100,9 +120,20 @@ struct WheelGridView: View {
         }
         .frame(width: side, height: side)
         .animation(revealAnimation(delay: spec.delay), value: revealed)
-        .accessibilityLabel(revealed
-            ? Text(verbatim: String(spec.letter).uppercased())
-            : Text("Blank tile"))
+        .onTapGesture {
+            guard revealed,
+                  let index = spec.placements.first(where: { filled.contains($0) })
+            else { return }
+            onDefine?(puzzle.placements[index].word)
+        }
+        .accessibilityLabel(accessibilityLabel(revealed: revealed, starter: starter, spec: spec))
+        .accessibilityHint(revealed ? Text("Shows the definition") : Text(verbatim: ""))
+    }
+
+    private func accessibilityLabel(revealed: Bool, starter: Character?, spec: Spec) -> Text {
+        if revealed { return Text(verbatim: String(spec.letter).uppercased()) }
+        if let starter { return Text("\(String(starter).uppercased()), starter") }
+        return Text("Blank tile")
     }
 
     private func revealAnimation(delay: Double) -> Animation {

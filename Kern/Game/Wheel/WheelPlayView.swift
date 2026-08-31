@@ -46,6 +46,8 @@ struct WheelPlayView: View {
     @State private var bonusPopCount = 0
     @State private var flight: Flight?
     @State private var chipFrame = CGRect.zero
+    @State private var defining: DefinedWord?
+    @State private var showBonusList = false
     @State private var gridFrame = CGRect.zero
     @State private var bonusFrame = CGRect.zero
 
@@ -96,6 +98,10 @@ struct WheelPlayView: View {
             }
         }
         .coordinateSpace(.named(Self.space))
+        .definitionSheet(for: $defining)
+        .sheet(isPresented: $showBonusList) {
+            BonusWordsSheet(found: session.found.filter(\.isBonus), world: world)
+        }
         .animation(
             reduceMotion
                 ? .easeInOut(duration: 0.25)
@@ -138,8 +144,10 @@ struct WheelPlayView: View {
     }
 
     private var grid: some View {
-        WheelGridView(puzzle: puzzle, filled: session.filledPlacements, world: world)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        WheelGridView(puzzle: puzzle, filled: session.filledPlacements, world: world) { word in
+            defining = DefinedWord(word: word)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .named(Self.space))
             } action: { gridFrame = $0 }
@@ -169,7 +177,7 @@ struct WheelPlayView: View {
     private var header: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
-                Text("\(session.earnedPoints) / \(session.parPoints) ems")
+                Text("\(session.earnedPoints) of \(session.parPoints) points")
                     .font(.footnote.smallCaps().weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(world.tileFace.opacity(0.85))
@@ -208,25 +216,31 @@ struct WheelPlayView: View {
     }
 
     private var bonusChip: some View {
-        HStack(spacing: 4) {
-            Image(systemName: "sparkles")
-                .font(.footnote)
-                .symbolEffect(.bounce, value: bonusPopCount)
-            Text(verbatim: "\(bonusWordCount)")
-                .font(.footnote.weight(.semibold))
-                .monospacedDigit()
-                .contentTransition(.numericText())
+        Button {
+            showBonusList = true
+        } label: {
+            HStack(spacing: 4) {
+                Image(systemName: "sparkles")
+                    .font(.footnote)
+                    .symbolEffect(.bounce, value: bonusPopCount)
+                Text(verbatim: "\(bonusWordCount)")
+                    .font(.footnote.weight(.semibold))
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+            }
+            .foregroundStyle(world.tileFace)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .background(world.tileFace.opacity(0.16), in: Capsule())
         }
-        .foregroundStyle(world.tileFace)
-        .padding(.vertical, 6)
-        .padding(.horizontal, 10)
-        .background(world.tileFace.opacity(0.16), in: Capsule())
+        .buttonStyle(.plain)
         .animation(.default, value: bonusWordCount)
         .onGeometryChange(for: CGRect.self) { proxy in
             proxy.frame(in: .named(Self.space))
         } action: { bonusFrame = $0 }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("^[\(bonusWordCount) bonus word](inflect: true)"))
+        .accessibilityHint(Text("Shows the bonus words"))
     }
 
     private var shuffleButton: some View {

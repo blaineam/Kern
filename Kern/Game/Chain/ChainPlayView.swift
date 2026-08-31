@@ -22,6 +22,8 @@ struct ChainPlayView: View {
     @State private var lastPostedLength = 0
     @State private var shakeStamp = 0
     @State private var bounceStamp = 0
+    @State private var nudgeTile: Int?
+    @State private var defining: DefinedWord?
 
     var body: some View {
         Group {
@@ -45,6 +47,32 @@ struct ChainPlayView: View {
         }
         .task(id: pulseStamp) { await expirePulse() }
         .task(id: feedback?.id) { await expireFeedback() }
+        .task(id: session.isComplete) { await runNudges() }
+        .definitionSheet(for: $defining)
+    }
+
+    /// The ambient nudge: every so often, one tile that STARTS a findable
+    /// unfound word gives a little wiggle. Gentler than a hint (it costs
+    /// nothing and spells nothing) — just "psst, try starting here."
+    private func runNudges() async {
+        guard !session.isComplete, !ScreenshotMode.isActive else { return }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(25))
+            guard !Task.isCancelled else { return }
+            guard !session.isComplete, session.hint == nil, drag.path.isEmpty,
+                  let chain = session.board.chain else { continue }
+            let foundSet = Set(session.found.map(\.word))
+            let unfound = chain.allWords.subtracting(foundSet)
+            let friendly = unfound.filter { session.isCommonWord($0) }
+            let candidates = (friendly.isEmpty ? Array(unfound) : Array(friendly))
+                .sorted { ($0.count, $0) < ($1.count, $1) }
+                .prefix(12)
+            guard let word = candidates.randomElement(),
+                  let tile = chain.startTile(for: word) else { continue }
+            nudgeTile = tile
+            try? await Task.sleep(for: .seconds(1.4))
+            nudgeTile = nil
+        }
     }
 
     private func content(_ chain: ChainPuzzle) -> some View {
@@ -59,10 +87,13 @@ struct ChainPlayView: View {
                 hintPath: {
                     if case .chainPath(let path) = session.hint?.target { path } else { nil }
                 }(),
+                nudgeTile: nudgeTile,
                 isEnabled: !session.isComplete,
                 onPathChanged: { length in postSelectionLength(length) },
                 onRelease: { release(chain) })
-            ChainFoundTray(found: session.found, world: world)
+            ChainFoundTray(found: session.found, world: world) { word in
+                defining = DefinedWord(word: word)
+            }
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)

@@ -13,23 +13,57 @@ public struct WheelPuzzle: Sendable {
         public let across: Bool
     }
 
+    /// A pre-revealed grid cell: the crossword never starts cold.
+    public struct Starter: Sendable, Equatable, Hashable {
+        public let row: Int
+        public let col: Int
+        public let letter: Character
+
+        public init(row: Int, col: Int, letter: Character) {
+            self.row = row
+            self.col = col
+            self.letter = letter
+        }
+    }
+
     public let wheelLetters: [Character]
     public let placements: [Placement]
     public let bonusWords: Set<String>
     public let parPoints: Int
     public let rows: Int
     public let cols: Int
+    /// Seeded, so every player's daily shows the same starter letters.
+    public let starters: [Starter]
 
-    public static func generate(seed: UInt64, dictionary: WordDictionary) -> WheelPuzzle {
+    public static func generate(
+        seed: UInt64, world: WorldID? = nil, dictionary: WordDictionary
+    ) -> WheelPuzzle {
         var rng = SplitMix64(seed: seed)
 
-        // Reservoir-sample base-word candidates in one dictionary pass:
-        // 6–7 letters, at least 5 distinct (richer sub-word pools).
+        // The world's own vocabulary anchors the crossword when it can: an
+        // Ocean wheel builds from an ocean word. Themed bases try first;
+        // the generic reservoir backs them up.
+        var themed = Set<String>()
+        var themedBases = [String]()
+        if let world {
+            themed = Resonance.load(world).allWords
+            themedBases = themed
+                .filter {
+                    $0.count >= 6 && $0.count <= 7 && Set($0).count >= 5
+                        && dictionary.contains($0) && dictionary.isCommon($0)
+                }
+                .sorted()
+                .shuffled(using: &rng)
+        }
+
+        // Reservoir-sample generic candidates in one dictionary pass:
+        // 6–7 letters, at least 5 distinct (richer sub-word pools), and
+        // COMMON — the game never requires arcana (no EDH crosswords).
         let candidateCount = 12
         var reservoir = [String]()
         var seen = 0
         dictionary.enumerateWords(minLength: 6, maxLength: 7) { word in
-            guard Set(word).count >= 5 else { return }
+            guard Set(word).count >= 5, dictionary.isCommon(word) else { return }
             seen += 1
             if reservoir.count < candidateCount {
                 reservoir.append(word)
@@ -40,41 +74,60 @@ public struct WheelPuzzle: Sendable {
         }
         reservoir.shuffle(using: &rng)
 
-        for base in reservoir {
+        for base in themedBases + reservoir {
             let letters = Array(base).shuffled(using: &rng)
             let buildable = dictionary.words(fromLetters: letters)
             guard buildable.count >= 12 else { continue }
-            if let puzzle = layout(base: base, wheel: letters, buildable: buildable, rng: &rng) {
+            if let puzzle = layout(
+                base: base, wheel: letters, buildable: buildable,
+                themed: themed, dictionary: dictionary, rng: &rng
+            ) {
                 return puzzle
             }
         }
-        // Reservoir is never empty for a 168k-word dictionary; the fallback
-        // simply relaxes the sub-word richness requirement.
+        // The reservoir is never empty for a 22k-word common pool; the
+        // fallback simply relaxes the sub-word richness requirement.
         let base = reservoir[0]
         let letters = Array(base).shuffled(using: &rng)
         let buildable = dictionary.words(fromLetters: letters)
         // minimumPlaced 1 always succeeds: the base word alone is a valid
         // (degenerate) grid, so the force-unwrap cannot trap.
-        return layout(base: base, wheel: letters, buildable: buildable, rng: &rng, minimumPlaced: 1)!
+        return layout(
+            base: base, wheel: letters, buildable: buildable,
+            themed: themed, dictionary: dictionary, rng: &rng, minimumPlaced: 1)!
     }
 
     private static func layout(
         base: String,
         wheel: [Character],
         buildable: Set<String>,
+        themed: Set<String>,
+        dictionary: WordDictionary,
         rng: inout SplitMix64,
         minimumPlaced: Int = 4
     ) -> WheelPuzzle? {
-        // Grid candidates: shorts place FIRST so the crossword lands as one
-        // long anchor (the base) over a bed of 3–4 letter words — the on-ramp.
-        // Longer words fill whatever slots remain. Deterministic order =
-        // deterministic puzzle.
+        // Grid candidates: COMMON words only (bonus acceptance stays broad,
+        // but the crossword never demands arcana), shorts FIRST so the grid
+        // lands as one long anchor over a bed of 3–4 letter words — the
+        // on-ramp. Within a length: the world's own words, then everyday
+        // frequency. Deterministic order = deterministic puzzle.
+        func orderKey(_ word: String) -> (Int, Int, String) {
+            (themed.contains(word) ? 0 : 1,
+             dictionary.commonRank(of: word) ?? .max,
+             word)
+        }
         let shorts = buildable
-            .filter { ($0.count == 3 || $0.count == 4) && $0 != base }
-            .sorted { ($0.count, $0) < ($1.count, $1) }
+            .filter { ($0.count == 3 || $0.count == 4) && $0 != base && dictionary.isCommon($0) }
+            .sorted { a, b in
+                if a.count != b.count { return a.count < b.count }
+                return orderKey(a) < orderKey(b)
+            }
         let longs = buildable
-            .filter { $0.count >= 5 && $0 != base }
-            .sorted { ($1.count, $1) < ($0.count, $0) }
+            .filter { $0.count >= 5 && $0 != base && dictionary.isCommon($0) }
+            .sorted { a, b in
+                if a.count != b.count { return a.count > b.count }
+                return orderKey(a) < orderKey(b)
+            }
         let candidates = shorts + longs
 
         var grid = [Point: Character]()
@@ -154,8 +207,36 @@ public struct WheelPuzzle: Sendable {
             bonusWords: buildable.subtracting(placedWords),
             parPoints: par,
             rows: rowsRange.max()! - minRow + 1,
-            cols: colsRange.max()! - minCol + 1
+            cols: colsRange.max()! - minCol + 1,
+            starters: pickStarters(from: normalized, rng: &rng)
         )
+    }
+
+    /// A couple of pre-revealed letters spread across distinct words, so the
+    /// first find is never a cold start. Drawn from the rng ONLY on the
+    /// success path — a failed layout attempt must not consume draws, or
+    /// every later seed's board would shift.
+    private static func pickStarters(
+        from placements: [Placement], rng: inout SplitMix64
+    ) -> [Starter] {
+        let target = placements.count >= 6 ? 3 : 2
+        var starters = [Starter]()
+        var used = Set<Point>()
+        for placement in placements.shuffled(using: &rng) where starters.count < target {
+            let word = Array(placement.word)
+            let start = Int(rng.next() % UInt64(word.count))
+            // Walk offsets from a random start so a crossing cell already
+            // used by another word's starter never wastes the slot.
+            for step in 0..<word.count {
+                let index = (start + step) % word.count
+                let p = cell(of: placement, index: index)
+                if used.insert(p).inserted {
+                    starters.append(Starter(row: p.row, col: p.col, letter: word[index]))
+                    break
+                }
+            }
+        }
+        return starters
     }
 
     private static func cell(of placement: Placement, index: Int) -> Point {

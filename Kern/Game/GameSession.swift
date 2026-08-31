@@ -186,12 +186,21 @@ final class GameSession {
         }
     }
 
+    /// The dictionary's everyday-frequency gate, for assists that suggest.
+    func isCommonWord(_ word: String) -> Bool { dictionary.isCommon(word) }
+
     private func hintTarget() -> Hint.Target? {
         let foundSet = Set(found.map(\.word))
+        // Hints teach: prefer words a player will recognize (shortest, then
+        // most common). Arcana only when nothing friendly remains.
         func easiest(_ words: some Sequence<String>) -> String? {
-            words.filter { !foundSet.contains($0) }
-                .sorted { ($0.count, $0) < ($1.count, $1) }
-                .first
+            let unfound = words.filter { !foundSet.contains($0) }
+            let friendly = unfound.filter { dictionary.isCommon($0) }
+            let pool = friendly.isEmpty ? unfound : friendly
+            return pool.sorted {
+                ($0.count, dictionary.commonRank(of: $0) ?? .max, $0)
+                    < ($1.count, dictionary.commonRank(of: $1) ?? .max, $1)
+            }.first
         }
         switch mode {
         case .chain:

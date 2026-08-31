@@ -128,7 +128,8 @@ heard you"). Skippable anytime, replayable from Settings → How to play.
 
 - Leaderboards (recurring daily + classic all-time):
   - `daily.combined` (the headline board), `daily.wheel`, `daily.search`, `daily.chain`
-  - `alltime.ems` — lifetime **Ems** (Kern's point name; an em is type's unit of measure)
+  - `alltime.ems` — lifetime points (the internal id keeps the em joke — an em is type's
+    unit of measure — but the UI says **points**: playtesting read EMS as paramedics)
 - Fun presentation: custom in-app leaderboard UI (podium art, world-themed frames) reading
   GKLeaderboard data, with the system sheet one tap away. GKAccessPoint hidden (custom entry).
 - Achievements (artwork = letterpress-block/ink-stamp art, uploaded as ASC metadata like Zap —

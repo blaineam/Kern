@@ -12,6 +12,8 @@ struct ChainBoardView: View {
     @Binding var drag: ChainDragModel
     let pulsingTiles: Set<Int>
     let hintPath: [Int]?
+    /// The ambient assist: one tile wiggled because a word starts there.
+    var nudgeTile: Int? = nil
     /// The traveling spotlight: steps along hintPath, spelling the word.
     @State private var hintSpot: Int?
     let isEnabled: Bool
@@ -80,7 +82,7 @@ struct ChainBoardView: View {
     private func tile(_ index: Int, cell: CGFloat) -> some View {
         let selected = drag.path.contains(index)
         let pulsing = pulsingTiles.contains(index)
-        let hinted = hintSpot == index
+        let hinted = hintSpot == index || nudgeTile == index
         let size = cell * 0.88
         let corner = size * 0.22
         return ZStack {

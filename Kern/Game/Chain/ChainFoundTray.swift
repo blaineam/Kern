@@ -7,6 +7,8 @@ import SwiftUI
 struct ChainFoundTray: View {
     let found: [GameSession.Found]
     let world: World
+    /// Tapping a chip looks the word up — the game teaches what it accepts.
+    var onDefine: ((String) -> Void)? = nil
 
     var body: some View {
         ScrollView {
@@ -39,25 +41,34 @@ struct ChainFoundTray: View {
 
     private func wordChip(_ entry: GameSession.Found) -> some View {
         let resonant = entry.resonance != nil
-        return HStack(spacing: 5) {
-            if resonant {
-                Circle()
-                    .fill(world.accent)
-                    .frame(width: 5, height: 5)
+        return Button {
+            onDefine?(entry.word)
+        } label: {
+            HStack(spacing: 5) {
+                if resonant {
+                    Circle()
+                        .fill(world.accent)
+                        .frame(width: 5, height: 5)
+                }
+                Text(verbatim: entry.word.uppercased())
+                    .font(.caption.weight(.semibold))
+                Text(verbatim: "\(entry.points)")
+                    .font(.caption2.weight(.medium))
+                    .opacity(0.55)
+                Image(systemName: "book")
+                    .font(.system(size: 8, weight: .semibold))
+                    .opacity(0.45)
             }
-            Text(verbatim: entry.word.uppercased())
-                .font(.caption.weight(.semibold))
-            Text(verbatim: "\(entry.points)")
-                .font(.caption2.weight(.medium))
-                .opacity(0.55)
+            .foregroundStyle(world.tileInk)
+            .padding(.vertical, 6)
+            .padding(.horizontal, 10)
+            .background(world.tileFace.opacity(0.92), in: Capsule())
+            .shadow(color: world.accent.opacity(resonant ? 0.65 : 0), radius: resonant ? 5 : 0)
         }
-        .foregroundStyle(world.tileInk)
-        .padding(.vertical, 6)
-        .padding(.horizontal, 10)
-        .background(world.tileFace.opacity(0.92), in: Capsule())
-        .shadow(color: world.accent.opacity(resonant ? 0.65 : 0), radius: resonant ? 5 : 0)
+        .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel(entry))
+        .accessibilityHint(Text("Shows the definition"))
     }
 
     private func accessibilityLabel(_ entry: GameSession.Found) -> Text {

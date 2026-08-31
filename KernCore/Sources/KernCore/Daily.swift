@@ -47,7 +47,9 @@ public enum Daily {
                   chain: .generate(seed: seed, dictionary: dictionary), wheel: nil, search: nil)
         case .wheel:
             Board(mode: mode, world: world,
-                  chain: nil, wheel: .generate(seed: seed, dictionary: dictionary), search: nil)
+                  chain: nil,
+                  wheel: .generate(seed: seed, world: world, dictionary: dictionary),
+                  search: nil)
         case .search:
             Board(mode: mode, world: world,
                   chain: nil, wheel: nil,
