@@ -9,6 +9,8 @@ struct ChainPlayView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let session: GameSession
     let world: World
+    var continueTitle: String = ""
+    var onContinue: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -33,7 +35,9 @@ struct ChainPlayView: View {
                     score: score,
                     quality: session.quality,
                     wordCount: session.found.count,
-                    world: world
+                    world: world,
+                    continueTitle: continueTitle,
+                    onContinue: onContinue
                 ) {
                     dismiss()
                 }
@@ -53,8 +57,8 @@ struct ChainPlayView: View {
                 world: world,
                 drag: $drag,
                 pulsingTiles: pulsingTiles,
-                hintTile: {
-                    if case .chainTile(let index) = session.hint?.target { index } else { nil }
+                hintPath: {
+                    if case .chainPath(let path) = session.hint?.target { path } else { nil }
                 }(),
                 isEnabled: !session.isComplete,
                 onPathChanged: { length in postSelectionLength(length) },

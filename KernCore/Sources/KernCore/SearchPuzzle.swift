@@ -28,6 +28,29 @@ public struct SearchPuzzle: Sendable {
         size: Int = 8,
         wordTarget: Int = 8
     ) -> SearchPuzzle {
+        // Decoy fill is random letters: it can accidentally spell something
+        // unprintable along a line. Screen the finished grid and re-roll the
+        // whole board deterministically until clean.
+        var puzzle = attempt(seed: seed, world: world, dictionary: dictionary,
+                             size: size, wordTarget: wordTarget)
+        var tries = 1
+        while tries < 64,
+              BoardScreen.firstViolation(size: size, letters: puzzle.letters) != nil {
+            puzzle = attempt(
+                seed: BoardScreen.salted(seed, attempt: tries),
+                world: world, dictionary: dictionary, size: size, wordTarget: wordTarget)
+            tries += 1
+        }
+        return puzzle
+    }
+
+    private static func attempt(
+        seed: UInt64,
+        world: WorldID,
+        dictionary: WordDictionary,
+        size: Int,
+        wordTarget: Int
+    ) -> SearchPuzzle {
         var rng = SplitMix64(seed: seed)
         let resonance = Resonance.load(world)
         // Familiar, grid-sized words only.

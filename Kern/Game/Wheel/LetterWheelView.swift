@@ -11,7 +11,8 @@ struct LetterWheelView: View {
     let arrangement: [Int]
     let world: World
     let isEnabled: Bool
-    let hintNode: Int?
+    let hintNodes: [Int]?
+    @State private var hintSpot: Int?
     let onWordChanged: @MainActor (String) -> Void
     let onSubmit: @MainActor (String) -> Void
 
@@ -21,6 +22,23 @@ struct LetterWheelView: View {
     @State private var dragPoint: CGPoint?
 
     var body: some View {
+        wheelBody
+            .task(id: hintNodes) {
+                hintSpot = nil
+                guard let nodes = hintNodes, !nodes.isEmpty else { return }
+                for _ in 0..<2 {
+                    for node in nodes {
+                        hintSpot = node
+                        try? await Task.sleep(for: .milliseconds(200))
+                        if Task.isCancelled { hintSpot = nil; return }
+                    }
+                    try? await Task.sleep(for: .milliseconds(280))
+                }
+                hintSpot = nil
+            }
+    }
+
+    private var wheelBody: some View {
         GeometryReader { geo in
             let side = min(geo.size.width, geo.size.height)
             let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
@@ -48,7 +66,7 @@ struct LetterWheelView: View {
 
     private func node(_ index: Int, size: CGFloat) -> some View {
         let selected = selection.contains(index)
-        let hinted = hintNode == index
+        let hinted = hintSpot == index
         return Text(verbatim: String(letters[index]).uppercased())
             .font(.system(size: size * 0.44, weight: .semibold, design: .rounded))
             .foregroundStyle(world.tileInk)

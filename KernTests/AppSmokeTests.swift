@@ -30,11 +30,13 @@ import Testing
         for expected in [2, 1, 0] {
             session.requestHint()
             #expect(session.hintsRemaining == expected)
-            guard case .chainTile(let index) = try #require(session.hint).target else {
-                Issue.record("chain hint must target a tile")
+            guard case .chainPath(let path) = try #require(session.hint).target else {
+                Issue.record("chain hint must carry the word's full path")
                 return
             }
-            #expect(index >= 0 && index < 16)
+            #expect(path.count >= 2, "the path spells a whole word (qu counts double)")
+            #expect(path.allSatisfy { (0..<16).contains($0) })
+            #expect(Set(path).count == path.count, "no tile repeats within a word")
         }
         session.requestHint()
         #expect(session.hintsRemaining == 0, "hints must not go negative")

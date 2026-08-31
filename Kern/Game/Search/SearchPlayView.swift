@@ -11,10 +11,17 @@ struct SearchPlayView: View {
     @Environment(\.horizontalSizeClass) private var sizeClass
     let session: GameSession
     let world: World
+    var continueTitle: String = ""
+    var onContinue: (() -> Void)? = nil
 
-    init(session: GameSession, world: World) {
+    init(
+        session: GameSession, world: World,
+        continueTitle: String = "", onContinue: (() -> Void)? = nil
+    ) {
         self.session = session
         self.world = world
+        self.continueTitle = continueTitle
+        self.onContinue = onContinue
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -28,6 +35,7 @@ struct SearchPlayView: View {
     @State private var shakePhase: CGFloat = 0
     @State private var acceptPulse = 0
     @State private var rejectPulse = 0
+    @State private var hintSpot: SearchCell?
 
     var body: some View {
         VStack(spacing: 18) {
@@ -45,6 +53,23 @@ struct SearchPlayView: View {
         }
         .sensoryFeedback(.success, trigger: acceptPulse)
         .sensoryFeedback(.error, trigger: rejectPulse)
+        .task(id: session.hint?.seq) {
+            hintSpot = nil
+            guard case .searchLine(let row, let col, let dr, let dc, let length) =
+                session.hint?.target else { return }
+            let cells = (0..<length).map {
+                SearchCell(row: row + dr * $0, col: col + dc * $0)
+            }
+            for _ in 0..<2 {
+                for cell in cells {
+                    hintSpot = cell
+                    try? await Task.sleep(for: .milliseconds(170))
+                    if Task.isCancelled { hintSpot = nil; return }
+                }
+                try? await Task.sleep(for: .milliseconds(250))
+            }
+            hintSpot = nil
+        }
     }
 
     // MARK: - Puzzle state
@@ -132,15 +157,15 @@ struct SearchPlayView: View {
     }
 
 
-    /// The hint: a wiggling ring on the hinted word's first letter.
+    /// The hint: a spotlight ring traveling the hinted word's whole line.
     @ViewBuilder
     private func hintRing(cellSide: CGFloat) -> some View {
-        if case .searchCell(let row, let col) = session.hint?.target {
+        if let spot = hintSpot {
             RoundedRectangle(cornerRadius: cellSide * 0.18)
                 .fill(Color.clear)
                 .frame(width: cellSide * 0.88, height: cellSide * 0.88)
                 .hintWiggle(true, accent: world.accent)
-                .position(center(of: SearchCell(row: row, col: col), cellSide: cellSide))
+                .position(center(of: spot, cellSide: cellSide))
                 .allowsHitTesting(false)
         }
     }
@@ -300,17 +325,28 @@ struct SearchPlayView: View {
                 Text("\(earnedPoints) of \(session.board.parPoints) Ems")
                     .font(.footnote.smallCaps())
                     .foregroundStyle(world.tileInk.opacity(0.6))
-                Button {
-                    dismiss()
-                } label: {
-                    Text("Done")
-                        .font(.headline)
-                        .foregroundStyle(world.tileInk)
-                        .padding(.vertical, 12)
-                        .frame(maxWidth: .infinity)
-                        .background(world.accent, in: Capsule())
+                VStack(spacing: 10) {
+                    if let onContinue {
+                        Button(action: onContinue) {
+                            Text(verbatim: continueTitle)
+                                .font(.headline)
+                                .foregroundStyle(world.tileInk)
+                                .padding(.vertical, 12)
+                                .frame(maxWidth: .infinity)
+                                .background(world.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Home")
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(world.tileInk.opacity(0.7))
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
             }
             .padding(28)
             .frame(maxWidth: sizeClass == .regular ? 520 : 340)

@@ -289,3 +289,49 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         }
     }
 }
+
+@Suite struct FamilyFriendlyTests {
+    @Test func vulgarWordsAreNeverAccepted() {
+        // The user-facing guarantee: these submit as "Not a word".
+        for word in ["ass", "asses", "arse", "shit", "damn", "sexy", "fart",
+                     "butt", "crap", "turd", "nude", "piss"] {
+            #expect(!dict.contains(word), "\(word) must not be playable")
+        }
+        // Innocent neighbors survive the sweeps.
+        for word in ["pass", "class", "grass", "bass", "butted", "butter",
+                     "assess", "massive", "sextet", "sexton", "shell"] {
+            #expect(dict.contains(word), "\(word) must stay playable")
+        }
+    }
+
+    @Test func screenReadsEveryLineBothWays() {
+        // "ssa" up a column reads "ass" downward-reversed.
+        let grid = Array("sxx sxx axx".replacingOccurrences(of: " ", with: ""))
+        #expect(BoardScreen.firstViolation(size: 3, letters: grid) == "ass")
+        let clean = Array("kernlighturep")
+        #expect(BoardScreen.firstViolation(size: 3, letters: Array(clean.prefix(9))) == nil)
+    }
+
+    @Test func generatedBoardsNeverDisplayFlaggedStrings() {
+        for seed: UInt64 in 1...30 {
+            let chain = ChainPuzzle.generate(seed: seed, dictionary: dict)
+            #expect(BoardScreen.firstViolation(
+                size: chain.size, letters: chain.letters, spell: ChainPuzzle.spelled) == nil,
+                "chain seed \(seed)")
+            let search = SearchPuzzle.generate(seed: seed, world: .ocean, dictionary: dict)
+            #expect(BoardScreen.firstViolation(
+                size: search.size, letters: search.letters) == nil,
+                "search seed \(seed)")
+        }
+    }
+
+    @Test func screeningStaysDeterministic() {
+        let a = ChainPuzzle.generate(seed: 99, dictionary: dict)
+        let b = ChainPuzzle.generate(seed: 99, dictionary: dict)
+        #expect(a.letters == b.letters)
+        let s1 = SearchPuzzle.generate(seed: 99, world: .forest, dictionary: dict)
+        let s2 = SearchPuzzle.generate(seed: 99, world: .forest, dictionary: dict)
+        #expect(s1.letters == s2.letters)
+        #expect(s1.placements == s2.placements)
+    }
+}

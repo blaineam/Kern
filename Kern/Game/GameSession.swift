@@ -44,13 +44,14 @@ final class GameSession {
     private(set) var hintsRemaining = 3
     private(set) var hint: Hint?
 
-    /// A nudge, not an answer: the views wiggle the element this points at.
-    /// Same allowance for every player, so the leaderboard stays one game.
+    /// A revealed word, animated: the views trace the whole selectable word
+    /// element by element. Same allowance for every player, so the
+    /// leaderboard stays one game.
     struct Hint: Equatable {
         enum Target: Equatable {
-            case chainTile(index: Int)
-            case wheelLetter(nodeIndex: Int)
-            case searchCell(row: Int, col: Int)
+            case chainPath([Int])
+            case wheelWord(nodes: [Int])
+            case searchLine(row: Int, col: Int, dr: Int, dc: Int, length: Int)
         }
         let seq: Int
         let target: Target
@@ -179,7 +180,7 @@ final class GameSession {
         let next = Hint(seq: (hint?.seq ?? 0) + 1, target: target)
         hint = next
         Task { [weak self] in
-            try? await Task.sleep(for: .seconds(2.2))
+            try? await Task.sleep(for: .seconds(4))
             if self?.hint == next { self?.hint = nil }
         }
     }
@@ -195,25 +196,35 @@ final class GameSession {
         case .chain:
             guard let chain = board.chain,
                   let word = easiest(chain.allWords),
-                  let tile = chain.startTile(for: word)
+                  let path = chain.path(for: word)
             else { return nil }
-            return .chainTile(index: tile)
+            return .chainPath(path)
         case .wheel:
             guard let wheel = board.wheel else { return nil }
             let unfilled = wheel.placements.enumerated()
                 .filter { !filledPlacements.contains($0.offset) }
                 .sorted { ($0.element.word.count, $0.element.word) < ($1.element.word.count, $1.element.word) }
-            guard let target = unfilled.first,
-                  let first = target.element.word.first,
-                  let node = wheel.wheelLetters.firstIndex(of: first)
-            else { return nil }
-            return .wheelLetter(nodeIndex: node)
+            guard let target = unfilled.first else { return nil }
+            // Spell the word through distinct wheel nodes (duplicates are
+            // separate nodes; each may serve once).
+            var used = Set<Int>()
+            var nodes: [Int] = []
+            for letter in target.element.word {
+                guard let node = wheel.wheelLetters.indices.first(where: {
+                    !used.contains($0) && wheel.wheelLetters[$0] == letter
+                }) else { return nil }
+                used.insert(node)
+                nodes.append(node)
+            }
+            return .wheelWord(nodes: nodes)
         case .search:
             guard let search = board.search,
                   let word = easiest(search.placements.map(\.word)),
                   let placement = search.placements.first(where: { $0.word == word })
             else { return nil }
-            return .searchCell(row: placement.row, col: placement.col)
+            return .searchLine(
+                row: placement.row, col: placement.col,
+                dr: placement.dr, dc: placement.dc, length: placement.word.count)
         }
     }
 
@@ -243,7 +254,10 @@ final class GameSession {
     }
 
     private var storageKey: String? {
-        isDaily ? "kern.session.\(mode.rawValue)" : nil
+        // Capture runs stage real words on the real daily; persisting that
+        // would mark the day played on whatever device captured it.
+        guard isDaily, !ScreenshotMode.isActive else { return nil }
+        return "kern.session.\(mode.rawValue)"
     }
 
     private func saveSnapshot() {

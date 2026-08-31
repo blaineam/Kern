@@ -11,7 +11,9 @@ struct ChainBoardView: View {
     let world: World
     @Binding var drag: ChainDragModel
     let pulsingTiles: Set<Int>
-    let hintTile: Int?
+    let hintPath: [Int]?
+    /// The traveling spotlight: steps along hintPath, spelling the word.
+    @State private var hintSpot: Int?
     let isEnabled: Bool
     /// Called with the new path length whenever the drag changes it.
     let onPathChanged: (Int) -> Void
@@ -28,6 +30,23 @@ struct ChainBoardView: View {
     private static let hitRadiusFraction: CGFloat = 0.38
 
     var body: some View {
+        boardBody
+            .task(id: hintPath) {
+                hintSpot = nil
+                guard let path = hintPath, !path.isEmpty else { return }
+                for _ in 0..<2 {
+                    for tile in path {
+                        hintSpot = tile
+                        try? await Task.sleep(for: .milliseconds(170))
+                        if Task.isCancelled { hintSpot = nil; return }
+                    }
+                    try? await Task.sleep(for: .milliseconds(250))
+                }
+                hintSpot = nil
+            }
+    }
+
+    private var boardBody: some View {
         GeometryReader { proxy in
             let side = min(proxy.size.width, proxy.size.height, maxSide)
             if side > 0 {
@@ -61,7 +80,7 @@ struct ChainBoardView: View {
     private func tile(_ index: Int, cell: CGFloat) -> some View {
         let selected = drag.path.contains(index)
         let pulsing = pulsingTiles.contains(index)
-        let hinted = hintTile == index
+        let hinted = hintSpot == index
         let size = cell * 0.88
         let corner = size * 0.22
         return ZStack {

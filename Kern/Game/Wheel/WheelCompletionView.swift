@@ -6,6 +6,8 @@ import SwiftUI
 struct WheelCompletionView: View {
     let session: GameSession
     let world: World
+    var continueTitle: String = ""
+    var onContinue: (() -> Void)? = nil
 
     @Environment(\.dismiss) private var dismiss
 
@@ -27,17 +29,28 @@ struct WheelCompletionView: View {
                 Text("^[\(bonusWordCount) bonus word](inflect: true)")
                     .font(.subheadline)
                     .foregroundStyle(world.tileInk.opacity(0.7))
-                Button {
-                    dismiss()
-                } label: {
-                    Text("Done")
-                        .font(.headline)
-                        .foregroundStyle(world.tileInk)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(world.accent, in: Capsule())
+                VStack(spacing: 10) {
+                    if let onContinue {
+                        Button(action: onContinue) {
+                            Text(verbatim: continueTitle)
+                                .font(.headline)
+                                .foregroundStyle(world.tileInk)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(world.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Home")
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(world.tileInk.opacity(0.7))
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 .padding(.top, 8)
             }
             .padding(28)

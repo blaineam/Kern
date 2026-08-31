@@ -23,6 +23,12 @@ enum ScreenshotMode {
         value(for: "-KernDemoSolve").flatMap(Int.init)
     }
 
+    /// Fire a real hint shortly after launch so captures (and QA) can watch
+    /// the word-trace animation: `-KernDemoHint 1`.
+    static var demoHint: Bool {
+        value(for: "-KernDemoHint") != nil
+    }
+
     private static func value(for flag: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
         guard let idx = args.firstIndex(of: flag), idx + 1 < args.count else { return nil }
@@ -195,11 +201,11 @@ struct RootView: View {
                 Text(title)
                     .font(isRegular ? .callout.weight(.medium) : .footnote.weight(.medium))
             }
-            .foregroundStyle(world.tileFace)
+            .foregroundStyle(world.tileInk)
             .padding(.vertical, isRegular ? 12 : 9)
             .frame(maxWidth: .infinity)
-            .background(world.tileFace.opacity(0.14), in: Capsule())
-            .overlay(Capsule().stroke(world.tileFace.opacity(0.25), lineWidth: 1))
+            .background(world.tileFace, in: Capsule())
+            .shadow(color: world.backgroundTop.opacity(0.3), radius: 6, y: 2)
         }
         .buttonStyle(.plain)
     }

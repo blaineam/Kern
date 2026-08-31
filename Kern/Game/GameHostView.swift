@@ -11,16 +11,22 @@ struct GameHostView: View {
 
     @State private var session: GameSession?
     @State private var showTutorial = false
+    @AppStorage("kern.world.selection") private var storedSelection = "shuffle"
 
-    /// Dailies commit to their own world-of-the-day — content, scenery, AND
-    /// music agree (an Ocean-vocabulary board arrives with Ocean light and
-    /// Ocean sound). Free play follows the world you picked; the screenshot
-    /// pipeline's -KernWorld pin wins over both for stable captures.
+    /// A deliberately picked world is kept everywhere — the player chose that
+    /// scene, so scenery and music stay in it even inside a daily (the board's
+    /// words still come from the day's world; scoring never sees scenery).
+    /// Only Shuffle lets dailies commit to their world-of-the-day so content,
+    /// light, and sound agree. The screenshot pipeline's -KernWorld pin wins
+    /// over both for stable captures.
     private var activeWorld: World {
         if let pinned = ScreenshotMode.worldOverride {
             return WorldCatalog.world(for: pinned)
         }
-        if isDaily, let session {
+        if WorldID(rawValue: storedSelection) != nil {
+            return world
+        }
+        if let session {
             return WorldCatalog.world(for: session.board.world)
         }
         return world
@@ -114,6 +120,13 @@ struct GameHostView: View {
             } else {
                 showTutorial = Tutorial.shouldShow(mode) || ScreenshotMode.scene == "tutorial"
             }
+            if ScreenshotMode.demoHint {
+                showTutorial = false
+                Task {
+                    try? await Task.sleep(for: .seconds(1.5))
+                    session.requestHint()
+                }
+            }
             MusicEngine.shared.start(world: activeWorld)
         }
     }
@@ -143,9 +156,44 @@ struct GameHostView: View {
     @ViewBuilder
     private func playView(_ session: GameSession) -> some View {
         switch mode {
-        case .chain: ChainPlayView(session: session, world: activeWorld)
-        case .wheel: WheelPlayView(session: session, world: activeWorld)
-        case .search: SearchPlayView(session: session, world: activeWorld)
+        case .chain:
+            ChainPlayView(
+                session: session, world: activeWorld,
+                continueTitle: continueTitle, onContinue: advanceToEndless)
+        case .wheel:
+            WheelPlayView(
+                session: session, world: activeWorld,
+                continueTitle: continueTitle, onContinue: advanceToEndless)
+        case .search:
+            SearchPlayView(
+                session: session, world: activeWorld,
+                continueTitle: continueTitle, onContinue: advanceToEndless)
+        }
+    }
+
+    /// Completion never dead-ends: the daily flows into endless play, endless
+    /// flows into the next board — same mode, same scene, fresh letters.
+    private var continueTitle: String {
+        session?.isDaily == true
+            ? String(localized: "Keep playing")
+            : String(localized: "Next puzzle")
+    }
+
+    private func advanceToEndless() {
+        let mode = mode
+        let dictionary = dictionary
+        let worldID = activeWorld.id
+        Task {
+            let board = await Task.detached {
+                Daily.freeBoard(
+                    mode: mode, world: worldID,
+                    seed: UInt64(bitPattern: Int64(Date.now.timeIntervalSince1970 * 1000)),
+                    dictionary: dictionary)
+            }.value
+            let next = GameSession(
+                mode: mode, board: board, dictionary: dictionary, isDaily: false)
+            SessionStore.shared.keep(next, for: "free.\(mode.rawValue)")
+            withAnimation(.easeInOut(duration: 0.35)) { session = next }
         }
     }
 }

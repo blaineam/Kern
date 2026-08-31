@@ -8,6 +8,8 @@ struct ChainCompletionOverlay: View {
     let quality: Double
     let wordCount: Int
     let world: World
+    var continueTitle: String = ""
+    var onContinue: (() -> Void)? = nil
     let onDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -39,17 +41,27 @@ struct ChainCompletionOverlay: View {
                 Text("\(qualityPercent)% of par · \(wordCount) words")
                     .font(.subheadline)
                     .foregroundStyle(world.tileFace.opacity(0.85))
-                Button {
-                    onDone()
-                } label: {
-                    Text("Done")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(world.tileInk)
-                        .padding(.vertical, 12)
-                        .padding(.horizontal, 44)
-                        .background(world.accent, in: Capsule())
+                VStack(spacing: 12) {
+                    if let onContinue {
+                        Button(action: onContinue) {
+                            Text(verbatim: continueTitle)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(world.tileInk)
+                                .padding(.vertical, 12)
+                                .padding(.horizontal, 44)
+                                .background(world.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button(action: onDone) {
+                        Text("Home")
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(world.tileFace.opacity(0.85))
+                            .padding(.vertical, 8)
+                            .padding(.horizontal, 24)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
                 .padding(.top, 8)
                 .opacity(revealed ? 1 : 0)
             }

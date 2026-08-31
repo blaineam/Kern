@@ -30,6 +30,8 @@ struct WheelPlayView: View {
 
     let session: GameSession
     let world: World
+    let continueTitle: String
+    let onContinue: (() -> Void)?
     private let puzzle: WheelPuzzle
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -46,9 +48,14 @@ struct WheelPlayView: View {
     @State private var gridFrame = CGRect.zero
     @State private var bonusFrame = CGRect.zero
 
-    init(session: GameSession, world: World) {
+    init(
+        session: GameSession, world: World,
+        continueTitle: String = "", onContinue: (() -> Void)? = nil
+    ) {
         self.session = session
         self.world = world
+        self.continueTitle = continueTitle
+        self.onContinue = onContinue
         // Wheel boards always carry a wheel puzzle; a missing one is a
         // programmer error upstream, so trapping here is the honest failure.
         let puzzle = session.board.wheel!
@@ -73,7 +80,9 @@ struct WheelPlayView: View {
                     .id(flight.id)
             }
             if session.isComplete {
-                WheelCompletionView(session: session, world: world)
+                WheelCompletionView(
+                    session: session, world: world,
+                    continueTitle: continueTitle, onContinue: onContinue)
                     .transition(reduceMotion
                         ? .opacity
                         : .scale(scale: 0.92).combined(with: .opacity))
@@ -135,8 +144,8 @@ struct WheelPlayView: View {
             arrangement: arrangement,
             world: world,
             isEnabled: !session.isComplete,
-            hintNode: {
-                if case .wheelLetter(let node) = session.hint?.target { node } else { nil }
+            hintNodes: {
+                if case .wheelWord(let nodes) = session.hint?.target { nodes } else { nil }
             }(),
             onWordChanged: { word in
                 if !word.isEmpty { feedback = nil }

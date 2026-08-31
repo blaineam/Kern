@@ -24,10 +24,18 @@ public struct ChainPuzzle: Sendable {
     ]
 
     public static func generate(seed: UInt64, dictionary: WordDictionary) -> ChainPuzzle {
-        var rng = SplitMix64(seed: seed)
-        let order = dice.shuffled(using: &rng)
-        let letters = order.map { die -> Character in
-            die[die.index(die.startIndex, offsetBy: Int(rng.next() % 6))]
+        // Re-roll (deterministically) any board whose rows, columns, or
+        // diagonals happen to spell something the game must never display.
+        var letters = [Character]()
+        for attempt in 0..<64 {
+            var rng = SplitMix64(seed: BoardScreen.salted(seed, attempt: attempt))
+            let order = dice.shuffled(using: &rng)
+            letters = order.map { die -> Character in
+                die[die.index(die.startIndex, offsetBy: Int(rng.next() % 6))]
+            }
+            if BoardScreen.firstViolation(size: 4, letters: letters, spell: Self.spelled) == nil {
+                break
+            }
         }
         return ChainPuzzle(size: 4, letters: letters, dictionary: dictionary)
     }
@@ -51,17 +59,20 @@ public struct ChainPuzzle: Sendable {
     /// The UI validates paths itself during a drag; this is the engine truth.
     public func isFindable(_ word: String) -> Bool { allWords.contains(word) }
 
-    /// A tile index from which `word` can be traced — the hint system wiggles
-    /// it. Deterministic (lowest index) and nil for words not on this board.
-    public func startTile(for word: String) -> Int? {
+    /// The full tile path spelling `word` — the hint system animates it in
+    /// order. Deterministic (lowest start, first found) and nil for words not
+    /// on this board.
+    public func path(for word: String) -> [Int]? {
         guard allWords.contains(word) else { return nil }
         let target = Array(word.unicodeScalars.map { Character(UnicodeScalar($0)) })
+        var trail: [Int] = []
 
         func matches(_ index: Int, _ position: Int, _ visited: UInt64) -> Bool {
             let spelled = Array(Self.spelled(letters[index]))
             guard position + spelled.count <= target.count,
                   Array(target[position..<(position + spelled.count)]) == spelled
             else { return false }
+            trail.append(index)
             let next = position + spelled.count
             if next == target.count { return true }
             let row = index / size, col = index % size
@@ -76,14 +87,19 @@ public struct ChainPuzzle: Sendable {
                     }
                 }
             }
+            trail.removeLast()
             return false
         }
 
-        for start in 0..<(size * size) where matches(start, 0, 1 << UInt64(start)) {
-            return start
+        for start in 0..<(size * size) {
+            trail.removeAll(keepingCapacity: true)
+            if matches(start, 0, 1 << UInt64(start)) { return trail }
         }
         return nil
     }
+
+    /// Back-compat convenience: where the hinted word begins.
+    public func startTile(for word: String) -> Int? { path(for: word)?.first }
 
     private static func solve(size: Int, letters: [Character], dictionary: WordDictionary) -> Set<String> {
         var found = Set<String>()
