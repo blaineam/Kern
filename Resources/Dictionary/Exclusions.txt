@@ -1,0 +1,2 @@
+# Words excluded from acceptance and generation. One per line, lowercase.
+# Severe slurs and epithets; grows as needed. Applied by Tools/build_dictionary.py.
