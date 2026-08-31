@@ -36,10 +36,32 @@ struct GameHostView: View {
             let board = await Task.detached {
                 Daily.board(mode: mode, dictionary: dictionary)
             }.value
-            session = GameSession(mode: mode, board: board, dictionary: dictionary)
-            showTutorial = Tutorial.shouldShow(mode)
+            let session = GameSession(mode: mode, board: board, dictionary: dictionary)
+            self.session = session
+            // Captures stage mid-play honestly (real words on the real board)
+            // and never show the tutorial unless the tutorial IS the shot.
+            if let solve = ScreenshotMode.demoSolveCount {
+                for word in demoWords(board).prefix(solve) { session.submit(word) }
+                showTutorial = false
+            } else {
+                showTutorial = Tutorial.shouldShow(mode) || ScreenshotMode.scene == "tutorial"
+            }
             MusicEngine.shared.start(world: world)
         }
+    }
+
+    /// Deterministic, highest-value-first words for staged captures.
+    private func demoWords(_ board: Daily.Board) -> [String] {
+        if let chain = board.chain {
+            return chain.allWords.sorted { ($1.count, $1) < ($0.count, $0) }
+        }
+        if let wheel = board.wheel {
+            return wheel.placements.map(\.word) + wheel.bonusWords.sorted()
+        }
+        if let search = board.search {
+            return search.placements.map(\.word)
+        }
+        return []
     }
 
     private var title: String {

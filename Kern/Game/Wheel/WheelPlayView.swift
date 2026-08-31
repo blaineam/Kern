@@ -7,6 +7,7 @@ import SwiftUI
 /// `GameSession.submit` — it renders outcomes and never scores. Validity and
 /// points have exactly one home (the session); everything here is theater.
 struct WheelPlayView: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     /// A submitted word mid-flight from the chip toward its destination —
     /// the crossword for grid words, the bonus bank for the rest.
     struct Flight: Equatable, Identifiable {
@@ -98,7 +99,7 @@ struct WheelPlayView: View {
                 .frame(width: wheelSide, height: wheelSide)
         }
         .padding()
-        .frame(maxWidth: 560)
+        .frame(maxWidth: sizeClass == .regular ? 800 : 560)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 

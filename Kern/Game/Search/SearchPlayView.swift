@@ -8,6 +8,7 @@ import SwiftUI
 /// state cue pairs color with a shape or motion change (band outlines,
 /// strikethroughs, checkmarks, shakes): the colorblind-safe build rule.
 struct SearchPlayView: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let session: GameSession
     let world: World
 
@@ -36,7 +37,7 @@ struct SearchPlayView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .frame(maxWidth: 620)
+        .frame(maxWidth: sizeClass == .regular ? 840 : 620)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay { completionLayer }
         .sensoryFeedback(.impact(weight: .light), trigger: selection.count) { old, new in
@@ -104,7 +105,7 @@ struct SearchPlayView: View {
 
     private var boardArea: some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height, 560)
+            let side = min(proxy.size.width, proxy.size.height, sizeClass == .regular ? 780 : 560)
             board(side: side)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
@@ -297,7 +298,7 @@ struct SearchPlayView: View {
                 .buttonStyle(.plain)
             }
             .padding(28)
-            .frame(maxWidth: 340)
+            .frame(maxWidth: sizeClass == .regular ? 520 : 340)
             .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
             .padding(24)
             .transition(reduceMotion

@@ -9,20 +9,37 @@ import SwiftUI
 enum ScreenshotMode {
     static let launchFlag = "-KernLaunchRoute"
     static var isActive: Bool { scene != nil }
-    static var scene: String? {
+    static var scene: String? { value(for: launchFlag) }
+
+    /// Pin the world for stable captures (world-of-day varies): `-KernWorld ocean`.
+    static var worldOverride: WorldID? {
+        value(for: "-KernWorld").flatMap(WorldID.init(rawValue:))
+    }
+
+    /// Auto-solve the first N findable words so boards capture mid-play —
+    /// real engine, real board, honest state: `-KernDemoSolve 4`.
+    /// A large value plus Chain's auto-complete stages the celebration card.
+    static var demoSolveCount: Int? {
+        value(for: "-KernDemoSolve").flatMap(Int.init)
+    }
+
+    private static func value(for flag: String) -> String? {
         let args = ProcessInfo.processInfo.arguments
-        guard let idx = args.firstIndex(of: launchFlag), idx + 1 < args.count else { return nil }
+        guard let idx = args.firstIndex(of: flag), idx + 1 < args.count else { return nil }
         return args[idx + 1]
     }
 }
 
 struct RootView: View {
     @State private var dictionary = try? WordDictionary()
-    @State private var selectedWorldID = WorldID.ofDay(.now)
+    @State private var selectedWorldID = ScreenshotMode.worldOverride ?? WorldID.ofDay(.now)
     @State private var path = [GameMode]()
     @State private var showSettings = false
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
     private var world: World { WorldCatalog.world(for: selectedWorldID) }
+    /// iPad breathes bigger: the phone-sized column reads lost on a 13" canvas.
+    private var isRegular: Bool { sizeClass == .regular }
 
     var body: some View {
         NavigationStack(path: $path) {
@@ -52,11 +69,11 @@ struct RootView: View {
 
             // The wordmark practices what it preaches: hand-tightened.
             Text(verbatim: "Kern")
-                .font(.system(size: 64, weight: .medium, design: .serif))
-                .kerning(-3)
+                .font(.system(size: isRegular ? 104 : 64, weight: .medium, design: .serif))
+                .kerning(isRegular ? -5 : -3)
                 .foregroundStyle(world.tileFace)
             Text("Handle letters with care.")
-                .font(.callout)
+                .font(isRegular ? .title3 : .callout)
                 .foregroundStyle(world.tileFace.opacity(0.7))
 
             VStack(spacing: 12) {
@@ -74,7 +91,7 @@ struct RootView: View {
 
             worldPicker
         }
-        .frame(maxWidth: 560)
+        .frame(maxWidth: isRegular ? 820 : 560)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -94,18 +111,18 @@ struct RootView: View {
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
-                    .font(.title3)
-                    .frame(width: 32)
+                    .font(isRegular ? .title : .title3)
+                    .frame(width: isRegular ? 44 : 32)
                 Text(title)
-                    .font(.title3.weight(.medium))
+                    .font(isRegular ? .title2.weight(.medium) : .title3.weight(.medium))
                 Spacer()
                 Image(systemName: "chevron.right")
                     .font(.footnote)
                     .opacity(0.5)
             }
             .foregroundStyle(world.tileInk)
-            .padding(.vertical, 14)
-            .padding(.horizontal, 18)
+            .padding(.vertical, isRegular ? 22 : 14)
+            .padding(.horizontal, isRegular ? 26 : 18)
             .background(world.tileFace, in: RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)

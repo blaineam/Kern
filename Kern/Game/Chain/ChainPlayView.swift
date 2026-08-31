@@ -6,6 +6,7 @@ import SwiftUI
 /// outcome — the session stays the only authority on validity and points
 /// (the fairness law), and every reaction beyond this screen rides the bus.
 struct ChainPlayView: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let session: GameSession
     let world: World
 
@@ -59,7 +60,7 @@ struct ChainPlayView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .frame(maxWidth: 640)
+        .frame(maxWidth: sizeClass == .regular ? 840 : 640)
         .frame(maxWidth: .infinity)
     }
 

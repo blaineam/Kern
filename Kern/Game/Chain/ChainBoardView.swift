@@ -17,16 +17,18 @@ struct ChainBoardView: View {
     let onRelease: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.horizontalSizeClass) private var sizeClass
 
-    /// Boards stay readable; beyond this they just get sparse.
-    private static let maxSide: CGFloat = 560
+    /// Boards stay readable; beyond this they just get sparse — but iPad
+    /// earns a bigger stage.
+    private var maxSide: CGFloat { sizeClass == .regular ? 780 : 560 }
     /// A touch counts for a tile only within this fraction of the cell around
     /// its center, so diagonal drags can't clip an orthogonal neighbor.
     private static let hitRadiusFraction: CGFloat = 0.38
 
     var body: some View {
         GeometryReader { proxy in
-            let side = min(proxy.size.width, proxy.size.height, Self.maxSide)
+            let side = min(proxy.size.width, proxy.size.height, maxSide)
             if side > 0 {
                 board(side: side)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

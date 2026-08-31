@@ -6,6 +6,7 @@ import SwiftUI
 /// the word. Cells shared by two placements render once and reveal with
 /// whichever word lands first. Scales to whatever space the layout offers.
 struct WheelGridView: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     struct Cell: Hashable {
         let row: Int
         let col: Int
@@ -50,7 +51,7 @@ struct WheelGridView: View {
         let rows = CGFloat(max(puzzle.rows, 1))
         let fitWidth = (size.width - spacing * (cols - 1)) / cols
         let fitHeight = (size.height - spacing * (rows - 1)) / rows
-        return max(min(fitWidth, fitHeight, 44), 10)
+        return max(min(fitWidth, fitHeight, sizeClass == .regular ? 62 : 44), 10)
     }
 
     private func cellSpecs() -> [Cell: Spec] {
