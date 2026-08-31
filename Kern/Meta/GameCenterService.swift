@@ -34,6 +34,14 @@ final class GameCenterService {
             score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [leaderboardID])
     }
 
+    func report(achievement id: String) {
+        guard isAuthenticated else { return }
+        let achievement = GKAchievement(identifier: id)
+        achievement.percentComplete = 100
+        achievement.showsCompletionBanner = true
+        Task { try? await GKAchievement.report([achievement]) }
+    }
+
     private static func present(_ viewController: UIViewController) {
         guard
             let scene = UIApplication.shared.connectedScenes

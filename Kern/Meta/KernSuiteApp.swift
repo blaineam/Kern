@@ -8,6 +8,7 @@ extension SuiteApp {
     /// the free apps, not one the player already paid for (Guideline 3.1.1).
     static let kern = SuiteApp(
         name: "Kern",
+        appStoreID: "6806896106",
         pageURL: URL(string: "https://wemiller.com/apps/kern/")
     )
 }
