@@ -1,0 +1,541 @@
+import KernCore
+import SwiftUI
+
+/// Search-mode gameplay: the day's letter grid with the world's own words
+/// hidden along straight lines in all 8 directions. Touch a letter to anchor,
+/// drag to sweep a straight ray toward the finger (the selection snaps cell by
+/// cell), release to submit — either drag direction spells the word. Every
+/// state cue pairs color with a shape or motion change (band outlines,
+/// strikethroughs, checkmarks, shakes): the colorblind-safe build rule.
+struct SearchPlayView: View {
+    let session: GameSession
+    let world: World
+
+    init(session: GameSession, world: World) {
+        self.session = session
+        self.world = world
+    }
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var anchor: SearchCell?
+    @State private var selection: [SearchCell] = []
+    @State private var lastPostedLength = 0
+    @State private var settlingBand: SearchBand?
+    @State private var fadingBands: [FadingBand] = []
+    @State private var shakePhase: CGFloat = 0
+    @State private var acceptPulse = 0
+    @State private var rejectPulse = 0
+
+    var body: some View {
+        VStack(spacing: 18) {
+            header
+            boardArea
+            wordPanel
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: 620)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay { completionLayer }
+        .sensoryFeedback(.impact(weight: .light), trigger: selection.count) { old, new in
+            new > old
+        }
+        .sensoryFeedback(.success, trigger: acceptPulse)
+        .sensoryFeedback(.error, trigger: rejectPulse)
+    }
+
+    // MARK: - Puzzle state
+
+    /// Search mode hosts this view only with a search board (spec contract).
+    private var puzzle: SearchPuzzle { session.board.search! }
+
+    private var placementWords: [String] {
+        Array(Set(puzzle.placements.map(\.word))).sorted()
+    }
+
+    private var foundWords: Set<String> {
+        Set(placementWords.filter { session.found.contains($0) })
+    }
+
+    private var foundPlacements: [SearchPuzzle.Placement] {
+        puzzle.placements.filter { session.found.contains($0.word) }
+    }
+
+    private var earnedPoints: Int {
+        foundWords.reduce(0) { $0 + Scoring.points(forLength: $1.count) }
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            VStack(alignment: .leading, spacing: 5) {
+                Text("\(foundWords.count) of \(placementWords.count) found")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(world.tileFace)
+                progressBar(fraction: placementWords.isEmpty
+                    ? 0 : Double(foundWords.count) / Double(placementWords.count))
+            }
+            Spacer(minLength: 16)
+            VStack(alignment: .trailing, spacing: 5) {
+                Text("\(earnedPoints) / \(session.board.parPoints) Ems")
+                    .font(.subheadline.weight(.semibold))
+                    .foregroundStyle(world.tileFace)
+                progressBar(fraction: session.board.parPoints == 0
+                    ? 0 : Double(earnedPoints) / Double(session.board.parPoints))
+            }
+        }
+    }
+
+    private func progressBar(fraction: Double) -> some View {
+        let clamped = min(1, max(0, fraction))
+        return Capsule()
+            .fill(world.tileFace.opacity(0.18))
+            .frame(width: 120, height: 5)
+            .overlay(alignment: .leading) {
+                Capsule()
+                    .fill(world.accent)
+                    .frame(width: 120 * clamped)
+            }
+            .animation(reduceMotion ? .none : .spring(duration: 0.45), value: clamped)
+    }
+
+    // MARK: - Board
+
+    private var boardArea: some View {
+        GeometryReader { proxy in
+            let side = min(proxy.size.width, proxy.size.height, 560)
+            board(side: side)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private func board(side: CGFloat) -> some View {
+        let size = puzzle.size
+        let cellSide = side / CGFloat(size)
+        return ZStack {
+            tileFaces(size: size, cellSide: cellSide)
+            foundBands(cellSide: cellSide)
+            selectionBand(cellSide: cellSide)
+            settlingLayer(cellSide: cellSide)
+            fadingLayer(cellSide: cellSide)
+            letterGlyphs(size: size, cellSide: cellSide)
+            strikethroughs(cellSide: cellSide)
+        }
+        .frame(width: side, height: side)
+        .contentShape(Rectangle())
+        .gesture(dragGesture(cellSide: cellSide, size: size))
+        .accessibilityLabel(Text("Letter grid"))
+        .accessibilityHint(Text("Drag across letters in a straight line to select a word"))
+    }
+
+    private func tileFaces(size: Int, cellSide: CGFloat) -> some View {
+        ForEach(0..<(size * size), id: \.self) { index in
+            RoundedRectangle(cornerRadius: cellSide * 0.18)
+                .fill(world.tileFace)
+                .frame(width: cellSide * 0.88, height: cellSide * 0.88)
+                .position(center(of: SearchCell(row: index / size, col: index % size),
+                                 cellSide: cellSide))
+        }
+    }
+
+    private func letterGlyphs(size: Int, cellSide: CGFloat) -> some View {
+        let selected = Set(selection)
+        return ForEach(0..<(size * size), id: \.self) { index in
+            let cell = SearchCell(row: index / size, col: index % size)
+            Text(verbatim: String(puzzle.letters[index]).uppercased())
+                .font(.system(size: cellSide * 0.42,
+                              weight: selected.contains(cell) ? .heavy : .semibold,
+                              design: .rounded))
+                .foregroundStyle(world.tileInk)
+                .position(center(of: cell, cellSide: cellSide))
+        }
+    }
+
+    /// Permanent bands for every found placement: thinner than the live
+    /// selection, translucent fill plus outline — the lasting shape cue.
+    private func foundBands(cellSide: CGFloat) -> some View {
+        ForEach(foundPlacements, id: \.word) { placement in
+            let shape = bandShape(band(for: placement), cellSide: cellSide,
+                                  thickness: cellSide * 0.5)
+            shape.fill(world.accent.opacity(0.22))
+            shape.stroke(world.accent.opacity(0.55), lineWidth: 1.5)
+        }
+    }
+
+    /// Strikethrough drawn over the letters of each found word.
+    private func strikethroughs(cellSide: CGFloat) -> some View {
+        ForEach(foundPlacements, id: \.word) { placement in
+            bandShape(band(for: placement), cellSide: cellSide,
+                      thickness: max(2.5, cellSide * 0.075))
+                .fill(world.tileInk.opacity(0.55))
+        }
+    }
+
+    @ViewBuilder
+    private func selectionBand(cellSide: CGFloat) -> some View {
+        if let first = selection.first, let last = selection.last {
+            let shape = bandShape(SearchBand(start: first, end: last),
+                                  cellSide: cellSide, thickness: cellSide * 0.72)
+            ZStack {
+                shape.fill(world.accent.opacity(0.28))
+                shape.stroke(world.accent, lineWidth: 2.5)
+            }
+            .animation(reduceMotion ? .none : .snappy(duration: 0.12), value: selection)
+        }
+    }
+
+    /// Just-accepted words keep the thick selection band for a beat over the
+    /// new thin found band, then fade — the band visibly settles in place.
+    @ViewBuilder
+    private func settlingLayer(cellSide: CGFloat) -> some View {
+        if let settlingBand {
+            let shape = bandShape(settlingBand, cellSide: cellSide,
+                                  thickness: cellSide * 0.72)
+            ZStack {
+                shape.fill(world.accent.opacity(0.32))
+                shape.stroke(world.accent, lineWidth: 2.5)
+            }
+            .transition(.opacity)
+        }
+    }
+
+    /// Rejected selections flip to a dashed, ink-dimmed band (pattern cue, not
+    /// color alone), shake, and dissolve.
+    private func fadingLayer(cellSide: CGFloat) -> some View {
+        ForEach(fadingBands) { item in
+            let shape = bandShape(item.band, cellSide: cellSide,
+                                  thickness: cellSide * 0.72)
+            ZStack {
+                shape.fill(world.tileInk.opacity(0.12))
+                shape.stroke(world.tileFace.opacity(0.9),
+                             style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
+            }
+            .modifier(ShakeEffect(travel: item.shake ? cellSide * 0.16 : 0,
+                                  animatableData: shakePhase))
+            .transition(.opacity)
+        }
+    }
+
+    // MARK: - Word list
+
+    private var wordPanel: some View {
+        VStack(spacing: 10) {
+            Text("Hidden words")
+                .font(.footnote.smallCaps())
+                .foregroundStyle(world.tileFace.opacity(0.6))
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
+                ForEach(placementWords, id: \.self) { word in
+                    chip(for: word)
+                }
+            }
+        }
+        .animation(reduceMotion ? .none : .snappy(duration: 0.3), value: foundWords)
+    }
+
+    private func chip(for word: String) -> some View {
+        let isFound = session.found.contains(word)
+        return HStack(spacing: 5) {
+            if isFound {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.caption2)
+            }
+            Text(verbatim: word.uppercased())
+                .font(.caption.weight(.semibold))
+                .strikethrough(isFound)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .foregroundStyle(isFound ? world.tileInk.opacity(0.75) : world.tileInk)
+        .padding(.vertical, 7)
+        .padding(.horizontal, 12)
+        .frame(maxWidth: .infinity)
+        .background(isFound ? world.accent.opacity(0.85) : world.tileFace, in: Capsule())
+        .accessibilityLabel(isFound ? Text("\(word), found") : Text(verbatim: word))
+    }
+
+    // MARK: - Completion
+
+    private var completionLayer: some View {
+        ZStack {
+            if let score = session.finalScore {
+                completionOverlay(score: score)
+            }
+        }
+        .animation(.easeOut(duration: 0.35), value: session.finalScore == nil)
+    }
+
+    private func completionOverlay(score: Int) -> some View {
+        ZStack {
+            Rectangle()
+                .fill(world.backgroundTop.opacity(0.86))
+                .ignoresSafeArea()
+                .transition(.opacity)
+            VStack(spacing: 18) {
+                Text("Search complete")
+                    .font(.footnote.smallCaps())
+                    .foregroundStyle(world.tileInk.opacity(0.55))
+                Text("Every word, found.")
+                    .font(.title2.weight(.semibold))
+                    .foregroundStyle(world.tileInk)
+                Text(verbatim: "\(score)")
+                    .font(.system(size: 72, weight: .bold, design: .rounded))
+                    .foregroundStyle(world.tileInk)
+                Text("\(earnedPoints) of \(session.board.parPoints) Ems")
+                    .font(.footnote.smallCaps())
+                    .foregroundStyle(world.tileInk.opacity(0.6))
+                Button {
+                    dismiss()
+                } label: {
+                    Text("Done")
+                        .font(.headline)
+                        .foregroundStyle(world.tileInk)
+                        .padding(.vertical, 12)
+                        .frame(maxWidth: .infinity)
+                        .background(world.accent, in: Capsule())
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(28)
+            .frame(maxWidth: 340)
+            .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
+            .padding(24)
+            .transition(reduceMotion
+                ? .opacity
+                : .opacity.combined(with: .scale(scale: 0.92)))
+        }
+        .accessibilityAddTraits(.isModal)
+    }
+
+    // MARK: - Drag selection
+
+    private func dragGesture(cellSide: CGFloat, size: Int) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .onChanged { value in
+                guard session.finalScore == nil else { return }
+                updateSelection(start: value.startLocation, location: value.location,
+                                cellSide: cellSide, size: size)
+            }
+            .onEnded { _ in
+                submitSelection()
+            }
+    }
+
+    private func updateSelection(start: CGPoint, location: CGPoint,
+                                 cellSide: CGFloat, size: Int) {
+        if anchor == nil {
+            anchor = cell(at: start, cellSide: cellSide, size: size)
+        }
+        guard let anchor else { return }
+
+        let origin = center(of: anchor, cellSide: cellSide)
+        let dx = location.x - origin.x
+        let dy = location.y - origin.y
+        var cells = [anchor]
+        if hypot(dx, dy) > cellSide * 0.45 {
+            // Snap to the nearest of the 8 rays, then walk it cell by cell
+            // toward the finger, clamped to the grid.
+            let sector = Int((atan2(dy, dx) / (.pi / 4)).rounded())
+            let direction = Self.rayDirections[(sector + 8) % 8]
+            let unitLength = CGFloat(direction.dr * direction.dr
+                + direction.dc * direction.dc).squareRoot()
+            let projected = dx * CGFloat(direction.dc) / unitLength
+                + dy * CGFloat(direction.dr) / unitLength
+            var steps = max(0, Int((projected / (cellSide * unitLength)).rounded()))
+
+            var maxSteps = 0
+            while inBounds(row: anchor.row + direction.dr * (maxSteps + 1),
+                           col: anchor.col + direction.dc * (maxSteps + 1), size: size) {
+                maxSteps += 1
+            }
+            steps = min(steps, maxSteps)
+            if steps > 0 {
+                for k in 1...steps {
+                    cells.append(SearchCell(row: anchor.row + direction.dr * k,
+                                            col: anchor.col + direction.dc * k))
+                }
+            }
+        }
+
+        if cells != selection {
+            selection = cells
+            if cells.count != lastPostedLength {
+                lastPostedLength = cells.count
+                EventBus.shared.post(.selectionChanged(length: cells.count))
+            }
+        }
+    }
+
+    private func submitSelection() {
+        defer {
+            anchor = nil
+            selection = []
+            if lastPostedLength != 0 {
+                lastPostedLength = 0
+                EventBus.shared.post(.selectionChanged(length: 0))
+            }
+        }
+        guard selection.count >= 2,
+              let first = selection.first, let last = selection.last else { return }
+
+        let puzzle = puzzle
+        let forward = String(selection.map { puzzle.letters[$0.row * puzzle.size + $0.col] })
+        let backward = String(forward.reversed())
+        let before = foundWords
+
+        // Players drag either direction: a .notOnBoard forward read gets a
+        // second chance reversed, and whichever lands is the outcome.
+        let outcome = session.submit(forward)
+        if case .notOnBoard = outcome {
+            _ = session.submit(backward)
+        }
+
+        let band = SearchBand(start: first, end: last)
+        if foundWords.count > before.count {
+            acceptPulse += 1
+            settlingBand = band
+            let settleDelay = reduceMotion ? 80 : 360
+            Task {
+                try? await Task.sleep(for: .milliseconds(settleDelay))
+                withAnimation(.easeOut(duration: 0.3)) { settlingBand = nil }
+            }
+        } else if before.contains(forward.lowercased()) || before.contains(backward.lowercased()) {
+            // Re-finding a found word: dissolve quietly, no scolding shake.
+            dissolve(band, shake: false)
+        } else {
+            rejectPulse += 1
+            dissolve(band, shake: !reduceMotion)
+        }
+    }
+
+    private func dissolve(_ band: SearchBand, shake: Bool) {
+        let fading = FadingBand(id: UUID(), band: band, shake: shake)
+        fadingBands.append(fading)
+        if shake {
+            withAnimation(.linear(duration: 0.4)) { shakePhase += 1 }
+        }
+        Task {
+            try? await Task.sleep(for: .milliseconds(420))
+            withAnimation(.easeOut(duration: 0.25)) {
+                fadingBands.removeAll { $0.id == fading.id }
+            }
+        }
+    }
+
+    // MARK: - Geometry
+
+    /// The 8 unit rays, indexed by 45° angle sector from screen-space +x.
+    private static let rayDirections: [(dr: Int, dc: Int)] = [
+        (0, 1), (1, 1), (1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1),
+    ]
+
+    private func inBounds(row: Int, col: Int, size: Int) -> Bool {
+        row >= 0 && row < size && col >= 0 && col < size
+    }
+
+    private func cell(at point: CGPoint, cellSide: CGFloat, size: Int) -> SearchCell? {
+        let col = Int(floor(point.x / cellSide))
+        let row = Int(floor(point.y / cellSide))
+        guard inBounds(row: row, col: col, size: size) else { return nil }
+        return SearchCell(row: row, col: col)
+    }
+
+    private func center(of cell: SearchCell, cellSide: CGFloat) -> CGPoint {
+        CGPoint(x: (CGFloat(cell.col) + 0.5) * cellSide,
+                y: (CGFloat(cell.row) + 0.5) * cellSide)
+    }
+
+    private func band(for placement: SearchPuzzle.Placement) -> SearchBand {
+        SearchBand(
+            start: SearchCell(row: placement.row, col: placement.col),
+            end: SearchCell(row: placement.row + placement.dr * (placement.word.count - 1),
+                            col: placement.col + placement.dc * (placement.word.count - 1)))
+    }
+
+    private func bandShape(_ band: SearchBand, cellSide: CGFloat,
+                           thickness: CGFloat) -> BandShape {
+        BandShape(start: center(of: band.start, cellSide: cellSide),
+                  end: center(of: band.end, cellSide: cellSide),
+                  thickness: thickness)
+    }
+}
+
+// MARK: - Support types
+
+private struct SearchCell: Hashable {
+    var row: Int
+    var col: Int
+}
+
+private struct SearchBand: Equatable {
+    var start: SearchCell
+    var end: SearchCell
+}
+
+private struct FadingBand: Identifiable, Equatable {
+    let id: UUID
+    var band: SearchBand
+    var shake: Bool
+}
+
+/// A rounded capsule band along the segment between two cell centers — the
+/// selection/found highlight of a classic word search.
+private struct BandShape: Shape {
+    var start: CGPoint
+    var end: CGPoint
+    var thickness: CGFloat
+
+    var animatableData: AnimatablePair<CGPoint.AnimatableData, CGPoint.AnimatableData> {
+        get { AnimatablePair(start.animatableData, end.animatableData) }
+        set {
+            start.animatableData = newValue.first
+            end.animatableData = newValue.second
+        }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        _ = rect
+        let angle = atan2(end.y - start.y, end.x - start.x)
+        let length = hypot(end.x - start.x, end.y - start.y) + thickness
+        let mid = CGPoint(x: (start.x + end.x) / 2, y: (start.y + end.y) / 2)
+        let box = CGRect(x: -length / 2, y: -thickness / 2,
+                         width: length, height: thickness)
+        let transform = CGAffineTransform(translationX: mid.x, y: mid.y)
+            .rotated(by: angle)
+        return Path(roundedRect: box, cornerRadius: thickness / 2)
+            .applying(transform)
+    }
+}
+
+/// Horizontal shake for rejected submissions; `travel` 0 renders inert so the
+/// same layer serves gentle (already-found) dissolves.
+private struct ShakeEffect: GeometryEffect {
+    var travel: CGFloat
+    var animatableData: CGFloat
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        ProjectionTransform(CGAffineTransform(
+            translationX: travel * sin(animatableData * .pi * 6), y: 0))
+    }
+}
+
+// MARK: - Preview
+
+#Preview {
+    SearchPlayPreview()
+}
+
+private struct SearchPlayPreview: View {
+    var body: some View {
+        ZStack {
+            if let dictionary = try? WordDictionary() {
+                let board = Daily.board(mode: .search, dictionary: dictionary)
+                let world = WorldCatalog.world(for: board.world)
+                world.backgroundGradient.ignoresSafeArea()
+                SearchPlayView(session: GameSession(board: board), world: world)
+            }
+        }
+    }
+}
