@@ -3,7 +3,7 @@
 <!-- en-US source of truth. Edit, then: rocket meta Kern -->
 
 ## name
-Kern — Word Puzzles
+Kern Word Puzzles
 
 ## subtitle
 Three games. One fair score.

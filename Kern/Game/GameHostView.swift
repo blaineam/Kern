@@ -37,6 +37,7 @@ struct GameHostView: View {
             }.value
             session = GameSession(mode: mode, board: board, dictionary: dictionary)
             showTutorial = Tutorial.shouldShow(mode)
+            MusicEngine.shared.start(world: world)
         }
     }
 

@@ -39,6 +39,10 @@ struct RootView: View {
         .tint(world.accent)
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .onAppear(perform: applyLaunchRouteIfPresent)
+        .task { MusicEngine.shared.start(world: world) }
+        .onChange(of: selectedWorldID) {
+            MusicEngine.shared.start(world: world)
+        }
     }
 
     private var content: some View {
