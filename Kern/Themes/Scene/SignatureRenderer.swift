@@ -27,11 +27,11 @@ enum SignatureRenderer {
             case .harvest: cornucopiaSpill(snap, context, size, progress, piece.seed)
             case .snowfall: snowGust(snap, context, size, progress, piece.seed)
             case .midnight: firework(snap, context, size, progress, piece.seed)
-            case .winter: snowGust(snap, context, size, progress, piece.seed)
-            case .spring: petalBurst(snap, context, size, progress, piece.seed)
-            case .easter: petalBurst(snap, context, size, progress, piece.seed)
-            case .summer: leapingFish(snap, context, size, progress, piece.seed)
-            case .fourthofjuly: firework(snap, context, size, progress, piece.seed)
+            case .winter: iceCrystalSweep(snap, context, size, progress, piece.seed)
+            case .spring: butterflyFlight(snap, context, size, progress, piece.seed)
+            case .easter: bunnyHop(snap, context, size, progress, piece.seed)
+            case .summer: dockCannonball(snap, context, size, progress, piece.seed)
+            case .fourthofjuly: fireworkVolley(snap, context, size, progress, piece.seed)
             }
         }
     }
@@ -370,6 +370,199 @@ enum SignatureRenderer {
                 FXShapes.dot(g, at: point, radius: 1.4 + 1.2 * tr.c,
                              color: snap.world.accent.mix(with: snap.world.tileFace, by: tr.f * 0.5),
                              alpha: alpha)
+            }
+        }
+    }
+
+    // MARK: Winter — a wind-driven sweep of glassy ice crystals.
+
+    private static func iceCrystalSweep(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize,
+                                        _ p: Double, _ seed: UInt64) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        var g = context
+        g.blendMode = .plusLighter
+        for i in 0..<30 {
+            let tr = FXTraits(index: i, seed: seed)
+            let travel = FXMath.clamp01(p * 1.35 - tr.a * 0.35)
+            guard travel > 0, travel < 1 else { continue }
+            let x = (travel * 1.3 - 0.15) * w
+            let y = (0.22 + 0.46 * tr.b) * h + travel * 0.07 * h
+                + sin(travel * 7 + tr.d * 6.28) * 6
+            let alpha = FXMath.bell(travel) * (0.5 + 0.5 * tr.f)
+            let tint = snap.world.accent.mix(with: snap.world.tileFace, by: 0.4 + tr.e * 0.4)
+            let crystalSize = 5 + 6 * tr.e
+            // Glassy shard: a spinning diamond with a wind trail behind it.
+            FXShapes.streak(g, from: CGPoint(x: x - 14 - 12 * tr.c, y: y + 2),
+                            to: CGPoint(x: x - 2, y: y), width: 1, color: tint, alpha: alpha * 0.4)
+            if tr.c > 0.6 {
+                FXShapes.draw(FXShapes.sparkle, in: g, at: CGPoint(x: x, y: y),
+                              width: crystalSize * 2.2, height: crystalSize * 2.2,
+                              rotation: travel * 7 + tr.d, color: tint, alpha: alpha)
+            } else {
+                FXShapes.draw(FXShapes.grain, in: g, at: CGPoint(x: x, y: y),
+                              width: crystalSize * 0.6, height: crystalSize,
+                              rotation: 0.785 + travel * 9 * (tr.d > 0.5 ? 1 : -1),
+                              color: tint, alpha: alpha)
+            }
+        }
+    }
+
+    // MARK: Spring — a butterfly flutters up a meandering path.
+
+    private static func butterflyFlight(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize,
+                                        _ p: Double, _ seed: UInt64) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let tr = FXTraits(index: 0, seed: seed)
+        let mirror: Double = tr.a > 0.5 ? 1 : -1   // enter from either side
+        let x0 = mirror > 0 ? 0.14 * w : 0.86 * w
+        let x1 = mirror > 0 ? 0.84 * w : 0.16 * w
+        let x = FXMath.lerp(x0, x1, p) + sin(p * 5 * .pi + tr.d * 6.28) * 0.04 * w
+        let y = FXMath.lerp(0.74 * h, 0.30 * h, FXMath.smoothstep(p))
+            + sin(p * 3 * .pi + tr.c * 6.28) * 0.055 * h
+        let heading = mirror > 0 ? 0.35 : .pi - 0.35
+        let flapScale = 0.25 + 0.75 * abs(cos(p * snap.config.signatureDuration * 2 * .pi * 5 + tr.b * 6.28))
+        let alpha = envelope(p, edge: 0.12) * 0.95
+        var c = context
+        c.translateBy(x: x, y: y)
+        c.rotate(by: .radians(heading))
+        var wingSpan = c
+        wingSpan.scaleBy(x: 1, y: flapScale)
+        let wing = snap.world.accent.mix(with: snap.world.tileFace, by: 0.15)
+        wingSpan.fill(Path(ellipseIn: CGRect(x: -5.5, y: -16, width: 11, height: 15)),
+                      with: .color(wing.opacity(alpha)))
+        wingSpan.fill(Path(ellipseIn: CGRect(x: -5.5, y: 1, width: 11, height: 15)),
+                      with: .color(wing.opacity(alpha)))
+        wingSpan.fill(Path(ellipseIn: CGRect(x: -8.5, y: -12, width: 7, height: 11)),
+                      with: .color(wing.opacity(alpha * 0.85)))
+        wingSpan.fill(Path(ellipseIn: CGRect(x: -8.5, y: 1, width: 7, height: 11)),
+                      with: .color(wing.opacity(alpha * 0.85)))
+        c.fill(Path(ellipseIn: CGRect(x: -1.6, y: -5, width: 3.2, height: 10)),
+               with: .color(snap.world.tileInk.opacity(alpha * 0.8)))
+    }
+
+    // MARK: Easter — a bunny hops across the lower third.
+
+    private static func bunnyHop(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize,
+                                 _ p: Double, _ seed: UInt64) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let tr = FXTraits(index: 0, seed: seed)
+        let mirror: Double = tr.a > 0.5 ? 1 : -1
+        let x0 = mirror > 0 ? 0.08 * w : 0.92 * w
+        let x1 = mirror > 0 ? 0.82 * w : 0.18 * w
+        let hop = abs(sin(p * 3 * .pi))
+        let x = FXMath.lerp(x0, x1, p)
+        let y = 0.86 * h - hop * 0.055 * h
+        let squash = 1 - 0.10 * (1 - hop)          // settles a touch on landing
+        let lean = -hop * 0.16 * mirror            // noses into the arc mid-hop
+        let bunnySize = 0.052 * h
+        FXShapes.draw(FXShapes.bunny, in: context, at: CGPoint(x: x, y: y),
+                      width: bunnySize * 1.35 * mirror, height: bunnySize * squash,
+                      rotation: lean,
+                      color: snap.world.tileFace, alpha: envelope(p, edge: 0.10) * 0.95)
+        if hop < 0.25 {   // a puff of meadow dust at touchdown
+            for puff in 0..<4 {
+                let ptr = FXTraits(index: puff, seed: seed &+ 41)
+                FXShapes.dot(context,
+                             at: CGPoint(x: x - mirror * (6 + 10 * ptr.a),
+                                         y: 0.875 * h - 4 * ptr.b),
+                             radius: 1.6,
+                             color: snap.world.accent,
+                             alpha: (1 - hop / 0.25) * 0.3 * envelope(p))
+            }
+        }
+    }
+
+    // MARK: Summer — a cannonball off the dock, rings and spray.
+
+    private static func dockCannonball(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize,
+                                       _ p: Double, _ seed: UInt64) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let splashPoint = CGPoint(x: 0.34 * w, y: 0.77 * h)
+        if p < 0.30 {   // the leap: a tucked ball arcs off the dock's end
+            let leap = p / 0.30
+            let x = FXMath.lerp(0.23 * w, splashPoint.x, leap)
+            let y = FXMath.lerp(0.74 * h, splashPoint.y, leap) - 4 * 0.055 * h * leap * (1 - leap)
+            FXShapes.dot(context, at: CGPoint(x: x, y: y), radius: 0.014 * h,
+                         color: snap.world.backgroundTop, alpha: FXMath.smoothstep(leap * 3) * 0.9)
+        } else {        // rings widen while the spray fountains and falls
+            let after = (p - 0.30) / 0.70
+            for ring in 0..<3 {
+                let ringP = FXMath.clamp01(after * 1.6 - Double(ring) * 0.22)
+                guard ringP > 0, ringP < 1 else { continue }
+                let radius = FXMath.easeOutCubic(ringP) * (0.05 + 0.02 * Double(ring)) * w
+                context.stroke(
+                    Path(ellipseIn: CGRect(x: splashPoint.x - radius, y: splashPoint.y - radius * 0.26,
+                                           width: radius * 2, height: radius * 0.52)),
+                    with: .color(snap.world.tileFace.opacity((1 - ringP) * 0.55)),
+                    lineWidth: 1.5)
+            }
+            var g = context
+            g.blendMode = .plusLighter
+            for drop in 0..<10 {
+                let tr = FXTraits(index: drop, seed: seed)
+                let dropP = FXMath.clamp01(after * 1.5 - tr.a * 0.2)
+                guard dropP > 0, dropP < 1 else { continue }
+                let angle = -Double.pi / 2 + (tr.b - 0.5) * 1.1
+                let speed = (0.05 + 0.05 * tr.c) * h
+                let x = splashPoint.x + cos(angle) * speed * dropP * 3
+                let y = splashPoint.y + sin(angle) * speed * dropP * 3
+                    + dropP * dropP * 0.14 * h
+                guard y < splashPoint.y + 4 else { continue }
+                FXShapes.dot(g, at: CGPoint(x: x, y: y), radius: 1.3 + 1.2 * tr.e,
+                             color: snap.world.tileFace, alpha: (1 - dropP) * 0.8)
+            }
+        }
+    }
+
+    // MARK: Fourth of July — a three-burst volley filling the sky.
+
+    private static func fireworkVolley(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize,
+                                       _ p: Double, _ seed: UInt64) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let minDim = min(w, h)
+        let shells: [(x: Double, y: Double, delay: Double, tint: Color)] = [
+            (0.30, 0.30, 0.00, snap.world.accent),
+            (0.55, 0.20, 0.22, snap.world.tileFace),
+            (0.72, 0.32, 0.44, snap.world.accent.mix(with: snap.world.tileFace, by: 0.45)),
+        ]
+        var g = context
+        g.blendMode = .plusLighter
+        for (index, shell) in shells.enumerated() {
+            let local = FXMath.clamp01((p - shell.delay) / 0.56)
+            guard local > 0 else { continue }
+            let center = CGPoint(x: shell.x * w, y: shell.y * h)
+            if local < 0.22 {   // launch streak
+                let rise = FXMath.smoothstep(local / 0.22)
+                let point = CGPoint(x: center.x + sin(local * 30) * 2.5,
+                                    y: FXMath.lerp(0.85 * h, center.y, rise))
+                for k in 0..<5 {
+                    FXShapes.dot(g, at: CGPoint(x: point.x, y: point.y + Double(k) * 6),
+                                 radius: 1.6 - Double(k) * 0.2,
+                                 color: shell.tint, alpha: (1 - Double(k) / 5) * 0.6)
+                }
+                FXShapes.glow(g, at: point, radius: 3.5, color: snap.world.tileFace, alpha: 0.85)
+            } else {            // bloom, bigger than midnight's lone shell
+                let bloom = (local - 0.22) / 0.78
+                if bloom < 0.16 {
+                    FXShapes.glow(g, at: center, radius: 30 * (1 - bloom / 0.16) + 10,
+                                  color: shell.tint, alpha: (1 - bloom / 0.16) * 0.9)
+                }
+                for i in 0..<26 {
+                    let tr = FXTraits(index: i, seed: seed &+ UInt64(index) &* 577)
+                    let angle = tr.a * 2 * .pi
+                    let reach = FXMath.easeOutCubic(bloom) * 0.30 * minDim * (0.75 + 0.45 * tr.b)
+                    let point = CGPoint(x: center.x + cos(angle) * reach,
+                                        y: center.y + sin(angle) * reach + bloom * bloom * 0.11 * h)
+                    let twinkle = 0.6 + 0.4 * sin(bloom * 36 + tr.d * 6.28)
+                    FXShapes.dot(g, at: point, radius: 1.5 + 1.3 * tr.c,
+                                 color: shell.tint.mix(with: snap.world.tileFace, by: tr.f * 0.3),
+                                 alpha: pow(1 - bloom, 1.5) * twinkle)
+                }
             }
         }
     }

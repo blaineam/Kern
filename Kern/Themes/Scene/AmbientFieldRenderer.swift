@@ -15,7 +15,7 @@ enum AmbientFieldRenderer {
             case .lightRays: drawLightRays(snap, context, size)
             case .lightShafts: drawLightShafts(snap, context, size)
             case .colorBreathing: drawColorBreathing(snap, context, size)
-            case .fireflies, .pressBar, .bats, .distantFireworks: break
+            case .fireflies, .pressBar, .bats, .distantFireworks, .crossingBird, .rainShowers: break
             }
         }
     }
@@ -436,6 +436,8 @@ enum AmbientFieldRenderer {
             case .pressBar: if !snap.calm { drawPressBar(snap, context, size) }
             case .bats: if !snap.calm { drawAmbientBats(snap, context, size) }
             case .distantFireworks: if !snap.calm { drawDistantFireworks(snap, context, size) }
+            case .crossingBird: if !snap.calm { drawCrossingBird(snap, context, size) }
+            case .rainShowers: if !snap.calm { drawRainShowers(snap, context, size) }
             case .lightRays, .lightShafts, .colorBreathing: break
             }
         }
@@ -510,6 +512,69 @@ enum AmbientFieldRenderer {
                           width: s * 1.7, height: s, rotation: 0,
                           color: snap.world.backgroundTop,
                           alpha: FXMath.bell(progress) * 0.9)
+        }
+    }
+
+    /// Winter: a lone accent-tinted bird crosses the upper sky every so
+    /// often — one small silhouette, wings beating.
+    private static func drawCrossingBird(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let cycleLength = 13.0
+        let k = snap.rawTime / cycleLength
+        let slot = UInt64(k.rounded(.down))
+        let phase = FXMath.fract(k)
+        guard phase < 0.27 else { return }
+        let progress = phase / 0.27
+        let tr = FXTraits(index: 0, seed: 0xCA2D_1A1 &+ slot &* 0x9E37)
+        let direction: Double = tr.c > 0.5 ? 1 : -1
+        let x = (direction > 0 ? progress * 1.24 - 0.12 : 1.12 - progress * 1.24) * w
+        let y = (0.15 + 0.12 * tr.b) * h + sin(progress * 5 * .pi + tr.d * 6.28) * 9
+        let flap = sin(snap.rawTime * 9 + tr.d * 6.28)
+        let alpha = FXMath.bell(progress) * 0.85
+        let bird = snap.world.accent
+        let point = CGPoint(x: x, y: y)
+        var body = Path()
+        body.addEllipse(in: CGRect(x: x - 5.5, y: y - 2.2, width: 11, height: 4.4))
+        body.addEllipse(in: CGRect(x: x + direction * 4.4 - 2.4, y: y - 3.4, width: 4.8, height: 3.8))
+        body.move(to: CGPoint(x: x + direction * 5.4, y: y - 3.2))          // crest
+        body.addLine(to: CGPoint(x: x + direction * 7.2, y: y - 6.2))
+        body.addLine(to: CGPoint(x: x + direction * 7.8, y: y - 2.6))
+        body.closeSubpath()
+        body.move(to: CGPoint(x: x - direction * 4.4, y: y - 1.2))          // tail wedge
+        body.addLine(to: CGPoint(x: x - direction * 9.5, y: y - 2.8))
+        body.addLine(to: CGPoint(x: x - direction * 9.5, y: y + 2.2))
+        body.addLine(to: CGPoint(x: x - direction * 4.4, y: y + 1.4))
+        body.closeSubpath()
+        context.fill(body, with: .color(bird.opacity(alpha)))
+        FXShapes.draw(FXShapes.petal, in: context, at: CGPoint(x: point.x, y: point.y - 3),
+                      width: 6, height: 13 * (0.3 + 0.7 * abs(flap)),
+                      rotation: -flap * 0.5 * direction, color: bird, alpha: alpha * 0.9)
+    }
+
+    /// Spring: a passing shower — angled rain streaks that fade in for a
+    /// stretch, then move on.
+    private static func drawRainShowers(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize) {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let cycleLength = 26.0
+        let phase = FXMath.fract(snap.rawTime / cycleLength)
+        guard phase < 0.35 else { return }
+        let shower = FXMath.bell(phase / 0.35)
+        guard shower > 0.03 else { return }
+        let tint = snap.world.tileFace.mix(with: snap.world.accent, by: 0.2)
+        for i in 0..<24 {
+            let tr = FXTraits(index: i, seed: 0x2A14_D209)
+            let fall = FXMath.fract(tr.b + snap.rawTime * (0.85 + 0.4 * tr.c))
+            let x = (tr.a + fall * 0.05) * w
+            let y = fall * (h + 40) - 20
+            let length = 10 + 7 * tr.e
+            FXShapes.streak(context,
+                            from: CGPoint(x: x, y: y),
+                            to: CGPoint(x: x - length * 0.22, y: y - length),
+                            width: 1,
+                            color: tint,
+                            alpha: shower * (0.14 + 0.12 * tr.f) * FXMath.edgeFade(fall))
         }
     }
 

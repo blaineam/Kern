@@ -150,6 +150,24 @@ enum FXShapes {
         p.closeSubpath()
     })
 
+    /// Hopping bunny, facing +x: round haunch and body, long ears (one
+    /// upright, one laid back), a nub of tail.
+    static let bunny: Path = centered(Path { p in
+        p.addEllipse(in: CGRect(x: 0.08, y: 0.34, width: 0.36, height: 0.46))   // haunch
+        p.addEllipse(in: CGRect(x: 0.26, y: 0.42, width: 0.46, height: 0.38))   // body
+        p.addEllipse(in: CGRect(x: 0.60, y: 0.28, width: 0.27, height: 0.25))   // head
+        p.move(to: CGPoint(x: 0.66, y: 0.34))                                    // upright ear
+        p.addQuadCurve(to: CGPoint(x: 0.70, y: 0.02), control: CGPoint(x: 0.62, y: 0.16))
+        p.addQuadCurve(to: CGPoint(x: 0.76, y: 0.34), control: CGPoint(x: 0.78, y: 0.16))
+        p.closeSubpath()
+        p.move(to: CGPoint(x: 0.73, y: 0.36))                                    // laid-back ear
+        p.addQuadCurve(to: CGPoint(x: 0.92, y: 0.10), control: CGPoint(x: 0.76, y: 0.18))
+        p.addQuadCurve(to: CGPoint(x: 0.82, y: 0.38), control: CGPoint(x: 0.90, y: 0.24))
+        p.closeSubpath()
+        p.addEllipse(in: CGRect(x: 0.56, y: 0.72, width: 0.19, height: 0.11))   // front paws
+        p.addEllipse(in: CGRect(x: 0.04, y: 0.42, width: 0.14, height: 0.14))   // tail
+    })
+
     /// Bat silhouette; `flap` in −1…1 lifts and drops the wingtips.
     static func bat(flap: Double) -> Path {
         let tipY = 0.30 + 0.26 * flap

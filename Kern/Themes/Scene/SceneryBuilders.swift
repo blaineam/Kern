@@ -24,13 +24,11 @@ enum SceneryBuilders {
         case .harvest: harvest(world, size)
         case .snowfall: snowfall(world, size)
         case .midnight: midnight(world, size)
-        // Placeholder art (new world's palette over a sibling's scenery)
-        // until the dedicated seasonal set lands.
-        case .winter: snowfall(world, size)
-        case .spring: park(world, size)
-        case .easter: park(world, size)
-        case .summer: river(world, size)
-        case .fourthofjuly: midnight(world, size)
+        case .winter: winter(world, size)
+        case .spring: spring(world, size)
+        case .easter: easter(world, size)
+        case .summer: summer(world, size)
+        case .fourthofjuly: fourthOfJuly(world, size)
         }
     }
 
@@ -841,6 +839,475 @@ enum SceneryBuilders {
                           width: 3)
         detail.addEllipse(in: CGRect(x: clockCenter.x - 2.5, y: clockCenter.y - 2.5, width: 5, height: 5))
         s.mid.append(.init(path: detail, color: world.accent, alpha: 0.85))
+        return s
+    }
+
+    // MARK: - Winter: bare trees on snow, a frozen pond, one grand oak
+
+    /// A small bare-branch tree: trunk plus a few seeded limbs.
+    private static func bareTree(into path: inout Path, base: CGPoint, height: Double, seed: UInt64) {
+        FXShapes.thinLimb(into: &path, from: base,
+                          to: CGPoint(x: base.x, y: base.y - height * 0.45), width: height * 0.09)
+        for limb in 0..<5 {
+            let tr = FXTraits(index: limb, seed: seed)
+            let angle = -Double.pi / 2 + (tr.a - 0.5) * 1.5
+            let start = CGPoint(x: base.x, y: base.y - height * (0.30 + 0.15 * tr.b))
+            let elbow = CGPoint(x: start.x + cos(angle) * height * 0.30,
+                                y: start.y + sin(angle) * height * 0.30)
+            FXShapes.thinLimb(into: &path, from: start, to: elbow, width: height * 0.045)
+            let tip = CGPoint(x: elbow.x + cos(angle + (tr.c - 0.5) * 0.9) * height * 0.24,
+                              y: elbow.y + sin(angle + (tr.c - 0.5) * 0.9) * height * 0.24)
+            FXShapes.thinLimb(into: &path, from: elbow, to: tip, width: height * 0.022)
+        }
+    }
+
+    private static func winter(_ world: World, _ size: CGSize) -> WorldScenery {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let m = min(w, h)
+        var s = WorldScenery()
+        let sun = CGPoint(x: 0.26 * w, y: 0.56 * h)
+        s.farGlows.append(.init(center: sun, radius: 0.26 * m, color: world.tileFace,
+                                alpha: 0.14, pulse: 0.05, rate: 0.3))
+        s.far.append(.init(path: discPath(center: sun, radius: 0.038 * h),
+                           color: world.tileFace.mix(with: world.accent, by: 0.15), alpha: 0.5))
+        s.far.append(.init(path: ridgePath(seed: 0x3717_0001, width: w, height: h,
+                                           baseY: 0.78 * h, amplitude: 0.022 * h, bumps: 4),
+                           color: world.tileFace.mix(with: world.backgroundBottom, by: 0.52),
+                           alpha: 0.78, parallax: 2.5, phase: 0.4))
+        var farTrees = Path()
+        for (i, stand) in [(0.56, 0.075), (0.69, 0.09), (0.85, 0.068)].enumerated() {
+            bareTree(into: &farTrees, base: CGPoint(x: stand.0 * w, y: 0.782 * h),
+                     height: stand.1 * h, seed: 0x3717_0002 &+ UInt64(i) &* 89)
+        }
+        s.far.append(.init(path: farTrees, color: world.backgroundTop.mix(with: world.tileInk, by: 0.3),
+                           alpha: 0.8, parallax: 2.5, phase: 0.4))
+        s.mid.append(.init(path: ridgePath(seed: 0x3717_0003, width: w, height: h,
+                                           baseY: 0.855 * h, amplitude: 0.024 * h, bumps: 4),
+                           color: world.tileFace.mix(with: world.backgroundBottom, by: 0.36),
+                           alpha: 0.85, parallax: 4, phase: 1.6))
+        var pond = Path()
+        pond.addEllipse(in: CGRect(x: 0.38 * w, y: 0.866 * h, width: 0.40 * w, height: 0.042 * h))
+        s.mid.append(.init(path: pond, color: world.accent.mix(with: world.backgroundMid, by: 0.45),
+                           alpha: 0.6, parallax: 4, phase: 1.6))
+        var skateLines = Path()
+        for line in 0..<4 {
+            let tr = FXTraits(index: line, seed: 0x3717_0004)
+            let start = CGPoint(x: (0.42 + 0.28 * tr.a) * w, y: (0.872 + 0.028 * tr.b) * h)
+            let elbow = CGPoint(x: start.x + (0.03 + 0.03 * tr.c) * w, y: start.y + (tr.d - 0.5) * 0.012 * h)
+            FXShapes.thinLimb(into: &skateLines, from: start, to: elbow, width: 1)
+            FXShapes.thinLimb(into: &skateLines, from: elbow,
+                              to: CGPoint(x: elbow.x + 0.025 * w, y: elbow.y - (tr.e - 0.5) * 0.010 * h),
+                              width: 1)
+        }
+        s.mid.append(.init(path: skateLines, color: world.tileFace, alpha: 0.5, parallax: 4, phase: 1.6))
+        // The grand bare oak — heavier trunk, two tiers of reaching limbs.
+        var oak = Path()
+        let oakBase = CGPoint(x: 0.16 * w, y: 0.865 * h)
+        let oakHeight = 0.30 * h
+        FXShapes.thinLimb(into: &oak, from: oakBase,
+                          to: CGPoint(x: oakBase.x + 0.01 * w, y: oakBase.y - oakHeight * 0.42),
+                          width: oakHeight * 0.075)
+        let oakLimbs: [(sx: Double, sy: Double, ex: Double, ey: Double, width: Double)] = [
+            (0.01, 0.42, -0.045, 0.62, 0.036), (-0.045, 0.62, -0.075, 0.80, 0.018),
+            (-0.045, 0.62, -0.005, 0.78, 0.015),
+            (0.01, 0.42, 0.055, 0.66, 0.034), (0.055, 0.66, 0.09, 0.84, 0.017),
+            (0.055, 0.66, 0.035, 0.86, 0.015),
+            (0.01, 0.42, 0.005, 0.72, 0.026), (0.005, 0.72, -0.025, 0.94, 0.013),
+            (0.005, 0.72, 0.03, 0.98, 0.013),
+        ]
+        for limb in oakLimbs {
+            FXShapes.thinLimb(into: &oak,
+                              from: CGPoint(x: oakBase.x + limb.sx * w, y: oakBase.y - oakHeight * limb.sy),
+                              to: CGPoint(x: oakBase.x + limb.ex * w, y: oakBase.y - oakHeight * limb.ey),
+                              width: oakHeight * limb.width)
+        }
+        s.mid.append(.init(path: oak, color: world.backgroundTop.mix(with: world.tileInk, by: 0.35),
+                           alpha: 0.92, parallax: 4, phase: 1.6))
+        var dusting = Path()   // snow resting on the oak's main forks
+        FXShapes.thinLimb(into: &dusting,
+                          from: CGPoint(x: oakBase.x - 0.045 * w, y: oakBase.y - oakHeight * 0.63),
+                          to: CGPoint(x: oakBase.x - 0.070 * w, y: oakBase.y - oakHeight * 0.79), width: 2)
+        FXShapes.thinLimb(into: &dusting,
+                          from: CGPoint(x: oakBase.x + 0.055 * w, y: oakBase.y - oakHeight * 0.67),
+                          to: CGPoint(x: oakBase.x + 0.085 * w, y: oakBase.y - oakHeight * 0.83), width: 2)
+        s.mid.append(.init(path: dusting, color: world.tileFace, alpha: 0.75, parallax: 4, phase: 1.6))
+        s.near.append(.init(path: ridgePath(seed: 0x3717_0005, width: w, height: h,
+                                            baseY: 0.94 * h, amplitude: 0.014 * h, bumps: 5),
+                            color: world.tileFace.mix(with: world.backgroundBottom, by: 0.26),
+                            alpha: 0.9, parallax: 6, phase: 2.7))
+        return s
+    }
+
+    // MARK: - Spring: fresh hills, the blossom tree, sprout rows
+
+    private static func spring(_ world: World, _ size: CGSize) -> WorldScenery {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let m = min(w, h)
+        var s = WorldScenery()
+        s.farGlows.append(.init(center: CGPoint(x: 0.5 * w, y: 0.06 * h), radius: 0.50 * m,
+                                color: world.tileFace, alpha: 0.10, pulse: 0.04, rate: 0.25))
+        s.far.append(.init(path: ridgePath(seed: 0x59A1_0001, width: w, height: h,
+                                           baseY: 0.77 * h, amplitude: 0.035 * h, bumps: 4),
+                           color: shade(world, 0.30), alpha: 0.72, parallax: 2.5, phase: 0.6))
+        s.mid.append(.init(path: ridgePath(seed: 0x59A1_0002, width: w, height: h,
+                                           baseY: 0.845 * h, amplitude: 0.030 * h, bumps: 4),
+                           color: shade(world, 0.55), alpha: 0.85, parallax: 4, phase: 1.5))
+        // The blossom tree: dark trunk and limbs under a pink crown.
+        var trunk = Path()
+        let treeBase = CGPoint(x: 0.72 * w, y: 0.845 * h)
+        FXShapes.thinLimb(into: &trunk, from: treeBase,
+                          to: CGPoint(x: treeBase.x - 0.005 * w, y: treeBase.y - 0.075 * h), width: 6)
+        FXShapes.thinLimb(into: &trunk, from: CGPoint(x: treeBase.x - 0.003 * w, y: treeBase.y - 0.055 * h),
+                          to: CGPoint(x: treeBase.x - 0.035 * w, y: treeBase.y - 0.105 * h), width: 3.2)
+        FXShapes.thinLimb(into: &trunk, from: CGPoint(x: treeBase.x - 0.004 * w, y: treeBase.y - 0.065 * h),
+                          to: CGPoint(x: treeBase.x + 0.032 * w, y: treeBase.y - 0.112 * h), width: 3.2)
+        s.mid.append(.init(path: trunk, color: shade(world, 0.90), alpha: 0.9, parallax: 4, phase: 1.5))
+        var crown = Path()
+        canopyBlob(into: &crown, center: CGPoint(x: treeBase.x, y: treeBase.y - 0.135 * h),
+                   radius: 0.058 * h)
+        s.mid.append(.init(path: crown, color: world.accent, alpha: 0.82, parallax: 4, phase: 1.5))
+        var crownLight = Path()
+        crownLight.addEllipse(in: CGRect(x: treeBase.x - 0.045 * h, y: treeBase.y - 0.20 * h,
+                                         width: 0.07 * h, height: 0.045 * h))
+        s.mid.append(.init(path: crownLight, color: world.accent.mix(with: world.tileFace, by: 0.45),
+                           alpha: 0.55, parallax: 4, phase: 1.5))
+        var fallen = Path()   // petals settled beneath the tree
+        for petal in 0..<7 {
+            let tr = FXTraits(index: petal, seed: 0x59A1_0003)
+            fallen.addEllipse(in: CGRect(x: (0.66 + 0.12 * tr.a) * w, y: (0.85 + 0.02 * tr.b) * h,
+                                         width: 3.4, height: 2.2))
+        }
+        s.mid.append(.init(path: fallen, color: world.accent, alpha: 0.6, parallax: 4, phase: 1.5))
+        s.near.append(.init(path: ridgePath(seed: 0x59A1_0004, width: w, height: h,
+                                            baseY: 0.915 * h, amplitude: 0.020 * h, bumps: 5),
+                            color: shade(world, 0.85), alpha: 0.92, parallax: 6, phase: 2.8))
+        var sprouts = Path()
+        for row in 0..<2 {
+            let rowY = (0.945 + 0.028 * Double(row)) * h
+            var x = (row == 0 ? 0.05 : 0.02) * w
+            var index = row * 53
+            while x < w {
+                let tr = FXTraits(index: index, seed: 0x59A1_0005)
+                let sproutH = 6 + 4 * tr.b
+                FXShapes.thinLimb(into: &sprouts, from: CGPoint(x: x, y: rowY),
+                                  to: CGPoint(x: x - sproutH * 0.5, y: rowY - sproutH), width: 1.6)
+                FXShapes.thinLimb(into: &sprouts, from: CGPoint(x: x, y: rowY),
+                                  to: CGPoint(x: x + sproutH * 0.5, y: rowY - sproutH), width: 1.6)
+                x += 0.055 * w + tr.a * 8
+                index += 1
+            }
+        }
+        s.near.append(.init(path: sprouts, color: world.backgroundBottom.mix(with: world.tileFace, by: 0.35),
+                            alpha: 0.8, parallax: 6, phase: 2.8))
+        return s
+    }
+
+    // MARK: - Easter: pastel meadow, hidden eggs in grass, basket, tulips
+
+    private static func easter(_ world: World, _ size: CGSize) -> WorldScenery {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let m = min(w, h)
+        var s = WorldScenery()
+        s.farGlows.append(.init(center: CGPoint(x: 0.30 * w, y: 0.20 * h), radius: 0.30 * m,
+                                color: world.accent.mix(with: world.tileFace, by: 0.5),
+                                alpha: 0.13, pulse: 0.05, rate: 0.3))
+        s.far.append(.init(path: ridgePath(seed: 0xEA57_0001, width: w, height: h,
+                                           baseY: 0.775 * h, amplitude: 0.030 * h, bumps: 4),
+                           color: shade(world, 0.30), alpha: 0.72, parallax: 2.5, phase: 0.5))
+        s.mid.append(.init(path: ridgePath(seed: 0xEA57_0002, width: w, height: h,
+                                           baseY: 0.845 * h, amplitude: 0.028 * h, bumps: 4),
+                           color: shade(world, 0.55), alpha: 0.85, parallax: 4, phase: 1.6))
+        var stems = Path()
+        var heads = Path()
+        for (c, clusterX) in [0.13, 0.87].enumerated() {
+            for tulip in 0..<3 {
+                let tr = FXTraits(index: c * 11 + tulip, seed: 0xEA57_0003)
+                let base = CGPoint(x: (clusterX + (Double(tulip) - 1) * 0.026 + (tr.a - 0.5) * 0.01) * w,
+                                   y: (0.845 - 0.006 * tr.b) * h)
+                let top = CGPoint(x: base.x + (tr.c - 0.5) * 5, y: base.y - (0.030 + 0.012 * tr.d) * h)
+                FXShapes.thinLimb(into: &stems, from: base, to: top, width: 1.8)
+                let headW = 7 + 2.5 * tr.e
+                heads.addEllipse(in: CGRect(x: top.x - headW / 2, y: top.y - headW * 1.15,
+                                            width: headW, height: headW * 1.2))
+                heads.move(to: CGPoint(x: top.x - headW / 2, y: top.y - headW * 0.95))
+                heads.addLine(to: CGPoint(x: top.x - headW * 0.17, y: top.y - headW * 1.30))
+                heads.addLine(to: CGPoint(x: top.x + headW * 0.17, y: top.y - headW * 0.95))
+                heads.addLine(to: CGPoint(x: top.x + headW / 2, y: top.y - headW * 1.30))
+                heads.addLine(to: CGPoint(x: top.x + headW / 2, y: top.y - headW * 0.85))
+                heads.closeSubpath()
+            }
+        }
+        s.mid.append(.init(path: stems, color: shade(world, 0.80), alpha: 0.85, parallax: 4, phase: 1.6))
+        s.mid.append(.init(path: heads, color: world.accent.mix(with: world.tileFace, by: 0.15),
+                           alpha: 0.85, parallax: 4, phase: 1.6))
+        // The wicker basket, eggs peeking over its rim.
+        let basket = CGPoint(x: 0.44 * w, y: 0.885 * h)
+        let basketW = 0.065 * h
+        var peek = Path()
+        peek.addEllipse(in: CGRect(x: basket.x - basketW * 0.62, y: basket.y - basketW * 0.92,
+                                   width: basketW * 0.55, height: basketW * 0.60))
+        peek.addEllipse(in: CGRect(x: basket.x + 0.02 * basketW, y: basket.y - basketW * 0.98,
+                                   width: basketW * 0.52, height: basketW * 0.62))
+        s.mid.append(.init(path: peek, color: world.accent.mix(with: world.backgroundBottom, by: 0.35),
+                           alpha: 0.9, parallax: 4, phase: 1.6))
+        var basketBody = Path()
+        basketBody.move(to: CGPoint(x: basket.x - basketW, y: basket.y - basketW * 0.62))
+        basketBody.addLine(to: CGPoint(x: basket.x + basketW, y: basket.y - basketW * 0.62))
+        basketBody.addLine(to: CGPoint(x: basket.x + basketW * 0.72, y: basket.y))
+        basketBody.addLine(to: CGPoint(x: basket.x - basketW * 0.72, y: basket.y))
+        basketBody.closeSubpath()
+        basketBody.addArc(center: CGPoint(x: basket.x, y: basket.y - basketW * 0.62),
+                          radius: basketW * 0.78, startAngle: .radians(.pi), endAngle: .radians(0),
+                          clockwise: false)
+        basketBody.addArc(center: CGPoint(x: basket.x, y: basket.y - basketW * 0.62),
+                          radius: basketW * 0.62, startAngle: .radians(0), endAngle: .radians(.pi),
+                          clockwise: true)
+        basketBody.closeSubpath()
+        s.mid.append(.init(path: basketBody, color: world.accent.mix(with: world.tileInk, by: 0.4),
+                           alpha: 0.92, parallax: 4, phase: 1.6))
+        var weave = Path()
+        weave.addRect(CGRect(x: basket.x - basketW * 0.92, y: basket.y - basketW * 0.44,
+                             width: basketW * 1.84, height: 2))
+        weave.addRect(CGRect(x: basket.x - basketW * 0.82, y: basket.y - basketW * 0.20,
+                             width: basketW * 1.64, height: 2))
+        s.mid.append(.init(path: weave, color: world.accent.mix(with: world.tileFace, by: 0.35),
+                           alpha: 0.55, parallax: 4, phase: 1.6))
+        s.near.append(.init(path: ridgePath(seed: 0xEA57_0004, width: w, height: h,
+                                            baseY: 0.915 * h, amplitude: 0.020 * h, bumps: 5),
+                            color: shade(world, 0.85), alpha: 0.92, parallax: 6, phase: 2.8))
+        // Scattered eggs half-hidden behind grass tufts, one band stripe each.
+        let eggTints = [
+            world.accent,
+            world.tileFace,
+            world.accent.mix(with: world.backgroundBottom, by: 0.4),
+            world.tileFace.mix(with: world.accent, by: 0.5),
+        ]
+        var stripes = Path()
+        var tufts = Path()
+        for egg in 0..<5 {
+            let tr = FXTraits(index: egg, seed: 0xEA57_0005)
+            let eggW = 0.026 * h + 0.006 * h * tr.e
+            let center = CGPoint(x: (0.08 + 0.84 * tr.a) * w, y: (0.930 + 0.02 * tr.b) * h)
+            var shell = Path()
+            shell.addEllipse(in: CGRect(x: center.x - eggW / 2, y: center.y - eggW * 1.3,
+                                        width: eggW, height: eggW * 1.3))
+            s.near.append(.init(path: shell, color: eggTints[egg % eggTints.count],
+                                alpha: 0.9, parallax: 6, phase: 2.8))
+            stripes.addRect(CGRect(x: center.x - eggW / 2 + 1, y: center.y - eggW * 0.78,
+                                   width: eggW - 2, height: eggW * 0.16))
+            for blade in 0..<4 {
+                let btr = FXTraits(index: egg * 13 + blade, seed: 0xEA57_0006)
+                let bladeBase = CGPoint(x: center.x + (btr.a - 0.5) * eggW * 1.3, y: center.y + 2)
+                FXShapes.thinLimb(into: &tufts, from: bladeBase,
+                                  to: CGPoint(x: bladeBase.x + (btr.b - 0.5) * 6,
+                                              y: bladeBase.y - eggW * (0.5 + 0.4 * btr.c)),
+                                  width: 1.7)
+            }
+        }
+        s.near.append(.init(path: stripes, color: world.backgroundMid.mix(with: world.tileFace, by: 0.3),
+                            alpha: 0.8, parallax: 6, phase: 2.8))
+        s.near.append(.init(path: tufts, color: shade(world, 0.95), alpha: 0.9, parallax: 6, phase: 2.8))
+        return s
+    }
+
+    // MARK: - Summer: lake horizon, dock, umbrella, distant sailboat
+
+    private static func summer(_ world: World, _ size: CGSize) -> WorldScenery {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let m = min(w, h)
+        var s = WorldScenery()
+        let sun = CGPoint(x: 0.70 * w, y: 0.12 * h)
+        s.farGlows.append(.init(center: sun, radius: 0.20 * m, color: world.accent,
+                                alpha: 0.22, pulse: 0.06, rate: 0.35))
+        s.far.append(.init(path: discPath(center: sun, radius: 0.034 * h),
+                           color: world.tileFace.mix(with: world.accent, by: 0.3), alpha: 0.7))
+        var water = Path()
+        water.addRect(CGRect(x: -20, y: 0.72 * h, width: w + 40, height: 0.17 * h))
+        s.far.append(.init(path: water, color: world.backgroundBottom.mix(with: world.tileFace, by: 0.18),
+                           alpha: 0.7))
+        var boat = Path()
+        let boatBase = CGPoint(x: 0.62 * w, y: 0.716 * h)
+        let boatH = 0.034 * h
+        boat.move(to: CGPoint(x: boatBase.x - boatH * 0.75, y: boatBase.y))
+        boat.addLine(to: CGPoint(x: boatBase.x + boatH * 0.75, y: boatBase.y))
+        boat.addQuadCurve(to: CGPoint(x: boatBase.x - boatH * 0.75, y: boatBase.y),
+                          control: CGPoint(x: boatBase.x, y: boatBase.y + boatH * 0.45))
+        boat.closeSubpath()
+        boat.move(to: CGPoint(x: boatBase.x - 1, y: boatBase.y - 2))
+        boat.addLine(to: CGPoint(x: boatBase.x - 1, y: boatBase.y - boatH))
+        boat.addLine(to: CGPoint(x: boatBase.x - boatH * 0.68, y: boatBase.y - 2))
+        boat.closeSubpath()
+        boat.move(to: CGPoint(x: boatBase.x + 1.5, y: boatBase.y - 2))
+        boat.addLine(to: CGPoint(x: boatBase.x + 1.5, y: boatBase.y - boatH * 0.82))
+        boat.addLine(to: CGPoint(x: boatBase.x + boatH * 0.55, y: boatBase.y - 2))
+        boat.closeSubpath()
+        s.far.append(.init(path: boat, color: world.tileFace, alpha: 0.7, parallax: 2, phase: 0.4))
+        s.mid.append(.init(path: ridgePath(seed: 0x50_3E2, width: w, height: h,
+                                           baseY: 0.88 * h, amplitude: 0.012 * h, bumps: 4),
+                           color: world.tileFace.mix(with: world.accent, by: 0.55), alpha: 0.55))
+        // The dock: a plank walkway narrowing out over the water.
+        var dock = Path()
+        dock.move(to: CGPoint(x: 0.14 * w, y: 0.89 * h))
+        dock.addLine(to: CGPoint(x: 0.30 * w, y: 0.89 * h))
+        dock.addLine(to: CGPoint(x: 0.26 * w, y: 0.755 * h))
+        dock.addLine(to: CGPoint(x: 0.20 * w, y: 0.755 * h))
+        dock.closeSubpath()
+        for (postT, postScale) in [(0.10, 1.0), (0.48, 0.8), (0.86, 0.62)] {
+            let leftX = FXMath.lerp(0.155, 0.205, postT) * w
+            let rightX = FXMath.lerp(0.285, 0.255, postT) * w
+            let topY = FXMath.lerp(0.885, 0.757, postT) * h
+            let postLength = 0.030 * h * postScale
+            dock.addRect(CGRect(x: leftX - 1.6, y: topY, width: 3.2, height: postLength))
+            dock.addRect(CGRect(x: rightX - 1.6, y: topY, width: 3.2, height: postLength))
+        }
+        s.mid.append(.init(path: dock, color: shade(world, 0.90), alpha: 0.9))
+        var planks = Path()
+        for plank in 0..<4 {
+            let t = 0.16 + Double(plank) * 0.22
+            let y = FXMath.lerp(0.885, 0.760, t) * h
+            let leftX = FXMath.lerp(0.145, 0.202, t) * w
+            let rightX = FXMath.lerp(0.295, 0.258, t) * w
+            planks.addRect(CGRect(x: leftX, y: y, width: rightX - leftX, height: 1.6))
+        }
+        s.mid.append(.init(path: planks, color: world.backgroundTop, alpha: 0.5))
+        // Beach umbrella leaning over the sand.
+        var pole = Path()
+        let umbrella = CGPoint(x: 0.82 * w, y: 0.884 * h)
+        FXShapes.thinLimb(into: &pole, from: umbrella,
+                          to: CGPoint(x: umbrella.x + 0.012 * w, y: umbrella.y - 0.062 * h), width: 2.6)
+        s.mid.append(.init(path: pole, color: shade(world, 1.0), alpha: 0.9, parallax: 3, phase: 1.8))
+        var canopy = Path()
+        let canopyCenter = CGPoint(x: umbrella.x + 0.012 * w, y: umbrella.y - 0.060 * h)
+        canopy.move(to: CGPoint(x: canopyCenter.x - 0.040 * h, y: canopyCenter.y))
+        canopy.addQuadCurve(to: CGPoint(x: canopyCenter.x + 0.040 * h, y: canopyCenter.y),
+                            control: CGPoint(x: canopyCenter.x, y: canopyCenter.y - 0.052 * h))
+        canopy.addQuadCurve(to: CGPoint(x: canopyCenter.x - 0.040 * h, y: canopyCenter.y),
+                            control: CGPoint(x: canopyCenter.x, y: canopyCenter.y + 0.010 * h))
+        canopy.closeSubpath()
+        s.mid.append(.init(path: canopy, color: world.accent, alpha: 0.85, parallax: 3, phase: 1.8))
+        var seams = Path()
+        FXShapes.thinLimb(into: &seams, from: CGPoint(x: canopyCenter.x, y: canopyCenter.y - 0.050 * h),
+                          to: CGPoint(x: canopyCenter.x - 0.022 * h, y: canopyCenter.y - 0.004 * h), width: 1.2)
+        FXShapes.thinLimb(into: &seams, from: CGPoint(x: canopyCenter.x, y: canopyCenter.y - 0.050 * h),
+                          to: CGPoint(x: canopyCenter.x + 0.022 * h, y: canopyCenter.y - 0.004 * h), width: 1.2)
+        s.mid.append(.init(path: seams, color: world.tileFace, alpha: 0.5, parallax: 3, phase: 1.8))
+        s.near.append(.init(path: ridgePath(seed: 0x50_3E3, width: w, height: h,
+                                            baseY: 0.945 * h, amplitude: 0.010 * h, bumps: 4),
+                            color: world.tileFace.mix(with: world.accent, by: 0.30),
+                            alpha: 0.65, parallax: 5, phase: 2.6))
+        return s
+    }
+
+    // MARK: - Fourth of July: rooftop line, bunting swags, lawn chairs
+
+    private static func fourthOfJuly(_ world: World, _ size: CGSize) -> WorldScenery {
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let m = min(w, h)
+        var s = WorldScenery()
+        s.farGlows.append(.init(center: CGPoint(x: 0.5 * w, y: 0.74 * h), radius: 0.25 * m,
+                                color: world.accent.mix(with: world.tileFace, by: 0.5),
+                                alpha: 0.08, pulse: 0.04, rate: 0.4))
+        // Low town line: rects with occasional pitched roofs and chimneys.
+        var town = Path()
+        var lit = Path()
+        var x = -40.0
+        var index = 0
+        while x < w + 40 {
+            let tr = FXTraits(index: index, seed: 0x704_0001)
+            let buildingWidth = 42 + 52 * tr.a
+            let top = FXMath.lerp(0.735, 0.775, tr.b) * h
+            town.addRect(CGRect(x: x, y: top, width: buildingWidth, height: h + 60 - top))
+            if tr.e > 0.45 {   // pitched roof
+                town.move(to: CGPoint(x: x - 2, y: top))
+                town.addLine(to: CGPoint(x: x + buildingWidth / 2, y: top - 0.020 * h - 8 * tr.c))
+                town.addLine(to: CGPoint(x: x + buildingWidth + 2, y: top))
+                town.closeSubpath()
+            }
+            if tr.f > 0.72 {   // chimney
+                town.addRect(CGRect(x: x + buildingWidth * 0.72, y: top - 0.016 * h, width: 4, height: 0.016 * h))
+            }
+            var windowY = top + 9
+            var row = 0
+            while windowY < 0.90 * h {
+                let cols = max(1, Int(buildingWidth / 13))
+                for col in 0..<cols {
+                    let cell = FXMath.hash64(0x704_0002 &+ UInt64(index) &* 131
+                                             &+ UInt64(row) &* 17 &+ UInt64(col))
+                    if Double(cell & 0xFF) / 255 < 0.18 {
+                        lit.addRect(CGRect(x: x + 5 + Double(col) * 13, y: windowY, width: 4, height: 5))
+                    }
+                }
+                windowY += 13
+                row += 1
+            }
+            x += buildingWidth - 2
+            index += 1
+        }
+        s.far.append(.init(path: town, color: shade(world, 0.55), alpha: 0.85, parallax: 2, phase: 0.5))
+        s.far.append(.init(path: lit, color: world.accent.mix(with: world.tileFace, by: 0.55),
+                           alpha: 0.5, parallax: 2, phase: 0.5))
+        // Telephone poles carrying bunting swags with little triangle flags.
+        var poles = Path()
+        let poleXs = [0.14, 0.50, 0.86]
+        let poleTopY = 0.645 * h
+        for poleX in poleXs {
+            poles.addRect(CGRect(x: poleX * w - 1.5, y: poleTopY, width: 3, height: 0.195 * h))
+            poles.addRect(CGRect(x: poleX * w - 0.020 * w, y: poleTopY + 0.010 * h,
+                                 width: 0.040 * w, height: 2.4))
+        }
+        var flagsA = Path()
+        var flagsB = Path()
+        for span in 0..<2 {
+            let x0 = poleXs[span] * w
+            let x1 = poleXs[span + 1] * w
+            var previous = CGPoint(x: x0, y: poleTopY + 0.012 * h)
+            for segment in 1...6 {
+                let t = Double(segment) / 6
+                let sag = sin(t * .pi) * 0.032 * h
+                let point = CGPoint(x: FXMath.lerp(x0, x1, t), y: poleTopY + 0.012 * h + sag)
+                FXShapes.thinLimb(into: &poles, from: previous, to: point, width: 1.4)
+                if segment < 6 {
+                    var flag = Path()
+                    flag.move(to: CGPoint(x: point.x - 4.5, y: point.y))
+                    flag.addLine(to: CGPoint(x: point.x + 4.5, y: point.y))
+                    flag.addLine(to: CGPoint(x: point.x, y: point.y + 9))
+                    flag.closeSubpath()
+                    if (span * 5 + segment) % 2 == 0 {
+                        flagsA.addPath(flag)
+                    } else {
+                        flagsB.addPath(flag)
+                    }
+                }
+                previous = point
+            }
+        }
+        s.mid.append(.init(path: poles, color: shade(world, 0.90), alpha: 0.9, parallax: 3, phase: 1.4))
+        s.mid.append(.init(path: flagsA, color: world.accent, alpha: 0.85, parallax: 3, phase: 1.4))
+        s.mid.append(.init(path: flagsB, color: world.tileFace, alpha: 0.8, parallax: 3, phase: 1.4))
+        s.near.append(.init(path: ridgePath(seed: 0x704_0003, width: w, height: h,
+                                            baseY: 0.93 * h, amplitude: 0.010 * h, bumps: 4),
+                            color: shade(world, 0.85), alpha: 0.92, parallax: 4, phase: 2.3))
+        // A few folding lawn chairs facing the sky.
+        var chairs = Path()
+        for (c, chairX) in [0.24, 0.42, 0.68].enumerated() {
+            let tr = FXTraits(index: c, seed: 0x704_0004)
+            let base = CGPoint(x: (chairX + (tr.a - 0.5) * 0.03) * w, y: (0.945 + 0.012 * tr.b) * h)
+            let chairH = 0.036 * h
+            FXShapes.thinLimb(into: &chairs, from: CGPoint(x: base.x - chairH * 0.42, y: base.y),
+                              to: CGPoint(x: base.x + chairH * 0.30, y: base.y - chairH * 0.52), width: 2.4)
+            FXShapes.thinLimb(into: &chairs, from: CGPoint(x: base.x + chairH * 0.42, y: base.y),
+                              to: CGPoint(x: base.x - chairH * 0.26, y: base.y - chairH * 0.52), width: 2.4)
+            FXShapes.thinLimb(into: &chairs, from: CGPoint(x: base.x - chairH * 0.30, y: base.y - chairH * 0.50),
+                              to: CGPoint(x: base.x + chairH * 0.34, y: base.y - chairH * 0.54), width: 3)
+            FXShapes.thinLimb(into: &chairs, from: CGPoint(x: base.x + chairH * 0.30, y: base.y - chairH * 0.52),
+                              to: CGPoint(x: base.x + chairH * 0.44, y: base.y - chairH * 1.05), width: 3)
+        }
+        s.near.append(.init(path: chairs, color: shade(world, 1.0), alpha: 0.9, parallax: 4, phase: 2.3))
         return s
     }
 

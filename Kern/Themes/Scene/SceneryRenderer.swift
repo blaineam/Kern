@@ -78,6 +78,7 @@ enum SceneryRenderer {
         drawBands(scenery.mid, snap, context)
         switch snap.world.id {   // between mid and near: horizon air
         case .desert: drawHeatShimmer(snap, context, size)
+        case .summer: drawWaterSparkle(snap, context, size)
         default: break
         }
         drawBands(scenery.near, snap, context)
@@ -177,6 +178,27 @@ enum SceneryRenderer {
                               width: fishSize * 2.1 * direction, height: fishSize, rotation: 0,
                               color: snap.world.backgroundTop, alpha: alpha)
             }
+        }
+    }
+
+    // MARK: Summer dynamics — sun glints skating along the waterline
+
+    private static func drawWaterSparkle(_ snap: FXSnapshot, _ context: GraphicsContext, _ size: CGSize) {
+        guard !snap.calm else { return }
+        let w = Double(size.width)
+        let h = Double(size.height)
+        let glint = snap.world.tileFace.mix(with: snap.world.accent, by: 0.45)
+        var g = context
+        g.blendMode = .plusLighter
+        for i in 0..<14 {
+            let tr = FXTraits(index: i, seed: 0x5EA_5EA)
+            let x = FXMath.fract(tr.a + snap.rawTime * 0.008 * (0.5 + tr.c)) * w
+            let y = (0.725 + 0.13 * tr.b * tr.b) * h
+            let shimmer = sin(snap.rawTime * (1.4 + 1.6 * tr.d) + tr.f * 6.28)
+            let alpha = (0.05 + 0.10 * max(0, shimmer)) * (0.4 + 0.6 * tr.e)
+            FXShapes.streak(g, from: CGPoint(x: x - 4 - 5 * tr.e, y: y),
+                            to: CGPoint(x: x + 4 + 5 * tr.e, y: y),
+                            width: 1.1, color: glint, alpha: alpha)
         }
     }
 
