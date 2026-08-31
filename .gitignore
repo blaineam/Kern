@@ -31,3 +31,6 @@ dist/
 * [0-9].png
 * [0-9].swift
 * [0-9].txt
+
+# Session tooling (agent worktrees live here)
+.claude/

@@ -1,6 +1,7 @@
 #!/usr/bin/env swift
 // Generates the app icon: a tightly-kerned serif "Kn" pair on printshop ink,
-// with kerning-guide ticks — the name, practiced. Idempotent output:
+// with a red kerning-gap mark at the pair's meeting point — the name,
+// practiced. Idempotent output:
 //   Kern/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
 import AppKit
 
@@ -16,52 +17,71 @@ else { fatalError("bitmap") }
 NSGraphicsContext.saveGraphicsState()
 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
 
-func rgb(_ hex: UInt32) -> NSColor {
+func rgb(_ hex: UInt32, _ alpha: CGFloat = 1) -> NSColor {
     NSColor(
         srgbRed: CGFloat((hex >> 16) & 0xFF) / 255,
         green: CGFloat((hex >> 8) & 0xFF) / 255,
-        blue: CGFloat(hex & 0xFF) / 255, alpha: 1)
+        blue: CGFloat(hex & 0xFF) / 255, alpha: alpha)
 }
 
 // Ink-dark vertical gradient (the Print Shop world).
-let gradient = NSGradient(colors: [rgb(0x2E2E35), rgb(0x16161A)])!
-gradient.draw(in: NSRect(x: 0, y: 0, width: size, height: size), angle: -90)
+NSGradient(colors: [rgb(0x2B2B33), rgb(0x131318)])!
+    .draw(in: NSRect(x: 0, y: 0, width: size, height: size), angle: -90)
 
-// Faint baseline + cap-height guides, like a type specimen sheet.
-let guide = rgb(0xF5F1E8).withAlphaComponent(0.10)
+// Type + metrics. Kern tight enough to feel expert, never colliding.
+let fontSize: CGFloat = 470
+let font = NSFont(descriptor: NSFontDescriptor(name: "Georgia-Bold", size: fontSize), size: fontSize)
+    ?? NSFont.systemFont(ofSize: fontSize, weight: .bold)
+let ink = rgb(0xF5F1E8)
+let kernValue: CGFloat = -34
+
+let pair = NSAttributedString(
+    string: "Kn", attributes: [.font: font, .foregroundColor: ink, .kern: kernValue])
+let kAlone = NSAttributedString(string: "K", attributes: [.font: font])
+let pairWidth = pair.size().width
+let kWidth = kAlone.size().width
+
+// Optical centering: center the glyph band (baseline→cap) in the canvas.
+let capHeight = font.capHeight
+let baselineY = (size - capHeight) / 2
+let originX = (size - pairWidth) / 2
+let originY = baselineY + font.descender  // draw origin includes the descender
+
+// Specimen-sheet guides: baseline + cap height, full width, behind the pair.
+let guide = ink.withAlphaComponent(0.12)
 guide.setStroke()
-for y: CGFloat in [300, 704] {
+for y in [baselineY, baselineY + capHeight] {
     let line = NSBezierPath()
-    line.move(to: NSPoint(x: 96, y: y))
-    line.line(to: NSPoint(x: size - 96, y: y))
-    line.lineWidth = 6
+    line.move(to: NSPoint(x: 72, y: y))
+    line.line(to: NSPoint(x: size - 72, y: y))
+    line.lineWidth = 5
     line.stroke()
 }
 
-// The pair. Serif, hand-tightened so the n tucks under the K's arm.
-let text = NSAttributedString(
-    string: "Kn",
-    attributes: [
-        .font: NSFont(descriptor: NSFontDescriptor(name: "Georgia-Bold", size: 560), size: 560)
-            ?? NSFont.systemFont(ofSize: 560, weight: .bold),
-        .foregroundColor: rgb(0xF5F1E8),
-        .kern: -74,
-    ])
-let bounds = text.boundingRect(with: NSSize(width: size, height: size))
-text.draw(at: NSPoint(x: (size - bounds.width) / 2 - 12, y: 300 - 148))
+pair.draw(at: NSPoint(x: originX, y: originY))
 
-// Kerning-guide ticks in ink red under the pair's meeting point.
+// The kerning mark: a proofreader's caret in ink red, apex kissing the
+// baseline exactly where the pair meets — "adjust the space here."
 let accent = rgb(0xC8442A)
-accent.setFill()
-for x: CGFloat in [472, 512, 552] {
-    NSBezierPath(rect: NSRect(x: x, y: 236, width: 16, height: 40)).fill()
-}
+let gapX = originX + kWidth + kernValue / 2 + 2
+let caretHalf: CGFloat = 34
+let caretHeight: CGFloat = 52
+let caretStroke: CGFloat = 14
+
+accent.setStroke()
+let caret = NSBezierPath()
+caret.move(to: NSPoint(x: gapX - caretHalf, y: baselineY - 18 - caretHeight))
+caret.line(to: NSPoint(x: gapX, y: baselineY - 18))
+caret.line(to: NSPoint(x: gapX + caretHalf, y: baselineY - 18 - caretHeight))
+caret.lineWidth = caretStroke
+caret.lineCapStyle = .round
+caret.lineJoinStyle = .round
+caret.stroke()
 
 NSGraphicsContext.restoreGraphicsState()
 
 guard let png = rep.representation(using: .png, properties: [:]) else { fatalError("png") }
 try! FileManager.default.createDirectory(
-    atPath: (out as NSString).deletingLastPathComponent,
-    withIntermediateDirectories: true)
+    atPath: (out as NSString).deletingLastPathComponent, withIntermediateDirectories: true)
 try! png.write(to: URL(fileURLWithPath: out))
-print("wrote \(out)")
+print(String(format: "wrote %@ (pair %.0fpt wide, gap mark at x=%.0f)", out, pairWidth, gapX))

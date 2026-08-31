@@ -6,10 +6,12 @@
 Kern — Word Puzzles
 
 ## subtitle
-Three word games. One fair score.
+Three games. One fair score.
 
 ## description
 Kern is a word game about handling letters with care. Three ways to play, one fair leaderboard, and living worlds that react to the words you find.
+
+No ads, ever. No subscriptions, no accounts, no tracking — one price, the whole game.
 
 Three modes, one score:
 
@@ -39,10 +41,21 @@ One price, the whole game. Handle your letters with care.
 word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,letters,game
 
 ## promotional_text
-Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline.
+Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
 1.0.0 — Kern arrives: Wheel, Search, and Chain with one fair daily leaderboard, thirteen reactive worlds (five seasonal), generated music, and full offline play.
+
+## review_notes
+Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
+
+Game Center is the only online surface and is entirely optional: signing in enables daily leaderboards and achievements; declining changes nothing else about the game.
+
+Quick tour for review: the home screen offers the three modes (Wheel, Search, Chain) — tap any to play today's puzzle. The strip at the bottom switches worlds (visual themes). The gear opens Settings (rate/about). Daily puzzles are derived from the device's calendar date, so every player worldwide sees the same boards on the same day; replaying a mode the same day does not resubmit scores.
+
+Seasonal worlds (Autumn, Halloween, Harvest, Snowfall, Midnight) appear in the world strip only during their calendar windows — if the review date falls outside a window, that world is intentionally absent.
+
+One-time paid app: no in-app purchases, no subscriptions, no ads, and no data collection of any kind.
 
 ## marketing_url
 https://wemiller.com/apps/kern/
@@ -55,8 +68,9 @@ https://wemiller.com/privacy/
 
 ## availability
 <!-- Store policy — applied by: rocket territories "Kern" --apply   (_shared/rocket/docs/compliance.md)
-     monetised app — out of the EU (DSA trader status not declared), France (ANSSI crypto filing), and China -->
-exclude: eu, france, china
+     monetised app — out of the EU (DSA trader status not declared), France (ANSSI crypto filing),
+     China, and Vietnam (games require a local distribution licence) -->
+exclude: eu, france, china, vnm
 new_territories: yes
 
 ## price
