@@ -11,6 +11,7 @@ struct ChainBoardView: View {
     let world: World
     @Binding var drag: ChainDragModel
     let pulsingTiles: Set<Int>
+    let hintTile: Int?
     let isEnabled: Bool
     /// Called with the new path length whenever the drag changes it.
     let onPathChanged: (Int) -> Void
@@ -60,6 +61,7 @@ struct ChainBoardView: View {
     private func tile(_ index: Int, cell: CGFloat) -> some View {
         let selected = drag.path.contains(index)
         let pulsing = pulsingTiles.contains(index)
+        let hinted = hintTile == index
         let size = cell * 0.88
         let corner = size * 0.22
         return ZStack {
@@ -81,6 +83,7 @@ struct ChainBoardView: View {
         .shadow(
             color: world.backgroundTop.opacity(selected ? 0.35 : 0),
             radius: cell * 0.08, y: cell * 0.03)
+        .hintWiggle(hinted, accent: world.accent)
         .accessibilityLabel(Text(verbatim: ChainPuzzle.spelled(puzzle.letters[index]).uppercased()))
     }
 

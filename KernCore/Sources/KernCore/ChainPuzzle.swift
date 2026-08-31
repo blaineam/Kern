@@ -51,6 +51,40 @@ public struct ChainPuzzle: Sendable {
     /// The UI validates paths itself during a drag; this is the engine truth.
     public func isFindable(_ word: String) -> Bool { allWords.contains(word) }
 
+    /// A tile index from which `word` can be traced — the hint system wiggles
+    /// it. Deterministic (lowest index) and nil for words not on this board.
+    public func startTile(for word: String) -> Int? {
+        guard allWords.contains(word) else { return nil }
+        let target = Array(word.unicodeScalars.map { Character(UnicodeScalar($0)) })
+
+        func matches(_ index: Int, _ position: Int, _ visited: UInt64) -> Bool {
+            let spelled = Array(Self.spelled(letters[index]))
+            guard position + spelled.count <= target.count,
+                  Array(target[position..<(position + spelled.count)]) == spelled
+            else { return false }
+            let next = position + spelled.count
+            if next == target.count { return true }
+            let row = index / size, col = index % size
+            for dr in -1...1 {
+                for dc in -1...1 where !(dr == 0 && dc == 0) {
+                    let r = row + dr, c = col + dc
+                    guard r >= 0, r < size, c >= 0, c < size else { continue }
+                    let n = r * size + c
+                    if visited & (1 << UInt64(n)) == 0,
+                       matches(n, next, visited | (1 << UInt64(n))) {
+                        return true
+                    }
+                }
+            }
+            return false
+        }
+
+        for start in 0..<(size * size) where matches(start, 0, 1 << UInt64(start)) {
+            return start
+        }
+        return nil
+    }
+
     private static func solve(size: Int, letters: [Character], dictionary: WordDictionary) -> Set<String> {
         var found = Set<String>()
         var spelledStack = ""

@@ -33,7 +33,7 @@ final class GameSession {
     private let dictionary: WordDictionary
     private let resonance: Resonance
     private let bus: EventBus
-    private let started = Date.now
+    private var started = Date.now
 
     private(set) var found: [Found] = []
     private(set) var earnedPoints = 0
@@ -41,6 +41,20 @@ final class GameSession {
     /// Wheel: indexes into `board.wheel!.placements` already filled.
     private(set) var filledPlacements = Set<Int>()
     private(set) var finalScore: Int?
+    private(set) var hintsRemaining = 3
+    private(set) var hint: Hint?
+
+    /// A nudge, not an answer: the views wiggle the element this points at.
+    /// Same allowance for every player, so the leaderboard stays one game.
+    struct Hint: Equatable {
+        enum Target: Equatable {
+            case chainTile(index: Int)
+            case wheelLetter(nodeIndex: Int)
+            case searchCell(row: Int, col: Int)
+        }
+        let seq: Int
+        let target: Target
+    }
 
     var parPoints: Int { board.parPoints }
     var isComplete: Bool { finalScore != nil }
@@ -128,6 +142,7 @@ final class GameSession {
             $0 == .rare ? .rare : .common
         }))
         if streak > 1 { bus.post(.streakChanged(streak)) }
+        saveSnapshot()
         if autoCompletes { finish() }
     }
 
@@ -153,6 +168,55 @@ final class GameSession {
         }
     }
 
+    // MARK: - Hints
+
+    /// Wiggle a clue: the deterministic easiest unfound word's first element.
+    /// Three per puzzle; no score penalty — the cap is the balance.
+    func requestHint() {
+        guard hintsRemaining > 0, finalScore == nil, let target = hintTarget() else { return }
+        hintsRemaining -= 1
+        saveSnapshot()
+        let next = Hint(seq: (hint?.seq ?? 0) + 1, target: target)
+        hint = next
+        Task { [weak self] in
+            try? await Task.sleep(for: .seconds(2.2))
+            if self?.hint == next { self?.hint = nil }
+        }
+    }
+
+    private func hintTarget() -> Hint.Target? {
+        let foundSet = Set(found.map(\.word))
+        func easiest(_ words: some Sequence<String>) -> String? {
+            words.filter { !foundSet.contains($0) }
+                .sorted { ($0.count, $0) < ($1.count, $1) }
+                .first
+        }
+        switch mode {
+        case .chain:
+            guard let chain = board.chain,
+                  let word = easiest(chain.allWords),
+                  let tile = chain.startTile(for: word)
+            else { return nil }
+            return .chainTile(index: tile)
+        case .wheel:
+            guard let wheel = board.wheel else { return nil }
+            let unfilled = wheel.placements.enumerated()
+                .filter { !filledPlacements.contains($0.offset) }
+                .sorted { ($0.element.word.count, $0.element.word) < ($1.element.word.count, $1.element.word) }
+            guard let target = unfilled.first,
+                  let first = target.element.word.first,
+                  let node = wheel.wheelLetters.firstIndex(of: first)
+            else { return nil }
+            return .wheelLetter(nodeIndex: node)
+        case .search:
+            guard let search = board.search,
+                  let word = easiest(search.placements.map(\.word)),
+                  let placement = search.placements.first(where: { $0.word == word })
+            else { return nil }
+            return .searchCell(row: placement.row, col: placement.col)
+        }
+    }
+
     /// Chain offers a cash-out; the other modes reach this via auto-complete.
     func finish() {
         guard finalScore == nil else { return }
@@ -163,5 +227,97 @@ final class GameSession {
         bus.post(.puzzleComplete(score: score))
         Progress.shared.recordCompletion(
             mode: mode, world: world, score: score, quality: quality, isDaily: isDaily)
+        saveSnapshot()
     }
+
+    // MARK: - Mid-game persistence (dailies survive navigation AND relaunch)
+
+    private struct Snapshot: Codable {
+        var day: String
+        var words: [String]
+        var filled: [Int]
+        var hints: Int
+        var elapsed: TimeInterval
+        var streak: Int
+        var finalScore: Int?
+    }
+
+    private var storageKey: String? {
+        isDaily ? "kern.session.\(mode.rawValue)" : nil
+    }
+
+    private func saveSnapshot() {
+        guard let key = storageKey else { return }
+        let snapshot = Snapshot(
+            day: Progress.dayKey(.now),
+            words: found.map(\.word),
+            filled: Array(filledPlacements),
+            hints: hintsRemaining,
+            elapsed: Date.now.timeIntervalSince(started),
+            streak: streak,
+            finalScore: finalScore)
+        if let data = try? JSONEncoder().encode(snapshot) {
+            UserDefaults.standard.set(data, forKey: key)
+        }
+    }
+
+    /// Rehydrate today's in-progress daily, silently: no events, no Progress
+    /// double-counting, every word re-verified against the board (a generator
+    /// change mid-day discards the snapshot rather than corrupting state).
+    static func restoreDaily(
+        mode: GameMode, board: Daily.Board, dictionary: WordDictionary
+    ) -> GameSession? {
+        let key = "kern.session.\(mode.rawValue)"
+        guard
+            let data = UserDefaults.standard.data(forKey: key),
+            let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data),
+            snapshot.day == Progress.dayKey(.now)
+        else { return nil }
+
+        let session = GameSession(mode: mode, board: board, dictionary: dictionary, isDaily: true)
+        for word in snapshot.words {
+            let isBonus: Bool
+            switch mode {
+            case .chain:
+                guard board.chain?.isFindable(word) == true else { return nil }
+                isBonus = false
+            case .wheel:
+                guard let wheel = board.wheel else { return nil }
+                if wheel.placements.contains(where: { $0.word == word }) {
+                    isBonus = false
+                } else if wheel.bonusWords.contains(word) {
+                    isBonus = true
+                } else {
+                    return nil
+                }
+            case .search:
+                guard board.search?.placements.contains(where: { $0.word == word }) == true
+                else { return nil }
+                isBonus = false
+            }
+            let points = Scoring.points(forLength: word.count)
+            session.found.append(Found(
+                word: word, points: points,
+                resonance: session.resonance.tier(of: word), isBonus: isBonus))
+            session.earnedPoints += points
+        }
+        session.filledPlacements = Set(snapshot.filled)
+        session.hintsRemaining = snapshot.hints
+        session.streak = snapshot.streak
+        session.started = Date.now.addingTimeInterval(-snapshot.elapsed)
+        session.finalScore = snapshot.finalScore
+        return session
+    }
+}
+
+/// Live sessions for this run, keyed by route — backing out of a board and
+/// returning must land on the same game, mid-thought.
+@MainActor
+final class SessionStore {
+    static let shared = SessionStore()
+    private var sessions: [String: GameSession] = [:]
+
+    func session(for key: String) -> GameSession? { sessions[key] }
+    func keep(_ session: GameSession, for key: String) { sessions[key] = session }
+    func drop(_ key: String) { sessions[key] = nil }
 }

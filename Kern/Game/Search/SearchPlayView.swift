@@ -122,12 +122,27 @@ struct SearchPlayView: View {
             fadingLayer(cellSide: cellSide)
             letterGlyphs(size: size, cellSide: cellSide)
             strikethroughs(cellSide: cellSide)
+            hintRing(cellSide: cellSide)
         }
         .frame(width: side, height: side)
         .contentShape(Rectangle())
         .gesture(dragGesture(cellSide: cellSide, size: size))
         .accessibilityLabel(Text("Letter grid"))
         .accessibilityHint(Text("Drag across letters in a straight line to select a word"))
+    }
+
+
+    /// The hint: a wiggling ring on the hinted word's first letter.
+    @ViewBuilder
+    private func hintRing(cellSide: CGFloat) -> some View {
+        if case .searchCell(let row, let col) = session.hint?.target {
+            RoundedRectangle(cornerRadius: cellSide * 0.18)
+                .fill(Color.clear)
+                .frame(width: cellSide * 0.88, height: cellSide * 0.88)
+                .hintWiggle(true, accent: world.accent)
+                .position(center(of: SearchCell(row: row, col: col), cellSide: cellSide))
+                .allowsHitTesting(false)
+        }
     }
 
     private func tileFaces(size: Int, cellSide: CGFloat) -> some View {

@@ -26,7 +26,7 @@ final class MusicEngine {
     func start(world: World) {
         let changed = self.world?.id != world.id
         self.world = world
-        guard isEnabled else { return }
+        guard anyAudio else { return }
         armBusIfNeeded()
         if !engine.isRunning || currentBed == nil {
             startPlayback()
@@ -52,14 +52,31 @@ final class MusicEngine {
         guard enabled != isEnabled else { return }
         isEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: Self.enabledKey)
-        if enabled {
-            if let world { start(world: world) }
+        if enabled || sfxEnabled {
+            if let world, !engine.isRunning || currentBed == nil { start(world: world) }
+            bedPlayer.volume = bedVolume
         } else {
             stopPlayback()
         }
     }
 
+    /// The second dial: word plucks, chords, shimmers, thuds — persisted to
+    /// "kern.sfx.enabled". Independent of the ambient bed.
+    func setSFXEnabled(_ enabled: Bool) {
+        guard enabled != sfxEnabled else { return }
+        sfxEnabled = enabled
+        UserDefaults.standard.set(enabled, forKey: Self.sfxKey)
+        if !anyAudio {
+            stopPlayback()
+        } else if let world, !engine.isRunning || currentBed == nil {
+            start(world: world)
+        }
+    }
+
     private(set) var isEnabled: Bool
+    private(set) var sfxEnabled: Bool
+    /// The engine runs when EITHER dial is on; music-off just mutes the bed.
+    private var anyAudio: Bool { isEnabled || sfxEnabled }
 
     // MARK: - Lifecycle (driven by AudioSessionSetup)
 
@@ -72,7 +89,7 @@ final class MusicEngine {
     /// App became active (or an interruption ended): resume where we left off,
     /// or rebuild the schedule chain if the system stopped us outright.
     func resumeFromLifecycle() {
-        guard isEnabled, world != nil, graphBuilt else { return }
+        guard anyAudio, world != nil, graphBuilt else { return }
         if !engine.isRunning {
             do { try engine.start() } catch { return }
         }
@@ -103,11 +120,13 @@ final class MusicEngine {
     private var sfxCache: [SFXKey: AVAudioPCMBuffer] = [:]
 
     private static let enabledKey = "kern.music.enabled"
+    private static let sfxKey = "kern.sfx.enabled"
 
     private init() {
         sfxPool = (0..<6).map { _ in AVAudioPlayerNode() }
-        UserDefaults.standard.register(defaults: [Self.enabledKey: true])
+        UserDefaults.standard.register(defaults: [Self.enabledKey: true, Self.sfxKey: true])
         isEnabled = UserDefaults.standard.bool(forKey: Self.enabledKey)
+        sfxEnabled = UserDefaults.standard.bool(forKey: Self.sfxKey)
         // Route/hardware changes stop the engine out from under us; rebuild
         // the chain rather than play on silently.
         NotificationCenter.default.addObserver(
@@ -116,7 +135,7 @@ final class MusicEngine {
         ) { _ in
             Task { @MainActor in
                 let engine = MusicEngine.shared
-                guard engine.isEnabled, engine.world != nil else { return }
+                guard engine.anyAudio, engine.world != nil else { return }
                 engine.startPlayback()
             }
         }
@@ -144,7 +163,7 @@ final class MusicEngine {
     /// it twice so the player always holds one full bar beyond the one it is
     /// playing, then let each boundary callback append the next bar.
     private func startPlayback() {
-        guard let world, isEnabled else { return }
+        guard let world, anyAudio else { return }
         ensureGraph()
         AudioSessionSetup.shared.activate()
         engine.prepare()
@@ -265,7 +284,7 @@ final class MusicEngine {
             tempo: recipe.tempo, energy: recipe.energy, step: recipe.step)
     }
 
-    private var bedVolume: Float { Float(0.7 + 0.3 * energy) }
+    private var bedVolume: Float { isEnabled ? Float(0.7 + 0.3 * energy) : 0 }
 
     // MARK: - EventBus observation
 
@@ -329,7 +348,7 @@ final class MusicEngine {
     // MARK: - Musical responses
 
     private func handle(_ event: WordEvent) {
-        guard let world, isEnabled, engine.isRunning else { return }
+        guard let world, sfxEnabled, engine.isRunning else { return }
         switch event {
         case .selectionChanged(let length):
             playSelection(length: length, world: world)
@@ -433,7 +452,7 @@ final class MusicEngine {
         let id = chainID
         Task { [weak self] in
             let buffer = await Self.renderSFX(make)
-            guard let self, self.isEnabled else { return }
+            guard let self, self.anyAudio else { return }
             if self.sfxCache.count > 96 { self.sfxCache.removeAll() }
             self.sfxCache[key] = buffer
             guard self.chainID == id, self.engine.isRunning else { return }

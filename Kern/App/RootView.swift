@@ -31,9 +31,15 @@ enum ScreenshotMode {
 }
 
 struct RootView: View {
+    /// The daily is the competition; free play is the couch. Both always open.
+    enum Route: Hashable {
+        case daily(GameMode)
+        case free(GameMode)
+    }
+
     @State private var dictionary = try? WordDictionary()
     @State private var selectedWorldID = ScreenshotMode.worldOverride ?? WorldID.ofDay(.now)
-    @State private var path = [GameMode]()
+    @State private var path = [Route]()
     @State private var showSettings = false
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -48,9 +54,14 @@ struct RootView: View {
                     .ignoresSafeArea()
                 content
             }
-            .navigationDestination(for: GameMode.self) { mode in
+            .navigationDestination(for: Route.self) { route in
                 if let dictionary {
-                    GameHostView(mode: mode, world: world, dictionary: dictionary)
+                    switch route {
+                    case .daily(let mode):
+                        GameHostView(mode: mode, world: world, dictionary: dictionary)
+                    case .free(let mode):
+                        GameHostView(mode: mode, world: world, dictionary: dictionary, isDaily: false)
+                    }
                 }
             }
         }
@@ -87,6 +98,19 @@ struct RootView: View {
             }
             .padding(.horizontal, 32)
 
+            VStack(spacing: 10) {
+                Text("Free play — endless, any world")
+                    .font(.footnote.smallCaps())
+                    .foregroundStyle(world.tileFace.opacity(0.6))
+                HStack(spacing: 10) {
+                    freeButton(.wheel, title: String(localized: "Wheel"))
+                    freeButton(.search, title: String(localized: "Search"))
+                    freeButton(.chain, title: String(localized: "Chain"))
+                }
+            }
+            .padding(.horizontal, 32)
+            .padding(.top, 4)
+
             Spacer()
 
             worldPicker
@@ -105,9 +129,28 @@ struct RootView: View {
         }
     }
 
+    private func freeButton(_ mode: GameMode, title: String) -> some View {
+        Button {
+            path.append(.free(mode))
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "infinity")
+                    .font(.caption.weight(.semibold))
+                Text(title)
+                    .font(isRegular ? .callout.weight(.medium) : .footnote.weight(.medium))
+            }
+            .foregroundStyle(world.tileFace)
+            .padding(.vertical, isRegular ? 12 : 9)
+            .frame(maxWidth: .infinity)
+            .background(world.tileFace.opacity(0.14), in: Capsule())
+            .overlay(Capsule().stroke(world.tileFace.opacity(0.25), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     private func modeButton(_ mode: GameMode, symbol: String, title: String) -> some View {
         Button {
-            path.append(mode)
+            path.append(.daily(mode))
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
@@ -158,9 +201,9 @@ struct RootView: View {
 
     private func applyLaunchRouteIfPresent() {
         switch ScreenshotMode.scene {
-        case "wheel": path = [.wheel]
-        case "search": path = [.search]
-        case "chain": path = [.chain]
+        case "wheel": path = [.daily(.wheel)]
+        case "search": path = [.daily(.search)]
+        case "chain": path = [.daily(.chain)]
         case "settings": showSettings = true
         default: break
         }
@@ -170,6 +213,7 @@ struct RootView: View {
 struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("kern.music.enabled") private var musicEnabled = true
+    @AppStorage("kern.sfx.enabled") private var sfxEnabled = true
 
     var body: some View {
         NavigationStack {
@@ -177,6 +221,15 @@ struct SettingsSheet: View {
                 Section {
                     Toggle(isOn: $musicEnabled) {
                         Text("Music")
+                    }
+                    .onChange(of: musicEnabled) {
+                        MusicEngine.shared.setEnabled(musicEnabled)
+                    }
+                    Toggle(isOn: $sfxEnabled) {
+                        Text("Sound effects")
+                    }
+                    .onChange(of: sfxEnabled) {
+                        MusicEngine.shared.setSFXEnabled(sfxEnabled)
                     }
                     Button {
                         Tutorial.reset()

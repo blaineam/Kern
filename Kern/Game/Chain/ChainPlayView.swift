@@ -53,6 +53,9 @@ struct ChainPlayView: View {
                 world: world,
                 drag: $drag,
                 pulsingTiles: pulsingTiles,
+                hintTile: {
+                    if case .chainTile(let index) = session.hint?.target { index } else { nil }
+                }(),
                 isEnabled: !session.isComplete,
                 onPathChanged: { length in postSelectionLength(length) },
                 onRelease: { release(chain) })

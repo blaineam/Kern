@@ -7,6 +7,7 @@ struct GameHostView: View {
     let mode: GameMode
     let world: World
     let dictionary: WordDictionary
+    var isDaily = true
 
     @State private var session: GameSession?
     @State private var showTutorial = false
@@ -29,14 +30,67 @@ struct GameHostView: View {
         .navigationTitle(Text(title))
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
+        .toolbar {
+            if let session, session.finalScore == nil {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        session.requestHint()
+                    } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "lightbulb.max")
+                            Text(verbatim: "\(session.hintsRemaining)")
+                                .font(.system(.subheadline, design: .rounded).weight(.bold))
+                                .contentTransition(.numericText(countsDown: true))
+                        }
+                    }
+                    .disabled(session.hintsRemaining == 0)
+                    .foregroundStyle(world.tileFace.opacity(0.9))
+                    .accessibilityLabel(Text("Hint, \(session.hintsRemaining) remaining"))
+                }
+            }
+        }
         .task {
             guard session == nil else { return }
             let mode = mode
             let dictionary = dictionary
+            let isDaily = isDaily
+            let worldID = world.id
+            let storeKey = isDaily
+                ? "daily.\(mode.rawValue).\(Progress.dayKey(.now))"
+                : "free.\(mode.rawValue)"
+
+            // Mid-game progress is sacred: reuse the live session from this
+            // run, else (dailies) rehydrate today's snapshot from disk. A
+            // finished free session yields a fresh board instead.
+            if ScreenshotMode.demoSolveCount == nil,
+               let kept = SessionStore.shared.session(for: storeKey),
+               isDaily || kept.finalScore == nil {
+                self.session = kept
+                showTutorial = false
+                MusicEngine.shared.start(world: world)
+                return
+            }
+
             let board = await Task.detached {
-                Daily.board(mode: mode, dictionary: dictionary)
+                isDaily
+                    ? Daily.board(mode: mode, dictionary: dictionary)
+                    : Daily.freeBoard(
+                        mode: mode, world: worldID,
+                        seed: UInt64(bitPattern: Int64(Date.now.timeIntervalSince1970 * 1000)),
+                        dictionary: dictionary)
             }.value
-            let session = GameSession(mode: mode, board: board, dictionary: dictionary)
+            let session: GameSession
+            if isDaily, ScreenshotMode.demoSolveCount == nil,
+               let restored = GameSession.restoreDaily(
+                   mode: mode, board: board, dictionary: dictionary) {
+                session = restored
+            } else {
+                session = GameSession(
+                    mode: mode, board: board, dictionary: dictionary, isDaily: isDaily)
+            }
+            if ScreenshotMode.demoSolveCount == nil {
+                SessionStore.shared.keep(session, for: storeKey)
+            }
             self.session = session
             // Captures stage mid-play honestly (real words on the real board)
             // and never show the tutorial unless the tutorial IS the shot.

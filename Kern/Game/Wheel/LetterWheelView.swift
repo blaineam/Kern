@@ -11,6 +11,7 @@ struct LetterWheelView: View {
     let arrangement: [Int]
     let world: World
     let isEnabled: Bool
+    let hintNode: Int?
     let onWordChanged: @MainActor (String) -> Void
     let onSubmit: @MainActor (String) -> Void
 
@@ -47,13 +48,15 @@ struct LetterWheelView: View {
 
     private func node(_ index: Int, size: CGFloat) -> some View {
         let selected = selection.contains(index)
+        let hinted = hintNode == index
         return Text(verbatim: String(letters[index]).uppercased())
             .font(.system(size: size * 0.44, weight: .semibold, design: .rounded))
             .foregroundStyle(world.tileInk)
             .frame(width: size, height: size)
             .background(Circle().fill(world.tileFace))
             .overlay(
-                Circle().strokeBorder(world.accent, lineWidth: selected ? 3 : 0))
+                Circle().strokeBorder(world.accent, lineWidth: selected || hinted ? 3 : 0))
+            .hintWiggle(hinted, accent: world.accent)
             .shadow(
                 color: world.backgroundTop.opacity(selected ? 0.45 : 0),
                 radius: selected ? 6 : 0, x: 0, y: selected ? 4 : 0)

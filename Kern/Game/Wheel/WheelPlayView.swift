@@ -135,6 +135,9 @@ struct WheelPlayView: View {
             arrangement: arrangement,
             world: world,
             isEnabled: !session.isComplete,
+            hintNode: {
+                if case .wheelLetter(let node) = session.hint?.target { node } else { nil }
+            }(),
             onWordChanged: { word in
                 if !word.isEmpty { feedback = nil }
                 liveWord = word

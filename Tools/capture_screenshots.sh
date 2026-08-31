@@ -41,6 +41,13 @@ for entry in "${DEVICES[@]}"; do
 
     echo ""
     echo "==> $DEVICE_NAME"
+    # OCR leak-guard strip height: the iPad nav bar sits inside a 6% strip
+    # (its own back chevron reads as a "leak"), so scan a shallower band.
+    if [ "$OUTPUT_KEY" = "ipad-13" ]; then
+        export CAP_STATUSBAR_STRIP=0.032
+    else
+        export CAP_STATUSBAR_STRIP=0.06
+    fi
     UDID="$(cap_resolve_udid "$DEVICE_NAME")"
     cap_boot "$UDID"
     cap_clean_statusbar "$UDID"

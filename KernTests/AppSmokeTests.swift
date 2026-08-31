@@ -21,4 +21,50 @@ import Testing
         #expect(SuiteApp.kern.name == "Kern")
         #expect(SuiteApp.kern.supportURL == nil, "paid game must not carry a funding link")
     }
+
+    @Test func hintsPointAtRealTargetsAndRunOut() throws {
+        let dictionary = try WordDictionary()
+        let board = Daily.freeBoard(mode: .chain, world: .ocean, seed: 7, dictionary: dictionary)
+        let session = GameSession(mode: .chain, board: board, dictionary: dictionary, isDaily: false)
+        #expect(session.hintsRemaining == 3)
+        for expected in [2, 1, 0] {
+            session.requestHint()
+            #expect(session.hintsRemaining == expected)
+            guard case .chainTile(let index) = try #require(session.hint).target else {
+                Issue.record("chain hint must target a tile")
+                return
+            }
+            #expect(index >= 0 && index < 16)
+        }
+        session.requestHint()
+        #expect(session.hintsRemaining == 0, "hints must not go negative")
+    }
+
+    @Test func dailyProgressSurvivesRestore() throws {
+        let dictionary = try WordDictionary()
+        let board = Daily.board(mode: .chain, dictionary: dictionary)
+        let chain = try #require(board.chain)
+        let word = try #require(
+            chain.allWords.sorted { ($0.count, $0) < ($1.count, $1) }.first)
+
+        let session = GameSession(mode: .chain, board: board, dictionary: dictionary)
+        #expect(session.submit(word) != .notAWord)
+        session.requestHint()
+        let earned = session.earnedPoints
+
+        let restored = try #require(
+            GameSession.restoreDaily(mode: .chain, board: board, dictionary: dictionary))
+        #expect(restored.found.map(\.word) == [word])
+        #expect(restored.earnedPoints == earned)
+        #expect(restored.hintsRemaining == 2)
+        #expect(restored.finalScore == nil)
+    }
+
+    @Test func freeBoardsRespectTheChosenWorld() throws {
+        let dictionary = try WordDictionary()
+        let board = Daily.freeBoard(mode: .search, world: .halloween, seed: 3, dictionary: dictionary)
+        #expect(board.world == .halloween)
+        #expect(board.search != nil)
+        #expect(board.parPoints > 0)
+    }
 }
