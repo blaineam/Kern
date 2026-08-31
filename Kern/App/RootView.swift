@@ -72,6 +72,11 @@ struct RootView: View {
         .onChange(of: selectedWorldID) {
             MusicEngine.shared.start(world: world)
         }
+        .onChange(of: path) {
+            // Coming home from a daily that committed to its own world:
+            // hand the music back to the picked world.
+            if path.isEmpty { MusicEngine.shared.start(world: world) }
+        }
     }
 
     private var content: some View {

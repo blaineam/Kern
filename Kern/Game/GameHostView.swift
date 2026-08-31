@@ -12,19 +12,33 @@ struct GameHostView: View {
     @State private var session: GameSession?
     @State private var showTutorial = false
 
+    /// Dailies commit to their own world-of-the-day — content, scenery, AND
+    /// music agree (an Ocean-vocabulary board arrives with Ocean light and
+    /// Ocean sound). Free play follows the world you picked; the screenshot
+    /// pipeline's -KernWorld pin wins over both for stable captures.
+    private var activeWorld: World {
+        if let pinned = ScreenshotMode.worldOverride {
+            return WorldCatalog.world(for: pinned)
+        }
+        if isDaily, let session {
+            return WorldCatalog.world(for: session.board.world)
+        }
+        return world
+    }
+
     var body: some View {
         ZStack {
-            WorldSceneView(world: world)
+            WorldSceneView(world: activeWorld)
                 .ignoresSafeArea()
             if let session {
                 playView(session)
                 if showTutorial {
-                    TutorialOverlay(mode: mode, world: world, isPresented: $showTutorial)
+                    TutorialOverlay(mode: mode, world: activeWorld, isPresented: $showTutorial)
                         .zIndex(1)
                 }
             } else {
                 ProgressView()
-                    .tint(world.tileFace)
+                    .tint(activeWorld.tileFace)
             }
         }
         .navigationTitle(Text(title))
@@ -44,7 +58,7 @@ struct GameHostView: View {
                         }
                     }
                     .disabled(session.hintsRemaining == 0)
-                    .foregroundStyle(world.tileFace.opacity(0.9))
+                    .foregroundStyle(activeWorld.tileFace.opacity(0.9))
                     .accessibilityLabel(Text("Hint, \(session.hintsRemaining) remaining"))
                 }
             }
@@ -67,7 +81,7 @@ struct GameHostView: View {
                isDaily || kept.finalScore == nil {
                 self.session = kept
                 showTutorial = false
-                MusicEngine.shared.start(world: world)
+                MusicEngine.shared.start(world: activeWorld)
                 return
             }
 
@@ -100,7 +114,7 @@ struct GameHostView: View {
             } else {
                 showTutorial = Tutorial.shouldShow(mode) || ScreenshotMode.scene == "tutorial"
             }
-            MusicEngine.shared.start(world: world)
+            MusicEngine.shared.start(world: activeWorld)
         }
     }
 
@@ -129,9 +143,9 @@ struct GameHostView: View {
     @ViewBuilder
     private func playView(_ session: GameSession) -> some View {
         switch mode {
-        case .chain: ChainPlayView(session: session, world: world)
-        case .wheel: WheelPlayView(session: session, world: world)
-        case .search: SearchPlayView(session: session, world: world)
+        case .chain: ChainPlayView(session: session, world: activeWorld)
+        case .wheel: WheelPlayView(session: session, world: activeWorld)
+        case .search: SearchPlayView(session: session, world: activeWorld)
         }
     }
 }
