@@ -37,6 +37,7 @@ struct ChainPlayView: View {
                     session: session,
                     world: world,
                     detail: Text("\(qualityPercent)% of par · \(session.found.count) words"),
+                    parReached: session.quality >= 1,
                     continueTitle: continueTitle,
                     onContinue: onContinue
                 ) {
@@ -111,7 +112,7 @@ struct ChainPlayView: View {
                         .font(.system(size: 34, weight: .bold, design: .rounded))
                         .foregroundStyle(world.tileFace)
                         .contentTransition(.numericText(value: Double(session.earnedPoints)))
-                    Text("of \(session.parPoints) points")
+                    Text("of \(session.parPoints) par points")
                         .font(.footnote)
                         .foregroundStyle(world.tileFace.opacity(0.7))
                 }

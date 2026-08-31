@@ -2864,6 +2864,58 @@
         }
       }
     },
+    "Par reached!" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par erreicht!"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "¡Par alcanzado!"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par atteint !"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par raggiunto!"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パー達成！"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파 달성!"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par alcançado!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "达成标准杆！"
+          }
+        }
+      }
+    },
     "Park" : {
       "localizations" : {
         "de" : {
@@ -3432,6 +3484,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置"
+          }
+        }
+      }
+    },
+    "Short of par" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par verfehlt"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par no alcanzado"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par manqué"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par mancato"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パーまであと少し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "파 미달"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Par não alcançado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未达标准杆"
           }
         }
       }
@@ -4528,54 +4632,54 @@
         }
       }
     },
-    "of %lld points" : {
+    "of %lld par points" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "von %lld Punkten"
+            "value" : "von %lld Par-Punkten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "de %lld puntos"
+            "value" : "de %lld puntos de par"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "sur %lld points"
+            "value" : "sur %lld points de par"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "su %lld punti"
+            "value" : "su %lld punti par"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "／%lldポイント中"
+            "value" : "／パー%lldポイント"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "/ 총 %lld점"
+            "value" : "/ 파 %lld점"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "de %lld pontos"
+            "value" : "de %lld pontos de par"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "/ 共 %lld 分"
+            "value" : "/ 标准杆 %lld 分"
           }
         }
       }

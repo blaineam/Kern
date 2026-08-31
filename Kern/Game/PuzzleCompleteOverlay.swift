@@ -9,6 +9,9 @@ struct PuzzleCompleteOverlay: View {
     let world: World
     /// Per-mode flavor line ("87% of par · 12 words", "2 bonus words", …).
     let detail: Text
+    /// Chain's verdict: did the run reach par? nil hides the badge (Wheel and
+    /// Search can only complete AT par, so a badge there is noise).
+    var parReached: Bool? = nil
     let continueTitle: String
     let onContinue: (() -> Void)?
     let onDone: () -> Void
@@ -39,6 +42,17 @@ struct PuzzleCompleteOverlay: View {
                         .scaleEffect(revealed ? 1 : 0.4)
                         .opacity(revealed ? 1 : 0)
                         .accessibilityLabel(Text("Final score \(session.finalScore ?? 0)"))
+                }
+                if let parReached {
+                    Text(parReached ? "Par reached!" : "Short of par")
+                        .font(.footnote.weight(.bold))
+                        .foregroundStyle(parReached ? world.tileInk : world.tileInk.opacity(0.7))
+                        .padding(.vertical, 5)
+                        .padding(.horizontal, 14)
+                        .background(
+                            parReached ? AnyShapeStyle(world.accent)
+                                       : AnyShapeStyle(world.tileInk.opacity(0.08)),
+                            in: Capsule())
                 }
                 detail
                     .font(.subheadline)
