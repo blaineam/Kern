@@ -1,0 +1,259 @@
+import KernCore
+import SwiftUI
+
+/// Chain gameplay: drag a path through adjacent tiles, release to submit.
+/// This view translates the gesture into candidate words and renders the
+/// outcome — the session stays the only authority on validity and points
+/// (the fairness law), and every reaction beyond this screen rides the bus.
+struct ChainPlayView: View {
+    let session: GameSession
+    let world: World
+
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var drag = ChainDragModel()
+    @State private var feedback: ChainSubmitFeedback?
+    @State private var pulsingTiles = Set<Int>()
+    @State private var pulseStamp: UUID?
+    @State private var lastPostedLength = 0
+    @State private var shakeStamp = 0
+    @State private var bounceStamp = 0
+
+    var body: some View {
+        Group {
+            if let chain = session.board.chain {
+                content(chain)
+            }
+        }
+        .overlay {
+            if let score = session.finalScore {
+                ChainCompletionOverlay(
+                    score: score,
+                    quality: session.quality,
+                    wordCount: session.found.count,
+                    world: world
+                ) {
+                    dismiss()
+                }
+                .transition(.opacity)
+            }
+        }
+        .task(id: pulseStamp) { await expirePulse() }
+        .task(id: feedback?.id) { await expireFeedback() }
+    }
+
+    private func content(_ chain: ChainPuzzle) -> some View {
+        VStack(spacing: 14) {
+            header
+            wordChip(chain)
+            ChainBoardView(
+                puzzle: chain,
+                world: world,
+                drag: $drag,
+                pulsingTiles: pulsingTiles,
+                isEnabled: !session.isComplete,
+                onPathChanged: { length in postSelectionLength(length) },
+                onRelease: { release(chain) })
+            ChainFoundTray(found: session.found, world: world)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: 640)
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - Header
+
+    private var header: some View {
+        HStack(alignment: .center, spacing: 16) {
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(verbatim: "\(session.earnedPoints)")
+                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .foregroundStyle(world.tileFace)
+                        .contentTransition(.numericText(value: Double(session.earnedPoints)))
+                    Text("of \(session.parPoints) points")
+                        .font(.footnote)
+                        .foregroundStyle(world.tileFace.opacity(0.7))
+                }
+                parProgress
+                Text("\(session.found.count) found")
+                    .font(.caption)
+                    .foregroundStyle(world.tileFace.opacity(0.6))
+            }
+            Spacer()
+            Button {
+                drag.clear()
+                postSelectionLength(0)
+                withAnimation(completionAnimation) { session.finish() }
+            } label: {
+                Text("Finish")
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(world.tileInk)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 18)
+                    .background(world.tileFace, in: Capsule())
+            }
+            .buttonStyle(.plain)
+            .disabled(session.isComplete)
+        }
+    }
+
+    private var parProgress: some View {
+        GeometryReader { proxy in
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(world.tileFace.opacity(0.18))
+                Capsule()
+                    .fill(world.accent)
+                    .frame(width: proxy.size.width * session.quality)
+            }
+        }
+        .frame(height: 6)
+        .frame(maxWidth: 220)
+        .accessibilityElement()
+        .accessibilityLabel(Text("Progress to par"))
+        .accessibilityValue(Text("\(Int((session.quality * 100).rounded())) percent"))
+    }
+
+    // MARK: - Word chip
+
+    private func wordChip(_ chain: ChainPuzzle) -> some View {
+        let live = drag.word(in: chain).uppercased()
+        let held = feedback?.word.uppercased() ?? ""
+        let shown = live.isEmpty ? held : live
+        let accepted = live.isEmpty && feedback?.kind == .accepted
+        return VStack(spacing: 6) {
+            Group {
+                if shown.isEmpty {
+                    Text("Drag through letters to spell a word")
+                        .font(.subheadline)
+                        .foregroundStyle(world.tileFace.opacity(0.55))
+                } else {
+                    Text(verbatim: shown)
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .kerning(1.5)
+                        .foregroundStyle(world.tileInk)
+                }
+            }
+            .padding(.vertical, 8)
+            .padding(.horizontal, 22)
+            .frame(minHeight: 46)
+            .background(chipFill(isEmpty: shown.isEmpty, accepted: accepted), in: Capsule())
+            .phaseAnimator([0.0, -7, 7, -4.5, 4.5], trigger: shakeStamp) { chip, offset in
+                chip.offset(x: reduceMotion ? 0 : offset)
+            } animation: { _ in
+                .linear(duration: 0.055)
+            }
+            .phaseAnimator([0.0, -7], trigger: bounceStamp) { chip, offset in
+                chip.offset(y: reduceMotion ? 0 : offset)
+            } animation: { offset in
+                offset == 0
+                    ? .spring(response: 0.3, dampingFraction: 0.45)
+                    : .easeOut(duration: 0.12)
+            }
+
+            // The verdict in words, not just motion: rejections shake AND say why.
+            Text(verbatim: feedback?.message ?? " ")
+                .font(.caption.weight(.medium))
+                .foregroundStyle(accepted ? world.accent : world.tileFace.opacity(0.85))
+                .opacity(live.isEmpty && feedback != nil ? 1 : 0)
+        }
+    }
+
+    private func chipFill(isEmpty: Bool, accepted: Bool) -> Color {
+        if isEmpty { return world.tileFace.opacity(0.12) }
+        return accepted ? world.accent : world.tileFace
+    }
+
+    // MARK: - Submission
+
+    private func release(_ chain: ChainPuzzle) {
+        let path = drag.path
+        drag.clear()
+        postSelectionLength(0)
+        guard !path.isEmpty else { return }
+        let word = path.map { ChainPuzzle.spelled(chain.letters[$0]) }.joined()
+        let outcome = withAnimation(acceptedAnimation) { session.submit(word) }
+        apply(outcome, word: word, path: path)
+    }
+
+    private func apply(_ outcome: GameSession.SubmitOutcome, word: String, path: [Int]) {
+        let next: ChainSubmitFeedback
+        switch outcome {
+        case .accepted(let points, _, _):
+            next = ChainSubmitFeedback(
+                id: UUID(), word: word, kind: .accepted,
+                message: String(localized: "+\(points)"))
+            pulsingTiles = Set(path)
+            pulseStamp = UUID()
+        case .duplicate:
+            next = ChainSubmitFeedback(
+                id: UUID(), word: word, kind: .duplicate,
+                message: String(localized: "Already found"))
+            bounceStamp += 1
+        case .notAWord:
+            next = ChainSubmitFeedback(
+                id: UUID(), word: word, kind: .rejected,
+                message: String(localized: "Not a word"))
+            shakeStamp += 1
+        case .notOnBoard:
+            next = ChainSubmitFeedback(
+                id: UUID(), word: word, kind: .rejected,
+                message: String(localized: "Not on this board"))
+            shakeStamp += 1
+        case .tooShort:
+            next = ChainSubmitFeedback(
+                id: UUID(), word: word, kind: .rejected,
+                message: String(localized: "Too short"))
+            shakeStamp += 1
+        }
+        withAnimation(.easeOut(duration: 0.15)) { feedback = next }
+    }
+
+    private func postSelectionLength(_ length: Int) {
+        guard length != lastPostedLength else { return }
+        lastPostedLength = length
+        EventBus.shared.post(.selectionChanged(length: length))
+    }
+
+    // MARK: - Timed cleanup
+
+    private func expirePulse() async {
+        guard pulseStamp != nil else { return }
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.25)) { pulsingTiles = [] }
+    }
+
+    private func expireFeedback() async {
+        guard feedback != nil else { return }
+        try? await Task.sleep(for: .seconds(1.8))
+        guard !Task.isCancelled else { return }
+        withAnimation(.easeOut(duration: 0.3)) { feedback = nil }
+    }
+
+    // MARK: - Animations
+
+    private var acceptedAnimation: Animation {
+        reduceMotion ? .easeOut(duration: 0.2) : .spring(response: 0.35, dampingFraction: 0.6)
+    }
+
+    private var completionAnimation: Animation {
+        reduceMotion ? .easeOut(duration: 0.25) : .spring(response: 0.45, dampingFraction: 0.75)
+    }
+}
+
+/// What the chip shows for a beat after a release; value-typed so the view
+/// can drive its expiry task off the id alone.
+private struct ChainSubmitFeedback: Equatable {
+    enum Kind: Equatable {
+        case accepted, duplicate, rejected
+    }
+
+    let id: UUID
+    let word: String
+    let kind: Kind
+    let message: String
+}
