@@ -30,12 +30,11 @@ struct ChainPlayView: View {
             }
         }
         .overlay {
-            if let score = session.finalScore {
-                ChainCompletionOverlay(
-                    score: score,
-                    quality: session.quality,
-                    wordCount: session.found.count,
+            if session.finalScore != nil {
+                PuzzleCompleteOverlay(
+                    session: session,
                     world: world,
+                    detail: Text("\(qualityPercent)% of par · \(session.found.count) words"),
                     continueTitle: continueTitle,
                     onContinue: onContinue
                 ) {
@@ -173,6 +172,10 @@ struct ChainPlayView: View {
     private func chipFill(isEmpty: Bool, accepted: Bool) -> Color {
         if isEmpty { return world.tileFace.opacity(0.12) }
         return accepted ? world.accent : world.tileFace
+    }
+
+    private var qualityPercent: Int {
+        Int((session.quality * 100).rounded())
     }
 
     // MARK: - Submission

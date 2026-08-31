@@ -24,6 +24,8 @@ final class Progress {
         static let streakLastDay = "kern.streak.lastDay"
         static let resonancePrefix = "kern.resonance."  // + world → count
         static let achievedPrefix = "kern.achieved."    // + achievement raw → bool
+        static let bestScorePrefix = "kern.best.score." // + mode → Int
+        static let bestTimePrefix = "kern.best.time."   // + mode → seconds
     }
 
     // MARK: - Words
@@ -56,10 +58,31 @@ final class Progress {
         return defaults.object(forKey: key) as? Int
     }
 
-    func recordCompletion(mode: GameMode, world: WorldID, score: Int, quality: Double, isDaily: Bool) {
+    /// Personal bests across daily AND endless — one pool per mode.
+    func bestScore(mode: GameMode) -> Int? {
+        defaults.object(forKey: Key.bestScorePrefix + mode.rawValue) as? Int
+    }
+
+    func bestTime(mode: GameMode) -> TimeInterval? {
+        defaults.object(forKey: Key.bestTimePrefix + mode.rawValue) as? TimeInterval
+    }
+
+    func recordCompletion(
+        mode: GameMode, world: WorldID, score: Int, quality: Double,
+        elapsed: TimeInterval, isDaily: Bool
+    ) {
         defaults.set(lifetimeEms + score, forKey: Key.lifetimeEms)
         submit(score: lifetimeEms, to: GameCenterID.alltimeEms)
         if quality >= 1 { unlock(.fullBleed) }
+
+        if score > (bestScore(mode: mode) ?? Int.min) {
+            defaults.set(score, forKey: Key.bestScorePrefix + mode.rawValue)
+        }
+        // Best time means the fastest FULL solve — an early cash-out at 40%
+        // of par finishing quickly is not a record.
+        if quality >= 1, elapsed < (bestTime(mode: mode) ?? .infinity) {
+            defaults.set(elapsed, forKey: Key.bestTimePrefix + mode.rawValue)
+        }
 
         guard isDaily else { return }
         let day = Self.dayKey(.now)

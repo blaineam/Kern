@@ -307,56 +307,18 @@ struct SearchPlayView: View {
     }
 
     private func completionOverlay(score: Int) -> some View {
-        ZStack {
-            Rectangle()
-                .fill(world.backgroundTop.opacity(0.86))
-                .ignoresSafeArea()
-                .transition(.opacity)
-            VStack(spacing: 18) {
-                Text("Search complete")
-                    .font(.footnote.smallCaps())
-                    .foregroundStyle(world.tileInk.opacity(0.55))
-                Text("Every word, found.")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(world.tileInk)
-                Text(verbatim: "\(score)")
-                    .font(.system(size: 72, weight: .bold, design: .rounded))
-                    .foregroundStyle(world.tileInk)
-                Text("\(earnedPoints) of \(session.board.parPoints) Ems")
-                    .font(.footnote.smallCaps())
-                    .foregroundStyle(world.tileInk.opacity(0.6))
-                VStack(spacing: 10) {
-                    if let onContinue {
-                        Button(action: onContinue) {
-                            Text(verbatim: continueTitle)
-                                .font(.headline)
-                                .foregroundStyle(world.tileInk)
-                                .padding(.vertical, 12)
-                                .frame(maxWidth: .infinity)
-                                .background(world.accent, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    Button {
-                        dismiss()
-                    } label: {
-                        Text("Home")
-                            .font(.callout.weight(.medium))
-                            .foregroundStyle(world.tileInk.opacity(0.7))
-                            .padding(.vertical, 6)
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-            .padding(28)
-            .frame(maxWidth: sizeClass == .regular ? 520 : 340)
-            .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
-            .padding(24)
-            .transition(reduceMotion
-                ? .opacity
-                : .opacity.combined(with: .scale(scale: 0.92)))
+        PuzzleCompleteOverlay(
+            session: session,
+            world: world,
+            detail: Text("Every word, found."),
+            continueTitle: continueTitle,
+            onContinue: onContinue
+        ) {
+            dismiss()
         }
-        .accessibilityAddTraits(.isModal)
+        .transition(reduceMotion
+            ? .opacity
+            : .opacity.combined(with: .scale(scale: 0.92)))
     }
 
     // MARK: - Drag selection

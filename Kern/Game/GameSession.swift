@@ -41,6 +41,7 @@ final class GameSession {
     /// Wheel: indexes into `board.wheel!.placements` already filled.
     private(set) var filledPlacements = Set<Int>()
     private(set) var finalScore: Int?
+    private(set) var elapsedAtFinish: TimeInterval?
     private(set) var hintsRemaining = 3
     private(set) var hint: Hint?
 
@@ -235,9 +236,14 @@ final class GameSession {
         let score = Scoring.score(
             earnedPoints: earnedPoints, parPoints: parPoints, elapsed: elapsed)
         finalScore = score
+        elapsedAtFinish = elapsed
         bus.post(.puzzleComplete(score: score))
-        Progress.shared.recordCompletion(
-            mode: mode, world: world, score: score, quality: quality, isDaily: isDaily)
+        // Capture runs stage completions too; the record book is the player's.
+        if !ScreenshotMode.isActive {
+            Progress.shared.recordCompletion(
+                mode: mode, world: world, score: score, quality: quality,
+                elapsed: elapsed, isDaily: isDaily)
+        }
         saveSnapshot()
     }
 
@@ -320,6 +326,8 @@ final class GameSession {
         session.streak = snapshot.streak
         session.started = Date.now.addingTimeInterval(-snapshot.elapsed)
         session.finalScore = snapshot.finalScore
+        // A finished daily's snapshot froze at the solve; keep its time honest.
+        if snapshot.finalScore != nil { session.elapsedAtFinish = snapshot.elapsed }
         return session
     }
 }

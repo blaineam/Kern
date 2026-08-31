@@ -35,6 +35,7 @@ struct WheelPlayView: View {
     private let puzzle: WheelPuzzle
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dismiss) private var dismiss
 
     @State private var arrangement: [Int]
     @State private var shuffleTaps = 0
@@ -80,12 +81,18 @@ struct WheelPlayView: View {
                     .id(flight.id)
             }
             if session.isComplete {
-                WheelCompletionView(
-                    session: session, world: world,
-                    continueTitle: continueTitle, onContinue: onContinue)
-                    .transition(reduceMotion
-                        ? .opacity
-                        : .scale(scale: 0.92).combined(with: .opacity))
+                PuzzleCompleteOverlay(
+                    session: session,
+                    world: world,
+                    detail: Text("^[\(bonusWordCount) bonus word](inflect: true)"),
+                    continueTitle: continueTitle,
+                    onContinue: onContinue
+                ) {
+                    dismiss()
+                }
+                .transition(reduceMotion
+                    ? .opacity
+                    : .scale(scale: 0.92).combined(with: .opacity))
             }
         }
         .coordinateSpace(.named(Self.space))

@@ -1,0 +1,158 @@
+import SwiftUI
+
+/// The one end-of-puzzle card, every mode: the score lands with a spring
+/// inside a burst ring, then the record book — high score, solve time, best
+/// time — and the road onward (Keep playing / Next puzzle, or Home).
+/// Presentation only: every number was decided by the session and Progress.
+struct PuzzleCompleteOverlay: View {
+    let session: GameSession
+    let world: World
+    /// Per-mode flavor line ("87% of par · 12 words", "2 bonus words", …).
+    let detail: Text
+    let continueTitle: String
+    let onContinue: (() -> Void)?
+    let onDone: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var revealed = false
+    @State private var burst = false
+
+    var body: some View {
+        ZStack {
+            world.backgroundTop.opacity(0.9)
+                .ignoresSafeArea()
+            VStack(spacing: 16) {
+                Text("Puzzle complete")
+                    .font(.headline.smallCaps())
+                    .foregroundStyle(world.tileInk.opacity(0.6))
+                ZStack {
+                    Circle()
+                        .stroke(world.accent, lineWidth: 3)
+                        .frame(width: 150, height: 150)
+                        .scaleEffect(burst ? 1.7 : 0.55)
+                        .opacity(burst ? 0 : 0.7)
+                    Text(verbatim: "\(session.finalScore ?? 0)")
+                        .font(.system(size: 68, weight: .heavy, design: .rounded))
+                        .monospacedDigit()
+                        .foregroundStyle(world.tileInk)
+                        .scaleEffect(revealed ? 1 : 0.4)
+                        .opacity(revealed ? 1 : 0)
+                        .accessibilityLabel(Text("Final score \(session.finalScore ?? 0)"))
+                }
+                detail
+                    .font(.subheadline)
+                    .foregroundStyle(world.tileInk.opacity(0.75))
+
+                VStack(spacing: 8) {
+                    statRow(
+                        label: Text("High score"),
+                        value: Text(verbatim: "\(highScore)"),
+                        isNewBest: newHighScore)
+                    statRow(
+                        label: Text("Time"),
+                        value: Text(verbatim: timeText(solveTime)))
+                    if let best = bestTime {
+                        statRow(
+                            label: Text("Best time"),
+                            value: Text(verbatim: timeText(best)),
+                            isNewBest: newBestTime)
+                    }
+                }
+                .padding(.vertical, 12)
+                .padding(.horizontal, 18)
+                .background(world.tileInk.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
+
+                VStack(spacing: 10) {
+                    if let onContinue {
+                        Button(action: onContinue) {
+                            Text(verbatim: continueTitle)
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(world.tileInk)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(world.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                    }
+                    Button(action: onDone) {
+                        Text("Home")
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(world.tileInk.opacity(0.7))
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.top, 2)
+                .opacity(revealed ? 1 : 0)
+            }
+            .padding(26)
+            .frame(maxWidth: 340)
+            .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
+            .padding(24)
+        }
+        .accessibilityAddTraits(.isModal)
+        .onAppear(perform: reveal)
+    }
+
+    // MARK: - Record book
+
+    private var highScore: Int {
+        Progress.shared.bestScore(mode: session.mode) ?? session.finalScore ?? 0
+    }
+
+    private var newHighScore: Bool {
+        session.finalScore == highScore
+    }
+
+    private var solveTime: TimeInterval {
+        session.elapsedAtFinish ?? 0
+    }
+
+    private var bestTime: TimeInterval? {
+        Progress.shared.bestTime(mode: session.mode)
+    }
+
+    private var newBestTime: Bool {
+        guard let bestTime else { return false }
+        return abs(solveTime - bestTime) < 0.5 && session.quality >= 1
+    }
+
+    private func timeText(_ seconds: TimeInterval) -> String {
+        Duration.seconds(seconds).formatted(
+            .time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
+    }
+
+    private func statRow(label: Text, value: Text, isNewBest: Bool = false) -> some View {
+        HStack(spacing: 8) {
+            label
+                .font(.footnote.smallCaps())
+                .foregroundStyle(world.tileInk.opacity(0.6))
+            Spacer()
+            if isNewBest {
+                Text("New best!")
+                    .font(.caption2.weight(.bold))
+                    .foregroundStyle(world.tileFace)
+                    .padding(.vertical, 2)
+                    .padding(.horizontal, 8)
+                    .background(world.accent, in: Capsule())
+            }
+            value
+                .font(.callout.weight(.semibold))
+                .monospacedDigit()
+                .foregroundStyle(world.tileInk)
+        }
+    }
+
+    private func reveal() {
+        if reduceMotion {
+            burst = true // Ring stays hidden; the score simply fades in.
+            withAnimation(.easeOut(duration: 0.25)) { revealed = true }
+        } else {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.55).delay(0.1)) {
+                revealed = true
+            }
+            withAnimation(.easeOut(duration: 0.8).delay(0.15)) { burst = true }
+        }
+    }
+}

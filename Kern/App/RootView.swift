@@ -133,23 +133,13 @@ struct RootView: View {
             }
             .padding(.horizontal, 32)
 
-            VStack(spacing: 10) {
-                Text("Free play — endless, any world")
-                    .font(.footnote.smallCaps())
-                    .foregroundStyle(world.tileFace.opacity(0.6))
-                HStack(spacing: 10) {
-                    freeButton(.wheel, title: String(localized: "Wheel"))
-                    freeButton(.search, title: String(localized: "Search"))
-                    freeButton(.chain, title: String(localized: "Chain"))
-                }
-                HStack(spacing: 10) {
-                    gameCenterButton(
-                        symbol: "trophy", title: String(localized: "Leaderboards")
-                    ) { GameCenterService.shared.showLeaderboards() }
-                    gameCenterButton(
-                        symbol: "rosette", title: String(localized: "Achievements")
-                    ) { GameCenterService.shared.showAchievements() }
-                }
+            HStack(spacing: 10) {
+                gameCenterButton(
+                    symbol: "trophy", title: String(localized: "Leaderboards")
+                ) { GameCenterService.shared.showLeaderboards() }
+                gameCenterButton(
+                    symbol: "rosette", title: String(localized: "Achievements")
+                ) { GameCenterService.shared.showAchievements() }
             }
             .padding(.horizontal, 32)
             .padding(.top, 4)
@@ -191,28 +181,13 @@ struct RootView: View {
         .buttonStyle(.plain)
     }
 
-    private func freeButton(_ mode: GameMode, title: String) -> some View {
-        Button {
-            path.append(.free(mode))
-        } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "infinity")
-                    .font(.caption.weight(.semibold))
-                Text(title)
-                    .font(isRegular ? .callout.weight(.medium) : .footnote.weight(.medium))
-            }
-            .foregroundStyle(world.tileInk)
-            .padding(.vertical, isRegular ? 12 : 9)
-            .frame(maxWidth: .infinity)
-            .background(world.tileFace, in: Capsule())
-            .shadow(color: world.backgroundTop.opacity(0.3), radius: 6, y: 2)
-        }
-        .buttonStyle(.plain)
-    }
-
+    /// One button per mode: today's daily until it's solved, then the same
+    /// button flows into endless boards (the ∞ says so). Mid-daily progress
+    /// resumes through the same door.
     private func modeButton(_ mode: GameMode, symbol: String, title: String) -> some View {
-        Button {
-            path.append(.daily(mode))
+        let dailyDone = Progress.shared.dailyScore(mode: mode) != nil
+        return Button {
+            path.append(dailyDone ? .free(mode) : .daily(mode))
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
@@ -221,7 +196,13 @@ struct RootView: View {
                 Text(title)
                     .font(isRegular ? .title2.weight(.medium) : .title3.weight(.medium))
                 Spacer()
-                Image(systemName: "chevron.right")
+                if dailyDone {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.callout)
+                        .foregroundStyle(world.accent)
+                        .accessibilityLabel(Text("Daily solved"))
+                }
+                Image(systemName: dailyDone ? "infinity" : "chevron.right")
                     .font(.footnote)
                     .opacity(0.5)
             }
