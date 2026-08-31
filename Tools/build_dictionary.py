@@ -23,7 +23,7 @@ import hashlib, random, struct, sys, os
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "Resources/Dictionary/enable1.txt")
 EXCL = os.path.join(ROOT, "Resources/Dictionary/Exclusions.txt")
-OUT = os.path.join(ROOT, "Resources/Dictionary/kern.dawg")
+OUT = os.path.join(ROOT, "KernCore/Sources/KernCore/Resources/kern.dawg")
 
 MIN_LEN, MAX_LEN = 3, 15
 

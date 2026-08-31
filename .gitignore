@@ -1,9 +1,33 @@
+# XcodeGen-generated project (source of truth is project.yml)
+*.xcodeproj/
+# …but Xcode Cloud needs the SwiftPM pin file checked in (automatic
+# dependency resolution is disabled there). Negate the directory chain so
+# git descends far enough to see Package.resolved.
+!Kern.xcodeproj/
+Kern.xcodeproj/*
+!Kern.xcodeproj/project.xcworkspace/
+Kern.xcodeproj/project.xcworkspace/*
+!Kern.xcodeproj/project.xcworkspace/xcshareddata/
+Kern.xcodeproj/project.xcworkspace/xcshareddata/*
+!Kern.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/
+Kern.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/*
+!Kern.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
 .DS_Store
-build/
 DerivedData/
-*.xcodeproj
-!*.xcodeproj/project.xcworkspace
+build/
+.build/
+.build-screenshots-*/
 xcuserdata/
+*.xcarchive
 *.ipa
-*.dSYM.zip
+.swiftpm/
+KernCore/Package.resolved
+__pycache__/
 dist/
+
+## iCloud conflict-copy duplicates (e.g. "icon 2.png") — never commit these.
+* [0-9].json
+* [0-9].png
+* [0-9].swift
+* [0-9].txt

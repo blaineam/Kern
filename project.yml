@@ -1,0 +1,101 @@
+name: Kern
+options:
+  bundleIdPrefix: com.blainemiller
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "26.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+  developmentLanguage: en
+
+settings:
+  base:
+    # Emit localizable strings from Swift literals so String Catalog sync and
+    # -exportLocalizations see every Text("…") key without manual wrapping.
+    SWIFT_EMIT_LOC_STRINGS: YES
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    DEVELOPMENT_TEAM: "8ZVSPZYSVF"
+    CODE_SIGN_STYLE: Automatic
+    # Treat warnings as errors so they don't slip back in.
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+    GCC_TREAT_WARNINGS_AS_ERRORS: YES
+    # The xattr-strip postCompileScript needs script sandboxing off.
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+packages:
+  KernCore:
+    path: KernCore
+  # Shared feedback / rating / "other apps" kit.
+  MillerKit:
+    url: https://github.com/blaineam/MillerKit
+    from: "1.2.1"
+
+targets:
+  Kern:
+    type: application
+    platform: iOS
+    sources:
+      - path: Kern
+        excludes:
+          - "Resources/Info.plist"
+    dependencies:
+      - package: KernCore
+        product: KernCore
+      - package: MillerKit
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.Kern
+        PRODUCT_NAME: Kern
+        INFOPLIST_FILE: Kern/Resources/Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Kern
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_PREVIEWS: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        SUPPORTS_MACCATALYST: NO
+        CODE_SIGN_ENTITLEMENTS: Kern/Resources/Kern.entitlements
+    postCompileScripts:
+      - name: Strip xattrs (codesign workaround)
+        # Must run on EVERY build: iCloud Documents re-tags files with
+        # com.apple.provenance between builds, and a stamp-file output lets
+        # Xcode skip this phase on incremental builds while codesign still
+        # reruns — which then fails with "resource fork, Finder information,
+        # or similar detritus not allowed".
+        basedOnDependencyAnalysis: false
+        script: |
+          find "$CODESIGNING_FOLDER_PATH" -exec xattr -c {} + 2>/dev/null
+          true
+
+  KernTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: KernTests
+    dependencies:
+      - target: Kern
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.KernTests
+        GENERATE_INFOPLIST_FILE: YES
+
+schemes:
+  Kern:
+    build:
+      targets:
+        Kern: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - KernTests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

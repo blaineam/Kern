@@ -1,0 +1,47 @@
+import GameKit
+import SwiftUI
+
+/// Game Center is a mirror, never the source of truth: local persistence owns
+/// all progress, and a player who declines GC loses only online standings.
+@MainActor
+@Observable
+final class GameCenterService {
+    static let shared = GameCenterService()
+
+    private(set) var isAuthenticated = false
+
+    func authenticate() async {
+        GKLocalPlayer.local.authenticateHandler = { [weak self] viewController, error in
+            guard let self else { return }
+            if let viewController {
+                Self.present(viewController)
+                return
+            }
+            if error != nil {
+                self.isAuthenticated = false
+                return
+            }
+            self.isAuthenticated = GKLocalPlayer.local.isAuthenticated
+            // Kern draws its own leaderboard surfaces; the floating access
+            // point would fight the world scenes.
+            GKAccessPoint.shared.isActive = false
+        }
+    }
+
+    func submit(score: Int, leaderboardID: String) async {
+        guard isAuthenticated else { return }
+        try? await GKLeaderboard.submitScore(
+            score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [leaderboardID])
+    }
+
+    private static func present(_ viewController: UIViewController) {
+        guard
+            let scene = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene }).first,
+            let root = scene.keyWindow?.rootViewController
+        else { return }
+        var top = root
+        while let presented = top.presentedViewController { top = presented }
+        top.present(viewController, animated: true)
+    }
+}

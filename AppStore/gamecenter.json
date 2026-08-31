@@ -1,0 +1,26 @@
+{
+  "locale": "en-US",
+  "leaderboards": [
+    { "id": "kern.daily.combined", "referenceName": "Daily Combined", "name": "The Daily Kern", "formatter": "INTEGER", "sort": "DESC", "suffix": "pts", "suffixSingular": "pt" },
+    { "id": "kern.daily.wheel", "referenceName": "Daily Wheel", "name": "Daily — Wheel", "formatter": "INTEGER", "sort": "DESC", "suffix": "pts", "suffixSingular": "pt" },
+    { "id": "kern.daily.search", "referenceName": "Daily Search", "name": "Daily — Search", "formatter": "INTEGER", "sort": "DESC", "suffix": "pts", "suffixSingular": "pt" },
+    { "id": "kern.daily.chain", "referenceName": "Daily Chain", "name": "Daily — Chain", "formatter": "INTEGER", "sort": "DESC", "suffix": "pts", "suffixSingular": "pt" },
+    { "id": "kern.alltime.ems", "referenceName": "Lifetime Ems", "name": "Lifetime Ems", "formatter": "INTEGER", "sort": "DESC", "suffix": "ems", "suffixSingular": "em" }
+  ],
+  "achievements": [
+    { "id": "kern.achievement.keming", "referenceName": "Keming", "name": "Keming", "points": 10, "description": "Play a word with r and n side by side. Squint and it's an m." },
+    { "id": "kern.achievement.first_ligature", "referenceName": "First Ligature", "name": "First Ligature", "points": 10, "description": "Finish your first full Daily Kern — all three modes in one day." },
+    { "id": "kern.achievement.em_dash", "referenceName": "Em Dash", "name": "Em Dash", "points": 25, "description": "Spell a word of eight letters or more." },
+    { "id": "kern.achievement.full_bleed", "referenceName": "Full Bleed", "name": "Full Bleed", "points": 50, "description": "Reach 100% of par on any daily puzzle." },
+    { "id": "kern.achievement.font_of_knowledge", "referenceName": "Font of Knowledge", "name": "Font of Knowledge", "points": 50, "description": "Find 1,000 words, lifetime." },
+    { "id": "kern.achievement.leading", "referenceName": "Leading", "name": "Leading", "points": 50, "description": "Keep a 30-day daily streak. Set the pace." },
+    { "id": "kern.achievement.deep_current", "referenceName": "Deep Current", "name": "Deep Current", "points": 25, "description": "Find 50 ocean words in the Ocean." },
+    { "id": "kern.achievement.old_growth", "referenceName": "Old Growth", "name": "Old Growth", "points": 25, "description": "Find 50 forest words in the Forest." },
+    { "id": "kern.achievement.golden_hour", "referenceName": "Golden Hour", "name": "Golden Hour", "points": 25, "description": "Find 50 sunset words in the Sunset." },
+    { "id": "kern.achievement.dune_walker", "referenceName": "Dune Walker", "name": "Dune Walker", "points": 25, "description": "Find 50 desert words in the Desert." },
+    { "id": "kern.achievement.card_catalog", "referenceName": "Card Catalog", "name": "Card Catalog", "points": 25, "description": "Find 50 library words in the Library." },
+    { "id": "kern.achievement.perennial", "referenceName": "Perennial", "name": "Perennial", "points": 25, "description": "Find 50 park words in the Park." },
+    { "id": "kern.achievement.meander", "referenceName": "Meander", "name": "Meander", "points": 25, "description": "Find 50 river words on the River." },
+    { "id": "kern.achievement.galley_proof", "referenceName": "Galley Proof", "name": "Galley Proof", "points": 25, "description": "Find 50 type words in the Print Shop." }
+  ]
+}

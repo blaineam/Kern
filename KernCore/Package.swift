@@ -1,0 +1,24 @@
+// swift-tools-version: 6.0
+import PackageDescription
+
+// Kern's engine: dictionary, seeded generation, solvers, par + scoring, worlds
+// content. Pure logic — no UIKit — so it tests on macOS (`swift test`, the
+// coverage ratchet) and could back an iMessage extension without changes.
+let package = Package(
+    name: "KernCore",
+    defaultLocalization: "en",
+    platforms: [.iOS(.v17), .macOS(.v14)],
+    products: [
+        .library(name: "KernCore", targets: ["KernCore"])
+    ],
+    targets: [
+        .target(
+            name: "KernCore",
+            resources: [
+                .copy("Resources/kern.dawg"),
+                .copy("Resources/Worlds"),
+            ]
+        ),
+        .testTarget(name: "KernCoreTests", dependencies: ["KernCore"]),
+    ]
+)

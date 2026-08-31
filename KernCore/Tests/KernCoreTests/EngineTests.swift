@@ -1,0 +1,260 @@
+import Foundation
+import Testing
+@testable import KernCore
+
+private let dict = try! WordDictionary()
+
+private var utcCalendar: Calendar {
+    var c = Calendar(identifier: .gregorian)
+    c.timeZone = TimeZone(identifier: "UTC")!
+    return c
+}
+
+private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
+
+@Suite struct DictionaryTests {
+    @Test func membership() {
+        #expect(dict.contains("kern"))
+        #expect(dict.contains("kerning"))
+        #expect(dict.contains("ligature"))
+        #expect(!dict.contains("keming"))  // the joke stays a joke
+        #expect(!dict.contains(""))
+        #expect(!dict.contains("zzzzzz"))
+        #expect(!dict.contains("Kern"))    // engine is lowercase-only by contract
+    }
+
+    @Test func cursorWalkSpellsWords() {
+        var cursor = dict.rootCursor
+        for letter in "kern".unicodeScalars {
+            guard let next = dict.advance(cursor, letter: UInt8(letter.value - 97)) else {
+                Issue.record("walk broke at \(letter)")
+                return
+            }
+            cursor = next
+        }
+        #expect(cursor.isWord)
+    }
+
+    @Test func enumerationRespectsLengthBand() {
+        var count = 0
+        dict.enumerateWords(minLength: 3, maxLength: 3) { word in
+            count += 1
+            #expect(word.count == 3)
+        }
+        #expect(count > 500)
+    }
+
+    @Test func multisetSolving() {
+        let words = dict.words(fromLetters: Array("kerning"))
+        #expect(words.contains("kern"))
+        #expect(words.contains("ring"))
+        #expect(words.contains("reign"))
+        #expect(words.contains("kerning"))
+        // Two n's available, only one r: no word may need two r's.
+        #expect(!words.contains { word in word.filter { $0 == "r" }.count > 1 })
+    }
+}
+
+@Suite struct SeedTests {
+    @Test func deterministicAcrossCalls() {
+        let a = DailySeed.seed(mode: .chain, day: fixedDay, calendar: utcCalendar)
+        let b = DailySeed.seed(mode: .chain, day: fixedDay, calendar: utcCalendar)
+        #expect(a == b)
+    }
+
+    @Test func distinctAcrossModesAndDays() {
+        let chain = DailySeed.seed(mode: .chain, day: fixedDay, calendar: utcCalendar)
+        let wheel = DailySeed.seed(mode: .wheel, day: fixedDay, calendar: utcCalendar)
+        let nextDay = DailySeed.seed(mode: .chain, day: fixedDay.addingTimeInterval(86_400), calendar: utcCalendar)
+        #expect(chain != wheel)
+        #expect(chain != nextDay)
+    }
+}
+
+@Suite struct ChainTests {
+    @Test func solverFindsAdjacentPaths() {
+        let board = ChainPuzzle(size: 4, letters: Array("ketsarnolimpduge"), dictionary: dict)
+        #expect(board.isFindable("kern"))   // k(0,0) e(0,1) r(1,1) n(1,2)
+        #expect(board.isFindable("rent"))
+        #expect(board.isFindable("kerns"))  // …s(0,3) sits diagonal to the n
+        #expect(!board.isFindable("kegs"))  // no g anywhere near the e
+        #expect(board.parPoints > 0)
+    }
+
+    @Test func quTilePlaysAsQu() {
+        let board = ChainPuzzle(size: 4, letters: Array("qitsarnolimpduge"), dictionary: dict)
+        #expect(board.isFindable("quit"))   // q spells "qu"
+    }
+
+    @Test func generationIsDeterministic() {
+        let a = ChainPuzzle.generate(seed: 42, dictionary: dict)
+        let b = ChainPuzzle.generate(seed: 42, dictionary: dict)
+        #expect(a.letters == b.letters)
+        #expect(a.parPoints == b.parPoints)
+        #expect(a.letters != ChainPuzzle.generate(seed: 43, dictionary: dict).letters)
+    }
+
+    @Test func parIsReachableSubsetOfAllWords() {
+        let board = ChainPuzzle.generate(seed: 7, dictionary: dict)
+        let total = board.allWords.reduce(0) { $0 + Scoring.points(forLength: $1.count) }
+        #expect(board.parPoints > 0)
+        #expect(board.parPoints <= total)
+    }
+}
+
+@Suite struct WheelTests {
+    @Test func puzzleInvariants() {
+        let puzzle = WheelPuzzle.generate(seed: 99, dictionary: dict)
+        #expect(puzzle.wheelLetters.count >= 6)
+        #expect(!puzzle.placements.isEmpty)
+        #expect(puzzle.parPoints > 0)
+
+        var counts = [Character: Int]()
+        for ch in puzzle.wheelLetters { counts[ch, default: 0] += 1 }
+        for placement in puzzle.placements {
+            #expect(dict.contains(placement.word))
+            var need = [Character: Int]()
+            for ch in placement.word { need[ch, default: 0] += 1 }
+            for (ch, n) in need {
+                #expect(counts[ch, default: 0] >= n, "\(placement.word) not buildable from wheel")
+            }
+        }
+        for bonus in puzzle.bonusWords.prefix(20) {
+            #expect(dict.contains(bonus))
+        }
+    }
+
+    @Test func gridIsConsistentCrossword() {
+        let puzzle = WheelPuzzle.generate(seed: 12345, dictionary: dict)
+        var grid = [String: Character]()
+        var directions = [String: Set<Bool>]()
+        for p in puzzle.placements {
+            #expect(p.row >= 0 && p.col >= 0)
+            for (i, ch) in p.word.enumerated() {
+                let key = p.across ? "\(p.row):\(p.col + i)" : "\(p.row + i):\(p.col)"
+                if let existing = grid[key] {
+                    #expect(existing == ch, "conflicting crossing at \(key)")
+                    #expect(directions[key]?.contains(p.across) != true, "colinear overlap at \(key)")
+                }
+                grid[key] = ch
+                directions[key, default: []].insert(p.across)
+            }
+        }
+    }
+
+    @Test func generationIsDeterministic() {
+        let a = WheelPuzzle.generate(seed: 5, dictionary: dict)
+        let b = WheelPuzzle.generate(seed: 5, dictionary: dict)
+        #expect(a.wheelLetters == b.wheelLetters)
+        #expect(a.placements == b.placements)
+    }
+}
+
+@Suite struct SearchTests {
+    @Test func placementsSitInTheGrid() {
+        let puzzle = SearchPuzzle.generate(seed: 31, world: .ocean, dictionary: dict)
+        let resonance = Resonance.load(.ocean)
+        #expect(puzzle.placements.count >= 4)
+        #expect(puzzle.parPoints > 0)
+        for p in puzzle.placements {
+            #expect(resonance.allWords.contains(p.word))
+            for (i, ch) in p.word.enumerated() {
+                let r = p.row + p.dr * i, c = p.col + p.dc * i
+                #expect(r >= 0 && r < puzzle.size && c >= 0 && c < puzzle.size)
+                #expect(puzzle.letters[r * puzzle.size + c] == ch)
+            }
+        }
+    }
+
+    @Test func generationIsDeterministic() {
+        let a = SearchPuzzle.generate(seed: 8, world: .forest, dictionary: dict)
+        let b = SearchPuzzle.generate(seed: 8, world: .forest, dictionary: dict)
+        #expect(a.letters == b.letters)
+        #expect(a.placements == b.placements)
+    }
+}
+
+@Suite struct ScoringTests {
+    @Test func pointsTable() {
+        #expect(Scoring.points(forLength: 2) == 0)
+        #expect(Scoring.points(forLength: 3) == 1)
+        #expect(Scoring.points(forLength: 5) == 2)
+        #expect(Scoring.points(forLength: 7) == 5)
+        #expect(Scoring.points(forLength: 12) == 11)
+    }
+
+    @Test func fairnessFormula() {
+        #expect(Scoring.score(earnedPoints: 10, parPoints: 0, elapsed: 0) == 0)
+        #expect(Scoring.score(earnedPoints: 0, parPoints: 40, elapsed: 10) == 0)
+        // Perfect + instant = the absolute ceiling, identical for every mode.
+        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: 0) == 1100)
+        // Perfect but slower than par time: full quality, no speed bonus.
+        let slow = Scoring.parTime(forParPoints: 40) + 1
+        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: slow) == 1000)
+        // Bonus words can push earned past par; the ceiling holds.
+        #expect(Scoring.score(earnedPoints: 400, parPoints: 40, elapsed: 0) == 1100)
+    }
+}
+
+@Suite struct ResonanceTests {
+    @Test(arguments: WorldID.allCases)
+    func worldLoadsAndIsFullyPlayable(world: WorldID) {
+        let resonance = Resonance.load(world)
+        #expect(resonance.common.count >= 40, "\(world.rawValue) too thin")
+        #expect(!resonance.rare.isEmpty)
+        for word in resonance.allWords {
+            #expect(dict.contains(word), "\(world.rawValue) resonance word not playable: \(word)")
+        }
+    }
+}
+
+@Suite struct SeasonTests {
+    private func date(_ month: Int, _ day: Int) -> Date {
+        utcCalendar.date(from: DateComponents(year: 2026, month: month, day: day))!
+    }
+
+    @Test func windowsOpenAndClose() {
+        #expect(WorldID.halloween.isAvailable(on: date(10, 20), calendar: utcCalendar))
+        #expect(!WorldID.halloween.isAvailable(on: date(7, 4), calendar: utcCalendar))
+        #expect(WorldID.autumn.isAvailable(on: date(10, 20), calendar: utcCalendar))
+        #expect(WorldID.snowfall.isAvailable(on: date(12, 25), calendar: utcCalendar))
+        #expect(!WorldID.snowfall.isAvailable(on: date(12, 27), calendar: utcCalendar))
+        // Midnight wraps the year boundary.
+        #expect(WorldID.midnight.isAvailable(on: date(12, 31), calendar: utcCalendar))
+        #expect(WorldID.midnight.isAvailable(on: date(1, 3), calendar: utcCalendar))
+        #expect(!WorldID.midnight.isAvailable(on: date(6, 15), calendar: utcCalendar))
+        // Evergreens never close.
+        #expect(WorldID.ocean.isAvailable(on: date(7, 4), calendar: utcCalendar))
+    }
+
+    @Test func midsummerOffersOnlyEvergreens() {
+        let pool = WorldID.available(on: date(7, 4), calendar: utcCalendar)
+        #expect(pool.count == 8)
+        #expect(pool.allSatisfy { !$0.isSeasonal })
+    }
+
+    @Test func worldOfDayComesFromTheAvailablePool() {
+        for (month, day) in [(7, 4), (10, 20), (12, 25), (12, 31), (1, 2)] {
+            let d = date(month, day)
+            let pool = WorldID.available(on: d, calendar: utcCalendar)
+            #expect(pool.contains(WorldID.ofDay(d, calendar: utcCalendar)))
+        }
+    }
+}
+
+@Suite struct DailyTests {
+    @Test func boardsPairWithWorldOfDay() {
+        let board = Daily.board(mode: .search, day: fixedDay, dictionary: dict, calendar: utcCalendar)
+        #expect(board.world == WorldID.ofDay(fixedDay, calendar: utcCalendar))
+        #expect(board.search != nil)
+        #expect(board.parPoints > 0)
+    }
+
+    @Test func allModesProduceBoards() {
+        for mode in GameMode.allCases {
+            let board = Daily.board(mode: mode, day: fixedDay, dictionary: dict, calendar: utcCalendar)
+            #expect(board.mode == mode)
+            #expect(board.parPoints > 0, "empty \(mode.rawValue) board")
+        }
+    }
+}

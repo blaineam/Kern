@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Game Center capability — without an entitlements file the auth
+	     handler silently never prompts the user. -->
+	<key>com.apple.developer.game-center</key>
+	<true/>
+</dict>
+</plist>

@@ -72,7 +72,11 @@ score    = round(1000 * quality) + round(100 * speed * quality)   // max 1100
 Environments people want to sit in — each one a complete audiovisual place:
 
 **Ocean, Sunset, Forest, Desert, Library, Park, River** at 1.0, plus **Print Shop** as the
-type-nerd nod (letterpress tiles, ink smell implied). Each world defines, in one `World` spec:
+type-nerd nod (letterpress tiles, ink smell implied). Five **seasonal worlds** join
+automatically on the player's calendar — pure date math, so daily rotation stays identical
+worldwide: **Autumn** (Sep 22 – Nov 30), **Halloween** (Oct 15 – Nov 1), **Harvest**
+(Nov 15 – Nov 30), **Snowfall** (Dec 1 – 26), **Midnight** (Dec 27 – Jan 7, New Year's).
+Each world defines, in one `World` spec:
 
 - palette tokens (board, tiles, ink, accents — light + dark variants)
 - tile material (glass, driftwood, paper, sandstone, leather…)
@@ -164,9 +168,9 @@ demo mode; no faked composites):
   (`Tools/build-dictionary`); acceptance = ENABLE minus a curated exclusion list (slurs);
   generation additionally avoids seeding offensive-adjacent boards.
 - Per-world resonance lists curated in-repo as plain text (reviewable, diffable).
-- 1.0 gameplay is English; UI localizes to the Big 8 via `Localizable.xcstrings` (house
-  standard). Per-language dictionaries + regional boards are a considered future (would need
-  per-language leaderboards to stay fair — out of 1.0 scope).
+- Gameplay is English by design; UI localizes to the Big 8 via `Localizable.xcstrings` (house
+  standard). One shared dictionary is also what keeps the global daily leaderboard one
+  competition.
 
 ## Privacy & compliance
 
@@ -182,13 +186,23 @@ demo mode; no faked composites):
   **exclude France** (everywhere rule), **exclude China**. Encoded in
   `appstore-metadata.md → ## availability` for rocket territories.
 
+## Accessibility rule (colorblind-safe by construction)
+
+Game state never signals by color alone: selection, found-word, and resonance cues always pair
+color with a stroke, shape, or pattern change (selected tiles gain a drawn border + lift;
+found grid words gain a strikethrough band; resonance pulses ring, not just tint). A **High
+Contrast Tiles** toggle in Settings strengthens all three. This is a build rule for every
+gameplay surface, not a later retrofit.
+
 ## Roadmap after 1.0
 
-1. **1.1 — Challenges**: Game Center score challenges (async "beat my 812 on today's Chain").
-2. **1.2 — iMessage duels**: turn-based Wheel duel as an iMessage app extension (GameKit
-   turn-based under the hood where it fits; ASC needs its own hand-made iMessage screenshots).
-3. Ideas parking lot: Mac (Designed for iPad vs native), seasonal worlds (Snowfall), colorblind
-   tile glyph set, per-language dictionaries.
+1. **1.1 — Challenges**: Game Center score challenges (async "beat my 812 on today's Chain") —
+   confirmed direction.
+2. Ideas parking lot: Mac (Designed for iPad vs native), more seasonal windows, iMessage duels
+   (**not sold on it — parked**, revisit only with evidence people want it; would need
+   hand-made ASC screenshots), per-language gameplay dictionaries (**deliberately parked** —
+   UI ships in the Big 8, but localized word lists are heavy and the audience case is
+   unproven; global daily fairness also favors one shared dictionary).
 
 ## Tech shape (to be finalized against sibling-repo conventions)
 

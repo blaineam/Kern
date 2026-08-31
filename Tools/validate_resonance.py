@@ -12,7 +12,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from build_dictionary import Reader, OUT as DAWG_PATH  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WORLDS = os.path.join(ROOT, "Resources/Worlds")
+WORLDS = os.path.join(ROOT, "KernCore/Sources/KernCore/Resources/Worlds")
 PRUNE = "--prune" in sys.argv
 
 reader = Reader(DAWG_PATH)
