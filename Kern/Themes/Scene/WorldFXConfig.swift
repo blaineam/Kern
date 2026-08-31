@@ -94,6 +94,21 @@ struct WorldFXConfig: Equatable, Sendable {
         case .midnight:
             WorldFXConfig(vocabulary: .starTwinkles, extras: [.distantFireworks], baseCount: 46,
                           speed: 0.0, sway: 0.0, sizeRange: 0.8...2.2, signatureDuration: 3.4)
+        case .winter:
+            WorldFXConfig(vocabulary: .snow, extras: [], baseCount: 44,
+                          speed: 0.045, sway: 0.025, sizeRange: 1.2...3.6, signatureDuration: 2.6)
+        case .spring:
+            WorldFXConfig(vocabulary: .pollen, extras: [], baseCount: 52,
+                          speed: 0.035, sway: 0.030, sizeRange: 1.5...4.0, signatureDuration: 2.6)
+        case .easter:
+            WorldFXConfig(vocabulary: .pollen, extras: [], baseCount: 48,
+                          speed: 0.030, sway: 0.028, sizeRange: 1.8...4.2, signatureDuration: 2.6)
+        case .summer:
+            WorldFXConfig(vocabulary: .motes, extras: [.fireflies], baseCount: 40,
+                          speed: 0.020, sway: 0.035, sizeRange: 1.5...3.5, signatureDuration: 2.8)
+        case .fourthofjuly:
+            WorldFXConfig(vocabulary: .starTwinkles, extras: [.distantFireworks], baseCount: 50,
+                          speed: 0.0, sway: 0.0, sizeRange: 0.9...2.4, signatureDuration: 3.4)
         }
     }
 }

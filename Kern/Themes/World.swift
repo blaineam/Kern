@@ -144,9 +144,50 @@ enum WorldCatalog {
         accent: Color(hex: 0xE8C547),
         musicRoot: 57, musicScale: .lydian, tempo: 92, melodyVoice: .pluck)
 
+    static let winter = World(
+        id: .winter, displayName: String(localized: "Winter"),
+        backgroundTop: Color(hex: 0x1B2735), backgroundMid: Color(hex: 0x2E4257),
+        backgroundBottom: Color(hex: 0x46617A),
+        tileFace: Color(hex: 0xF4F8FB), tileInk: Color(hex: 0x1C2B3A),
+        accent: Color(hex: 0x7FC4E8),
+        musicRoot: 62, musicScale: .majorPentatonic, tempo: 58, melodyVoice: .felt)
+
+    static let spring = World(
+        id: .spring, displayName: String(localized: "Spring"),
+        backgroundTop: Color(hex: 0x2B4A3E), backgroundMid: Color(hex: 0x4E7D5B),
+        backgroundBottom: Color(hex: 0x7FAF6F),
+        tileFace: Color(hex: 0xF7FBF0), tileInk: Color(hex: 0x29472F),
+        accent: Color(hex: 0xF6A7C1),
+        musicRoot: 64, musicScale: .lydian, tempo: 80, melodyVoice: .pluck)
+
+    static let easter = World(
+        id: .easter, displayName: String(localized: "Easter"),
+        backgroundTop: Color(hex: 0x4F3A6B), backgroundMid: Color(hex: 0x7B5E9E),
+        backgroundBottom: Color(hex: 0xA98FCB),
+        tileFace: Color(hex: 0xFDF7EC), tileInk: Color(hex: 0x43305C),
+        accent: Color(hex: 0xF9C74F),
+        musicRoot: 60, musicScale: .majorPentatonic, tempo: 76, melodyVoice: .felt)
+
+    static let summer = World(
+        id: .summer, displayName: String(localized: "Summer"),
+        backgroundTop: Color(hex: 0x14424F), backgroundMid: Color(hex: 0x1F6E73),
+        backgroundBottom: Color(hex: 0x37A08B),
+        tileFace: Color(hex: 0xFFFBEA), tileInk: Color(hex: 0x123F45),
+        accent: Color(hex: 0xFFC145),
+        musicRoot: 59, musicScale: .majorPentatonic, tempo: 96, melodyVoice: .pluck)
+
+    static let fourthOfJuly = World(
+        id: .fourthofjuly, displayName: String(localized: "Fourth of July"),
+        backgroundTop: Color(hex: 0x10182E), backgroundMid: Color(hex: 0x1B2A52),
+        backgroundBottom: Color(hex: 0x2E3F73),
+        tileFace: Color(hex: 0xF8F8FC), tileInk: Color(hex: 0x131C36),
+        accent: Color(hex: 0xE63946),
+        musicRoot: 57, musicScale: .majorPentatonic, tempo: 104, melodyVoice: .mechanical)
+
     static let all: [World] = [
         ocean, sunset, forest, desert, library, park, river, printshop,
         autumn, halloween, harvest, snowfall, midnight,
+        winter, spring, easter, summer, fourthOfJuly,
     ]
 
     static func world(for id: WorldID) -> World {
@@ -156,6 +197,30 @@ enum WorldCatalog {
     /// The worlds a player can pick right now — evergreens plus in-season.
     static func available(on day: Date = .now) -> [World] {
         WorldID.available(on: day).map(world(for:))
+    }
+}
+
+/// The default experience: a shuffle-bag walk through every available world —
+/// each one visits before any repeats, never the same world twice in a row.
+@MainActor
+@Observable
+final class WorldShuffler {
+    static let shared = WorldShuffler()
+
+    private var bag: [WorldID] = []
+    private(set) var current: WorldID = .ocean
+
+    init() { advance() }
+
+    func advance() {
+        if bag.isEmpty {
+            var pool = WorldID.available(on: .now).shuffled()
+            if pool.first == current, pool.count > 1 {
+                pool.swapAt(0, 1)
+            }
+            bag = pool
+        }
+        current = bag.removeFirst()
     }
 }
 

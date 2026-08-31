@@ -24,6 +24,13 @@ enum SceneryBuilders {
         case .harvest: harvest(world, size)
         case .snowfall: snowfall(world, size)
         case .midnight: midnight(world, size)
+        // Placeholder art (new world's palette over a sibling's scenery)
+        // until the dedicated seasonal set lands.
+        case .winter: snowfall(world, size)
+        case .spring: park(world, size)
+        case .easter: park(world, size)
+        case .summer: river(world, size)
+        case .fourthofjuly: midnight(world, size)
         }
     }
 

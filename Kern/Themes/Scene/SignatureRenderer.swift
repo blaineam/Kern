@@ -27,6 +27,11 @@ enum SignatureRenderer {
             case .harvest: cornucopiaSpill(snap, context, size, progress, piece.seed)
             case .snowfall: snowGust(snap, context, size, progress, piece.seed)
             case .midnight: firework(snap, context, size, progress, piece.seed)
+            case .winter: snowGust(snap, context, size, progress, piece.seed)
+            case .spring: petalBurst(snap, context, size, progress, piece.seed)
+            case .easter: petalBurst(snap, context, size, progress, piece.seed)
+            case .summer: leapingFish(snap, context, size, progress, piece.seed)
+            case .fourthofjuly: firework(snap, context, size, progress, piece.seed)
             }
         }
     }

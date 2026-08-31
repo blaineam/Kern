@@ -236,10 +236,32 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(WorldID.ocean.isAvailable(on: date(7, 4), calendar: utcCalendar))
     }
 
-    @Test func midsummerOffersOnlyEvergreens() {
+    @Test func everyDayOfTheYearHasASeason() {
+        // The whole point of the expanded calendar: no dead months.
+        for month in 1...12 {
+            let pool = WorldID.available(on: date(month, 15), calendar: utcCalendar)
+            #expect(pool.contains { $0.isSeasonal }, "month \(month) has no seasonal world")
+        }
+    }
+
+    @Test func summerAndTheFourthOverlap() {
         let pool = WorldID.available(on: date(7, 4), calendar: utcCalendar)
-        #expect(pool.count == 8)
-        #expect(pool.allSatisfy { !$0.isSeasonal })
+        #expect(pool.contains(.summer))
+        #expect(pool.contains(.fourthofjuly))
+        #expect(!pool.contains(.winter))
+    }
+
+    @Test func easterMovesAndTheWindowFollows() {
+        // Meeus computus spot-checks.
+        #expect(WorldID.easterSunday(year: 2026) == (4, 5))
+        #expect(WorldID.easterSunday(year: 2025) == (4, 20))
+        #expect(WorldID.easterSunday(year: 2027) == (3, 28))
+        // 2026 window: Mar 22 through Apr 12.
+        #expect(WorldID.easter.isAvailable(on: date(3, 22), calendar: utcCalendar))
+        #expect(WorldID.easter.isAvailable(on: date(4, 5), calendar: utcCalendar))
+        #expect(WorldID.easter.isAvailable(on: date(4, 12), calendar: utcCalendar))
+        #expect(!WorldID.easter.isAvailable(on: date(4, 13), calendar: utcCalendar))
+        #expect(!WorldID.easter.isAvailable(on: date(7, 4), calendar: utcCalendar))
     }
 
     @Test func worldOfDayComesFromTheAvailablePool() {

@@ -34,6 +34,17 @@ final class GameCenterService {
             score, context: 0, player: GKLocalPlayer.local, leaderboardIDs: [leaderboardID])
     }
 
+    /// The system Game Center surfaces — presentation and dismissal are the
+    /// OS's problem. If the player never signed in, trigger raises the
+    /// sign-in flow first.
+    func showLeaderboards() {
+        GKAccessPoint.shared.trigger(state: .leaderboards) {}
+    }
+
+    func showAchievements() {
+        GKAccessPoint.shared.trigger(state: .achievements) {}
+    }
+
     func report(achievement id: String) {
         guard isAuthenticated else { return }
         let achievement = GKAchievement(identifier: id)

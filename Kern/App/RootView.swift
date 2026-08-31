@@ -38,12 +38,24 @@ struct RootView: View {
     }
 
     @State private var dictionary = try? WordDictionary()
-    @State private var selectedWorldID = ScreenshotMode.worldOverride ?? WorldID.ofDay(.now)
+    /// "shuffle" or a WorldID rawValue. Shuffle is the default experience.
+    @AppStorage("kern.world.selection") private var storedSelection = "shuffle"
+    @State private var shuffler = WorldShuffler.shared
     @State private var path = [Route]()
     @State private var showSettings = false
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private var world: World { WorldCatalog.world(for: selectedWorldID) }
+    private var isShuffling: Bool { storedSelection == "shuffle" }
+
+    private var world: World {
+        if let pinned = ScreenshotMode.worldOverride {
+            return WorldCatalog.world(for: pinned)
+        }
+        if let fixed = WorldID(rawValue: storedSelection) {
+            return WorldCatalog.world(for: fixed)
+        }
+        return WorldCatalog.world(for: shuffler.current)
+    }
     /// iPad breathes bigger: the phone-sized column reads lost on a 13" canvas.
     private var isRegular: Bool { sizeClass == .regular }
 
@@ -69,13 +81,25 @@ struct RootView: View {
         .sheet(isPresented: $showSettings) { SettingsSheet() }
         .onAppear(perform: applyLaunchRouteIfPresent)
         .task { MusicEngine.shared.start(world: world) }
-        .onChange(of: selectedWorldID) {
+        .onChange(of: world.id) {
             MusicEngine.shared.start(world: world)
         }
         .onChange(of: path) {
             // Coming home from a daily that committed to its own world:
             // hand the music back to the picked world.
             if path.isEmpty { MusicEngine.shared.start(world: world) }
+        }
+        .task(id: "\(path.isEmpty)-\(isShuffling)") {
+            // The shuffle drifts while you're home: a new world every little
+            // while, each transition riding a musical bar boundary.
+            guard path.isEmpty, isShuffling, !ScreenshotMode.isActive else { return }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(75))
+                guard !Task.isCancelled else { return }
+                withAnimation(.easeInOut(duration: 1.2)) {
+                    shuffler.advance()
+                }
+            }
         }
     }
 
@@ -112,6 +136,14 @@ struct RootView: View {
                     freeButton(.search, title: String(localized: "Search"))
                     freeButton(.chain, title: String(localized: "Chain"))
                 }
+                HStack(spacing: 10) {
+                    gameCenterButton(
+                        symbol: "trophy", title: String(localized: "Leaderboards")
+                    ) { GameCenterService.shared.showLeaderboards() }
+                    gameCenterButton(
+                        symbol: "rosette", title: String(localized: "Achievements")
+                    ) { GameCenterService.shared.showAchievements() }
+                }
             }
             .padding(.horizontal, 32)
             .padding(.top, 4)
@@ -132,6 +164,25 @@ struct RootView: View {
                 .accessibilityLabel(Text("Settings"))
             }
         }
+    }
+
+    private func gameCenterButton(
+        symbol: String, title: String, action: @escaping () -> Void
+    ) -> some View {
+        Button(action: action) {
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.caption.weight(.semibold))
+                Text(title)
+                    .font(isRegular ? .callout.weight(.medium) : .footnote.weight(.medium))
+            }
+            .foregroundStyle(world.tileFace)
+            .padding(.vertical, isRegular ? 12 : 9)
+            .frame(maxWidth: .infinity)
+            .background(world.accent.opacity(0.22), in: Capsule())
+            .overlay(Capsule().stroke(world.accent.opacity(0.45), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
     }
 
     private func freeButton(_ mode: GameMode, title: String) -> some View {
@@ -179,22 +230,40 @@ struct RootView: View {
     private var worldPicker: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 10) {
+                Button {
+                    storedSelection = "shuffle"
+                    withAnimation(.easeInOut(duration: 0.8)) { shuffler.advance() }
+                } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "shuffle")
+                            .font(.caption2.weight(.bold))
+                        Text("Shuffle")
+                            .font(.footnote.weight(.medium))
+                    }
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 14)
+                    .background(
+                        isShuffling ? world.accent.opacity(0.9) : world.backgroundMid.opacity(0.8),
+                        in: Capsule())
+                    .foregroundStyle(isShuffling ? world.tileInk : world.tileFace)
+                }
+                .buttonStyle(.plain)
+
                 ForEach(WorldCatalog.available()) { candidate in
+                    let isCurrent = !isShuffling && candidate.id.rawValue == storedSelection
                     Button {
-                        selectedWorldID = candidate.id
+                        storedSelection = candidate.id.rawValue
                     } label: {
                         Text(candidate.displayName)
                             .font(.footnote.weight(.medium))
                             .padding(.vertical, 8)
                             .padding(.horizontal, 14)
                             .background(
-                                candidate.id == selectedWorldID
+                                isCurrent
                                     ? candidate.accent.opacity(0.9)
                                     : candidate.backgroundMid.opacity(0.8),
                                 in: Capsule())
-                            .foregroundStyle(
-                                candidate.id == selectedWorldID
-                                    ? candidate.tileInk : candidate.tileFace)
+                            .foregroundStyle(isCurrent ? candidate.tileInk : candidate.tileFace)
                     }
                     .buttonStyle(.plain)
                 }

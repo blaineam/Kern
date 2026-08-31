@@ -46,7 +46,8 @@ enum GameCenterID {
         case .park: .perennial
         case .river: .meander
         case .printshop: .galleyProof
-        case .autumn, .halloween, .harvest, .snowfall, .midnight: nil
+        case .autumn, .halloween, .harvest, .snowfall, .midnight,
+             .winter, .spring, .easter, .summer, .fourthofjuly: nil
         }
     }
 }
