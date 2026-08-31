@@ -44,16 +44,16 @@ word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,l
 Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
-1.0.0 — Kern arrives: Wheel, Search, and Chain with one fair daily leaderboard, thirteen reactive worlds (five seasonal), generated music, and full offline play.
+1.0.0 — Kern arrives: Wheel, Search, and Chain with one fair daily leaderboard, eighteen reactive worlds (ten seasonal), generated music, and full offline play.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
 
 Game Center is the only online surface and is entirely optional: signing in enables daily leaderboards and achievements; declining changes nothing else about the game.
 
-Quick tour for review: the home screen offers the three modes (Wheel, Search, Chain) — tap any to play today's puzzle. The strip at the bottom switches worlds (visual themes). The gear opens Settings (rate/about). Daily puzzles are derived from the device's calendar date, so every player worldwide sees the same boards on the same day; replaying a mode the same day does not resubmit scores.
+Quick tour for review: the home screen offers the three modes (Wheel, Search, Chain) — tap any to play today's daily puzzle. Once a day's puzzle is solved, the same button continues into endless free-play boards. The lightbulb in a puzzle grants 3 hints (animates a findable word); tapping any found word opens the system dictionary definition (on-device, offline). The strip at the bottom switches worlds (visual themes; Shuffle rotates them). The gear opens Settings (music and sound-effect toggles, replay tutorial, rate/about). Daily puzzles are derived from the device's calendar date, so every player worldwide sees the same boards on the same day; replaying a mode the same day does not resubmit scores.
 
-Seasonal worlds (Autumn, Halloween, Harvest, Snowfall, Midnight) appear in the world strip only during their calendar windows — if the review date falls outside a window, that world is intentionally absent.
+Ten seasonal worlds (Winter, Spring, Easter, Summer, Fourth of July, Autumn, Halloween, Harvest, Snowfall, Midnight) appear in the world strip only during their calendar windows — worlds absent on the review date are intentionally out of season, not missing.
 
 One-time paid app: no in-app purchases, no subscriptions, no ads, and no data collection of any kind.
 
