@@ -365,54 +365,54 @@
         }
       }
     },
-    "%lld of %lld points" : {
+    "%lld of %lld par points" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld von %lld Punkten"
+            "value" : "%lld von %lld Par-Punkten"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld puntos"
+            "value" : "%lld de %lld puntos de par"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld sur %lld points"
+            "value" : "%lld sur %lld points de par"
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld su %lld punti"
+            "value" : "%lld su %lld punti par"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld / %lld ポイント"
+            "value" : "%lld／パー%lldポイント"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld / %lld점"
+            "value" : "%lld / 파 %lld점"
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld de %lld pontos"
+            "value" : "%lld de %lld pontos de par"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld / %lld 分"
+            "value" : "%lld / 标准杆 %lld 分"
           }
         }
       }

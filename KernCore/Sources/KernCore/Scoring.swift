@@ -3,8 +3,11 @@ import Foundation
 /// The fairness contract: one formula, identical caps, across every mode, world,
 /// and level. Nothing cosmetic may ever enter this file.
 public enum Scoring {
-    public static let qualityMax = 1000
-    public static let speedBonusMax = 100
+    /// 10,000 + 1,000: a perfect, instant run scores 11,000. The ×10 scale
+    /// (over the original 1,100 ceiling) exists for feel and finer speed
+    /// resolution — the fairness properties are identical.
+    public static let qualityMax = 10_000
+    public static let speedBonusMax = 1_000
 
     /// Point value of a single word, shared by all modes (Boggle-lineage curve).
     public static func points(forLength length: Int) -> Int {

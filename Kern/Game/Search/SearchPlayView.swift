@@ -106,7 +106,7 @@ struct SearchPlayView: View {
             }
             Spacer(minLength: 16)
             VStack(alignment: .trailing, spacing: 5) {
-                Text("\(earnedPoints) of \(session.board.parPoints) points")
+                Text("\(earnedPoints) of \(session.board.parPoints) par points")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(world.tileFace)
                 progressBar(fraction: session.board.parPoints == 0

@@ -177,7 +177,7 @@ struct WheelPlayView: View {
     private var header: some View {
         HStack(spacing: 10) {
             VStack(alignment: .leading, spacing: 5) {
-                Text("\(session.earnedPoints) of \(session.parPoints) points")
+                Text("\(session.earnedPoints) of \(session.parPoints) par points")
                     .font(.footnote.smallCaps().weight(.medium))
                     .monospacedDigit()
                     .foregroundStyle(world.tileFace.opacity(0.85))

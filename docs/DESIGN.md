@@ -59,7 +59,7 @@ Every puzzle carries a solver-computed **par** at generation time.
 ```
 quality  = earnedPoints / parPoints            // 0.0 … 1.0, mode-specific point weights
 speed    = clamp((parTime - elapsed) / parTime, 0, 1)
-score    = round(1000 * quality) + round(100 * speed * quality)   // max 1100
+score    = round(10000 * quality) + round(1000 * speed * quality) // max 11,000
 ```
 
 - Identical formula and caps across all three modes → cross-mode comparability.

@@ -263,12 +263,12 @@ private struct WheelGridPoint: Hashable {
         #expect(Scoring.score(earnedPoints: 10, parPoints: 0, elapsed: 0) == 0)
         #expect(Scoring.score(earnedPoints: 0, parPoints: 40, elapsed: 10) == 0)
         // Perfect + instant = the absolute ceiling, identical for every mode.
-        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: 0) == 1100)
+        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: 0) == 11_000)
         // Perfect but slower than par time: full quality, no speed bonus.
         let slow = Scoring.parTime(forParPoints: 40) + 1
-        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: slow) == 1000)
+        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: slow) == 10_000)
         // Bonus words can push earned past par; the ceiling holds.
-        #expect(Scoring.score(earnedPoints: 400, parPoints: 40, elapsed: 0) == 1100)
+        #expect(Scoring.score(earnedPoints: 400, parPoints: 40, elapsed: 0) == 11_000)
     }
 }
 
