@@ -21,3 +21,19 @@ Kern is born: a word game about handling letters with care.
 - **App shell**: world-of-the-day home, world picker (seasonals surface in season),
   screenshot-route launch argument (`-KernLaunchRoute`), Game Center auth (mirror-only),
   MillerKit rating/about, generated app icon.
+- **Scenery**: every world is a drawn place, not a gradient — parametric silhouette
+  landscapes (ocean god rays + kelp + fish, a letterpress in the Print Shop, Midnight's
+  11:56 clock over lit skylines…), cached paths, 60fps, calm behind the board.
+- **Hints**: three per puzzle, no score penalty — the easiest unfound word's first
+  tile/letter/cell wiggles with an accent ring (never motion alone).
+- **Free play**: endless boards in any world, always available beside the daily; free
+  scores feed lifetime Ems only, never the daily leaderboards.
+- **Mid-game persistence**: sessions survive navigation, and dailies survive app
+  relaunch — snapshotted on every found word and restored with each word re-verified.
+- **Wheel on-ramp**: crosswords open with a bed of 3–4 letter words under one long
+  anchor; par eases accordingly (five-seed regression test).
+- **Separate audio dials**: music (ambient bed) and sound effects (word plucks, chords,
+  shimmers) toggle independently.
+- **Store presence**: hand-authored listings in English + the Big 8, framed App Store
+  screenshots for iPhone and iPad captured by the in-repo pipeline and uploaded to ASC,
+  19 Game Center items with letterpress artwork staged for release.
