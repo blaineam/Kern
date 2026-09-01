@@ -54,7 +54,7 @@ for entry in "${DEVICES[@]}"; do
 
     echo "  Building…"
     cap_build_install "$UDID" "$PROJECT" "$SCHEME" "$BUNDLE_ID" \
-        "$PROJECT_ROOT/.build-screenshots-$OUTPUT_KEY"
+        "/tmp/kern-shots-dd-$OUTPUT_KEY"
 
     # Kern scenes need several launch arguments (route + world pin + staged
     # solves), so launch directly instead of cap_launch's single-route form.
@@ -71,34 +71,45 @@ for entry in "${DEVICES[@]}"; do
     # Music off for deterministic, silent captures.
     cap_seed_bool "$UDID" "$BUNDLE_ID" kern.music.enabled false
 
-    kern_launch -KernLaunchRoute home   -KernWorld ocean
-    shot "01-home-ocean"
-    kern_launch -KernLaunchRoute wheel  -KernWorld sunset  -KernDemoSolve 3
-    shot "02-wheel-sunset"
-    kern_launch -KernLaunchRoute search -KernWorld forest  -KernDemoSolve 3
-    shot "03-search-forest"
-    kern_launch -KernLaunchRoute chain  -KernWorld library -KernDemoSolve 6
-    shot "04-chain-library"
-    kern_launch -KernLaunchRoute chain  -KernWorld printshop -KernDemoSolve 999
-    shot "05-complete-printshop"
-    kern_launch -KernLaunchRoute home   -KernWorld midnight
-    shot "06-home-midnight"
+    # The full store scene set, replayable per locale: extra launch args
+    # (e.g. -AppleLanguages) ride along via CAP_EXTRA_LAUNCH_ARGS-style
+    # expansion in the $EXTRA array; $1 is the output directory.
+    capture_scenes() {
+        local out="$1"
+        mkdir -p "$out"
+        # shellcheck disable=SC2086
+        kern_launch $EXTRA -KernLaunchRoute home   -KernWorld ocean
+        cap_screenshot "$UDID" "$out/01-home-ocean.png"
+        # shellcheck disable=SC2086
+        kern_launch $EXTRA -KernLaunchRoute wheel  -KernWorld sunset  -KernDemoSolve 3
+        cap_screenshot "$UDID" "$out/02-wheel-sunset.png"
+        # shellcheck disable=SC2086
+        kern_launch $EXTRA -KernLaunchRoute search -KernWorld forest  -KernDemoSolve 3
+        cap_screenshot "$UDID" "$out/03-search-forest.png"
+        # shellcheck disable=SC2086
+        kern_launch $EXTRA -KernLaunchRoute chain  -KernWorld library -KernDemoSolve 6
+        cap_screenshot "$UDID" "$out/04-chain-library.png"
+        # shellcheck disable=SC2086
+        kern_launch $EXTRA -KernLaunchRoute chain  -KernWorld printshop -KernDemoSolve 999
+        cap_screenshot "$UDID" "$out/05-complete-printshop.png"
+        # shellcheck disable=SC2086
+        kern_launch $EXTRA -KernLaunchRoute home   -KernWorld midnight
+        cap_screenshot "$UDID" "$out/06-home-midnight.png"
+    }
 
-    # Localized captures (CAP_LOCALES=big8 or a space list): the two hero
-    # scenes the creative-assets banners embed, rendered in each listing
-    # locale, into <rawKey>/<locale>/. iPhone only — the banner device frame
-    # is a phone. The OCR status-bar guard still applies per frame.
-    if [ "$OUTPUT_KEY" = "iphone-6.9" ] && [ -n "$(cap_locales)" ]; then
+    EXTRA=""
+    capture_scenes "$DEVICE_OUT"
+
+    # Localized store sets (CAP_LOCALES=big8 or a space list): the FULL scene
+    # list per listing locale into <rawKey>/<locale>/, on every device leg —
+    # these become each locale's App Store screenshots after framing.
+    if [ -n "$(cap_locales)" ]; then
         for LOCALE in $(cap_locales); do
             echo "  — locale $LOCALE"
-            mkdir -p "$DEVICE_OUT/$LOCALE"
-            # shellcheck disable=SC2046
-            kern_launch $(cap_locale_args "$LOCALE") -KernLaunchRoute home  -KernWorld ocean
-            cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/01-home-ocean.png"
-            # shellcheck disable=SC2046
-            kern_launch $(cap_locale_args "$LOCALE") -KernLaunchRoute wheel -KernWorld sunset -KernDemoSolve 3
-            cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/02-wheel-sunset.png"
+            EXTRA="$(cap_locale_args "$LOCALE")"
+            capture_scenes "$DEVICE_OUT/$LOCALE"
         done
+        EXTRA=""
     fi
 
     cap_teardown "$UDID" "$BUNDLE_ID"
