@@ -84,6 +84,23 @@ for entry in "${DEVICES[@]}"; do
     kern_launch -KernLaunchRoute home   -KernWorld midnight
     shot "06-home-midnight"
 
+    # Localized captures (CAP_LOCALES=big8 or a space list): the two hero
+    # scenes the creative-assets banners embed, rendered in each listing
+    # locale, into <rawKey>/<locale>/. iPhone only — the banner device frame
+    # is a phone. The OCR status-bar guard still applies per frame.
+    if [ "$OUTPUT_KEY" = "iphone-6.9" ] && [ -n "$(cap_locales)" ]; then
+        for LOCALE in $(cap_locales); do
+            echo "  — locale $LOCALE"
+            mkdir -p "$DEVICE_OUT/$LOCALE"
+            # shellcheck disable=SC2046
+            kern_launch $(cap_locale_args "$LOCALE") -KernLaunchRoute home  -KernWorld ocean
+            cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/01-home-ocean.png"
+            # shellcheck disable=SC2046
+            kern_launch $(cap_locale_args "$LOCALE") -KernLaunchRoute wheel -KernWorld sunset -KernDemoSolve 3
+            cap_screenshot "$UDID" "$DEVICE_OUT/$LOCALE/02-wheel-sunset.png"
+        done
+    fi
+
     cap_teardown "$UDID" "$BUNDLE_ID"
 done
 
