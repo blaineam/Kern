@@ -74,7 +74,12 @@ public struct WheelPuzzle: Sendable {
         }
         reservoir.shuffle(using: &rng)
 
-        for base in themedBases + reservoir {
+        // Themed bases anchor about half of all boards. Always-themed-first
+        // made small seasonal lists repeat the same few anchors board after
+        // board (Summer has ~10 eligible bases); on reservoir-led boards the
+        // world's words still light up wherever they fit as sub-words.
+        let themedLeads = !themedBases.isEmpty && rng.next().isMultiple(of: 2)
+        for base in themedLeads ? themedBases + reservoir : reservoir + themedBases {
             let letters = Array(base).shuffled(using: &rng)
             let buildable = dictionary.words(fromLetters: letters)
             guard buildable.count >= 12 else { continue }

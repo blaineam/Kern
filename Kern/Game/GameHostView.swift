@@ -182,7 +182,17 @@ struct GameHostView: View {
     private func advanceToEndless() {
         let mode = mode
         let dictionary = dictionary
-        let worldID = activeWorld.id
+        // A deliberately picked world keeps its scene board after board; under
+        // Shuffle the next puzzle moves on — that's what shuffle promises.
+        // (Every world visits before any repeats; never the same twice in a row.)
+        let worldID: WorldID
+        let previousWorldID = activeWorld.id
+        if storedSelection == "shuffle" {
+            WorldShuffler.shared.advance()
+            worldID = WorldShuffler.shared.current
+        } else {
+            worldID = activeWorld.id
+        }
         Task {
             let board = await Task.detached {
                 Daily.freeBoard(
@@ -194,6 +204,9 @@ struct GameHostView: View {
                 mode: mode, board: board, dictionary: dictionary, isDaily: false)
             SessionStore.shared.keep(next, for: "free.\(mode.rawValue)")
             withAnimation(.easeInOut(duration: 0.35)) { session = next }
+            if worldID != previousWorldID {
+                MusicEngine.shared.start(world: WorldCatalog.world(for: worldID))
+            }
         }
     }
 }

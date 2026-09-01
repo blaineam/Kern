@@ -19,7 +19,11 @@ Kern is born: a word game about handling letters with care.
   Harvest, Snowfall, Midnight). Each carries its own palette, tile material, music identity,
   and a curated resonance vocabulary — 894 words, every one validated playable. Snowfall
   dresses for the season: a decorated tree with a twinkling star beside the cabin, and
-  string lights along the eaves.
+  string lights along the eaves. Under Shuffle, every "Next puzzle" in free play moves on
+  to a fresh world (a deliberately picked world still keeps its scene); wheel boards split
+  their anchors between the world's vocabulary and the general pool, so a small seasonal
+  list can't repeat the same few anchor words board after board; and Summer's vocabulary
+  grew from 53 to 89 playable words.
 - **App shell**: world-of-the-day home, world picker (seasonals surface in season),
   screenshot-route launch argument (`-KernLaunchRoute`), Game Center auth (mirror-only),
   MillerKit rating/about, generated app icon.
