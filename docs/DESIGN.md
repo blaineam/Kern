@@ -58,6 +58,7 @@ Every puzzle carries a solver-computed **par** at generation time.
 
 ```
 quality  = earnedPoints / parPoints            // 0.0 … 1.0, mode-specific point weights
+parTime  = 30 + 18 * parWords                  // warm-up + a flat allowance per find
 speed    = clamp((parTime - elapsed) / parTime, 0, 1)
 score    = round(10000 * quality) + round(1000 * speed * quality) // max 11,000
 ```
@@ -66,9 +67,19 @@ score    = round(10000 * quality) + round(1000 * speed * quality) // max 11,000
 - **Generator changes are part of the daily contract**: after launch, any change to a
   generator's output must be date-gated (old algorithm before the cutover date, new after),
   or mixed app versions would disagree about "today's board".
-- parTime derives from par size (same curve everywhere), so harder boards allow more time.
+- **Quality is counted in points; the clock is counted in finds.** parTime derives from
+  `parWords` — how many words par actually asks a player to find — not from par's point value.
+  A point is not a unit of player time and it does not mean the same thing in two modes: Wheel's
+  par is seven crossword slots worth ~12 points, Chain's is ~49 points banked over ~43 short
+  finds. Pricing the clock in points gave Wheel 15.3 seconds a word and Chain 6.7, and Chain's
+  speed bonus became unreachable — 96% of competent Chain runs scored exactly 10,000. Per-word
+  the three modes now sit at 22.3 / 21.8 / 19.0 seconds. Each puzzle declares its own `parWords`:
+  Wheel and Search count placements; Chain counts the finds it takes to bank par, in the order
+  the hint system already treats as findable.
+- `kern-score` (sibling of `kern-variety`) measures all of this: words to par, seconds per word,
+  and where finished scores land per mode. Re-run it before touching any constant in `Scoring`.
 - Worlds, levels, and cosmetics NEVER enter the formula. Reactivity is cosmetic by law.
-- Daily Combined leaderboard = sum of the day's three mode scores (max 3300).
+- Daily Combined leaderboard = sum of the day's three mode scores (max 33,000).
 
 ## Worlds (themes)
 
