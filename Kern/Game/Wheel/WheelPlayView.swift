@@ -144,7 +144,14 @@ struct WheelPlayView: View {
     }
 
     private var grid: some View {
-        WheelGridView(puzzle: puzzle, filled: session.filledPlacements, world: world) { word in
+        WheelGridView(
+            puzzle: puzzle,
+            filled: session.filledPlacements,
+            world: world,
+            hintedPlacement: {
+                if case .wheelWord(_, let placement) = session.hint?.target { placement } else { nil }
+            }()
+        ) { word in
             defining = DefinedWord(word: word)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -160,7 +167,7 @@ struct WheelPlayView: View {
             world: world,
             isEnabled: !session.isComplete,
             hintNodes: {
-                if case .wheelWord(let nodes) = session.hint?.target { nodes } else { nil }
+                if case .wheelWord(let nodes, _) = session.hint?.target { nodes } else { nil }
             }(),
             onWordChanged: { word in
                 if !word.isEmpty { feedback = nil }

@@ -43,6 +43,8 @@ final class GameSession {
     private(set) var finalScore: Int?
     private(set) var elapsedAtFinish: TimeInterval?
     private(set) var hintsRemaining = 3
+    /// How many hints this session has spent — the wheel walks its unfilled slots with it.
+    private var hintsUsed: Int { 3 - hintsRemaining }
     private(set) var hint: Hint?
 
     /// A revealed word, animated: the views trace the whole selectable word
@@ -51,7 +53,10 @@ final class GameSession {
     struct Hint: Equatable {
         enum Target: Equatable {
             case chainPath([Int])
-            case wheelWord(nodes: [Int])
+            /// The wheel nodes to trace AND the crossword slot the word fills.
+            /// Spelling the word on the wheel alone never told a player where it
+            /// went, so the hint read as unrelated to the puzzle above it.
+            case wheelWord(nodes: [Int], placement: Int)
             case searchLine(row: Int, col: Int, dr: Int, dc: Int, length: Int)
         }
         let seq: Int
@@ -214,7 +219,11 @@ final class GameSession {
             let unfilled = wheel.placements.enumerated()
                 .filter { !filledPlacements.contains($0.offset) }
                 .sorted { ($0.element.word.count, $0.element.word) < ($1.element.word.count, $1.element.word) }
-            guard let target = unfilled.first else { return nil }
+            guard !unfilled.isEmpty else { return nil }
+            // Shortest first teaches, but ALWAYS shortest-first meant every hint in a
+            // session lit the same few wheel letters. Walk the remaining slots instead,
+            // so a second hint shows a different word (and a different corner of the grid).
+            let target = unfilled[min(hintsUsed, unfilled.count - 1)]
             // Spell the word through distinct wheel nodes (duplicates are
             // separate nodes; each may serve once).
             var used = Set<Int>()
@@ -226,7 +235,7 @@ final class GameSession {
                 used.insert(node)
                 nodes.append(node)
             }
-            return .wheelWord(nodes: nodes)
+            return .wheelWord(nodes: nodes, placement: target.offset)
         case .search:
             guard let search = board.search,
                   let word = easiest(search.placements.map(\.word)),

@@ -5,6 +5,15 @@ All notable changes to Kern are documented here.
 ## [Next] — Unreleased
 
 ### Changed
+- **Hints are readable, and the Wheel's now point at the crossword.** Both animations stepped a
+  single dot along the word at about 200ms a letter and then vanished — gone before you had
+  finished spelling it. Each letter now holds, the letters already traced stay lit so the whole
+  word is on screen at once, and it rests for a beat before repeating. In Wheel the hint also
+  lights the crossword slot the word fills, which it never did: it spelled letters on the wheel
+  and left you to guess where they belonged. And a second hint no longer walks the same few
+  letters — it moves to the next unsolved slot instead of always taking the shortest word.
+
+### Changed
 - **Chain's clock ran out before anyone could beat it.** Every mode is scored the same way —
   10,000 for reaching par, up to 1,000 more for how fast you got there — but the time you were
   given was worked out from par's *points*, and points are not what a player spends time on.

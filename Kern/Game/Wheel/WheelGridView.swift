@@ -21,6 +21,11 @@ struct WheelGridView: View {
     let puzzle: WheelPuzzle
     let filled: Set<Int>
     let world: World
+    /// The placement a hint is currently spelling, if any. Without this the hint
+    /// traced letters on the wheel and left the player guessing which crossword
+    /// slot they belonged to — the complaint that hints "don't show words that
+    /// are part of the crossword".
+    var hintedPlacement: Int? = nil
     /// Tapping a solved word in the grid looks it up.
     var onDefine: ((String) -> Void)? = nil
 
@@ -85,15 +90,17 @@ struct WheelGridView: View {
 
     private func tile(_ spec: Spec, cell: Cell, side: CGFloat) -> some View {
         let revealed = spec.placements.contains { filled.contains($0) }
+        let hinted = hintedPlacement.map { spec.placements.contains($0) } ?? false
         let starter = revealed ? nil : starterCells[cell]
         let radius = side * 0.18
         return ZStack {
             ZStack {
                 RoundedRectangle(cornerRadius: radius)
-                    .fill(world.tileFace.opacity(0.14))
+                    .fill(world.tileFace.opacity(hinted ? 0.26 : 0.14))
                     .overlay(
                         RoundedRectangle(cornerRadius: radius)
-                            .strokeBorder(world.tileFace.opacity(0.3), lineWidth: 1))
+                            .strokeBorder(hinted ? world.accent : world.tileFace.opacity(0.3),
+                                          lineWidth: hinted ? 2.5 : 1))
                 if let starter {
                     // The gift letter: ghosted so it reads as "given, not
                     // found" until its word lands properly.
@@ -104,6 +111,7 @@ struct WheelGridView: View {
                 }
             }
             .opacity(revealed ? 0 : 1)
+            .animation(reduceMotion ? .none : .easeOut(duration: 0.25), value: hinted)
             ZStack {
                 RoundedRectangle(cornerRadius: radius)
                     .fill(world.tileFace)

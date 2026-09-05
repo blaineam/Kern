@@ -13,6 +13,8 @@ struct LetterWheelView: View {
     let isEnabled: Bool
     let hintNodes: [Int]?
     @State private var hintSpot: Int?
+    /// Every node the current hint has already spelled — the word stays readable.
+    @State private var hintTrail: [Int] = []
     let onWordChanged: @MainActor (String) -> Void
     let onSubmit: @MainActor (String) -> Void
 
@@ -25,16 +27,26 @@ struct LetterWheelView: View {
         wheelBody
             .task(id: hintNodes) {
                 hintSpot = nil
+                hintTrail = []
                 guard let nodes = hintNodes, !nodes.isEmpty else { return }
-                for _ in 0..<2 {
+                // Paced to be read, not glimpsed: 200ms a letter with a single dot
+                // moving meant the word was gone before you had spelled it. Each
+                // letter now holds, the ones already visited stay lit, and the whole
+                // word sits complete for a beat before it repeats.
+                for pass in 0..<2 {
+                    hintTrail = []
                     for node in nodes {
                         hintSpot = node
-                        try? await Task.sleep(for: .milliseconds(200))
-                        if Task.isCancelled { hintSpot = nil; return }
+                        hintTrail.append(node)
+                        try? await Task.sleep(for: .milliseconds(pass == 0 ? 420 : 320))
+                        if Task.isCancelled { hintSpot = nil; hintTrail = []; return }
                     }
-                    try? await Task.sleep(for: .milliseconds(280))
+                    hintSpot = nil
+                    try? await Task.sleep(for: .milliseconds(1_100))
+                    if Task.isCancelled { hintTrail = []; return }
                 }
                 hintSpot = nil
+                hintTrail = []
             }
     }
 
@@ -67,19 +79,22 @@ struct LetterWheelView: View {
     private func node(_ index: Int, size: CGFloat) -> some View {
         let selected = selection.contains(index)
         let hinted = hintSpot == index
+        let trailed = hintTrail.contains(index)
         return Text(verbatim: String(letters[index]).uppercased())
             .font(.system(size: size * 0.44, weight: .semibold, design: .rounded))
             .foregroundStyle(world.tileInk)
             .frame(width: size, height: size)
-            .background(Circle().fill(world.tileFace))
+            .background(Circle().fill(trailed ? world.accent.opacity(0.35) : world.tileFace))
             .overlay(
-                Circle().strokeBorder(world.accent, lineWidth: selected || hinted ? 3 : 0))
+                Circle().strokeBorder(world.accent,
+                                      lineWidth: selected || hinted ? 3 : (trailed ? 2 : 0)))
             .hintWiggle(hinted, accent: world.accent)
             .shadow(
                 color: world.backgroundTop.opacity(selected ? 0.45 : 0),
                 radius: selected ? 6 : 0, x: 0, y: selected ? 4 : 0)
             .scaleEffect(selected && !reduceMotion ? 1.12 : 1)
             .animation(.spring(response: 0.25, dampingFraction: 0.7), value: selected)
+            .animation(reduceMotion ? .none : .easeOut(duration: 0.2), value: trailed)
             .accessibilityLabel(Text(verbatim: String(letters[index]).uppercased()))
     }
 

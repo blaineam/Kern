@@ -16,6 +16,8 @@ struct ChainBoardView: View {
     var nudgeTile: Int? = nil
     /// The traveling spotlight: steps along hintPath, spelling the word.
     @State private var hintSpot: Int?
+    /// Tiles the current hint has already stepped through — the word stays readable.
+    @State private var hintTrail: [Int] = []
     let isEnabled: Bool
     /// Called with the new path length whenever the drag changes it.
     let onPathChanged: (Int) -> Void
@@ -35,16 +37,25 @@ struct ChainBoardView: View {
         boardBody
             .task(id: hintPath) {
                 hintSpot = nil
+                hintTrail = []
                 guard let path = hintPath, !path.isEmpty else { return }
-                for _ in 0..<2 {
+                // 170ms a tile with one dot moving was gone before you could read it.
+                // Each tile now holds, the path stays lit behind it, and the finished
+                // word sits on the board for a beat before the second pass.
+                for pass in 0..<2 {
+                    hintTrail = []
                     for tile in path {
                         hintSpot = tile
-                        try? await Task.sleep(for: .milliseconds(170))
-                        if Task.isCancelled { hintSpot = nil; return }
+                        hintTrail.append(tile)
+                        try? await Task.sleep(for: .milliseconds(pass == 0 ? 380 : 300))
+                        if Task.isCancelled { hintSpot = nil; hintTrail = []; return }
                     }
-                    try? await Task.sleep(for: .milliseconds(250))
+                    hintSpot = nil
+                    try? await Task.sleep(for: .milliseconds(1_100))
+                    if Task.isCancelled { hintTrail = []; return }
                 }
                 hintSpot = nil
+                hintTrail = []
             }
     }
 
@@ -83,16 +94,19 @@ struct ChainBoardView: View {
         let selected = drag.path.contains(index)
         let pulsing = pulsingTiles.contains(index)
         let hinted = hintSpot == index || nudgeTile == index
+        let trailed = hintTrail.contains(index)
         let size = cell * 0.88
         let corner = size * 0.22
         return ZStack {
             RoundedRectangle(cornerRadius: corner)
                 .fill(world.tileFace)
-            if selected || pulsing {
+            if selected || pulsing || trailed {
                 RoundedRectangle(cornerRadius: corner)
-                    .fill(world.accent.opacity(selected ? 0.3 : 0.22))
+                    .fill(world.accent.opacity(selected ? 0.3 : (trailed ? 0.24 : 0.22)))
                 RoundedRectangle(cornerRadius: corner)
-                    .strokeBorder(world.accent, lineWidth: max(2, cell * 0.045))
+                    .strokeBorder(world.accent,
+                                  lineWidth: trailed && !selected ? max(1.5, cell * 0.03)
+                                                                  : max(2, cell * 0.045))
             }
             Text(verbatim: ChainPuzzle.printed(puzzle.letters[index]))
                 .font(.system(size: cell * 0.34, weight: .semibold, design: .rounded))
