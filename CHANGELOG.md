@@ -4,6 +4,31 @@ All notable changes to Kern are documented here.
 
 ## [Next] — Unreleased
 
+### Fixed
+- **The clock kept running when you weren't playing.** Your time is half of every score —
+  10,000 for reaching par, up to 1,000 more for how fast you got there — and it was measured
+  from the moment the board opened to the moment you finished. Wall clock, no exceptions. A
+  phone call spent it. So did a notification you stopped to read, a locked screen, a walk to
+  the kitchen, a trip out to the menu and back, and the eleven hours between closing the app on
+  the bus and opening it again after dinner — an unfinished daily remembered how long ago it
+  had started, so the whole evening went on your time. None of that is playing, and charging
+  for it was never a rule; it was a bug, and it quietly cost points to exactly the players
+  least able to avoid it. Kern now counts the seconds the board was actually in front of you
+  and nothing else. Leaving the app stops the clock, coming back starts it, and a puzzle you
+  left half-solved picks up the time you spent on it rather than the time that has passed.
+
+### Added
+- **Pause, with a screen that actually pauses.** There is a pause button beside the hint on
+  every board, and it opens a card with Resume and Back to main menu. It hides the board
+  completely — that is the point, not an oversight. Time is scored, so a pause that left the
+  grid on screen would just be free thinking: stop the clock, solve the puzzle at leisure,
+  resume and collect. Instead the clock stops and there is nothing to look at, which makes a
+  pause worth exactly what it should be worth and no more. The game also pauses itself the
+  moment it stops being the thing in front of you — a call, the notification shade, the app
+  switcher, the home screen — and picks up again when you come back. A pause you asked for
+  survives all of that: you get the board back when you tap Resume, not when iOS decides you
+  are looking.
+
 ### Changed
 - **Hints are readable, and the Wheel's now point at the crossword.** Both animations stepped a
   single dot along the word at about 200ms a letter and then vanished — gone before you had

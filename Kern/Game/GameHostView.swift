@@ -12,6 +12,9 @@ struct GameHostView: View {
     @State private var session: GameSession?
     @State private var showTutorial = false
     @AppStorage("kern.world.selection") private var storedSelection = "shuffle"
+    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// A deliberately picked world is kept everywhere — the player chose that
     /// scene, so scenery and music stay in it even inside a daily (the board's
@@ -37,7 +40,24 @@ struct GameHostView: View {
             WorldSceneView(world: activeWorld)
                 .ignoresSafeArea()
             if let session {
+                // Paused means paused: the board goes away entirely, so a
+                // stopped clock buys thinking time about nothing. Opacity (not
+                // removal) keeps every bit of in-flight play state alive;
+                // hit-testing and VoiceOver go with it, or the grid would still
+                // be readable by finger or by ear.
                 playView(session)
+                    .opacity(session.isPaused ? 0 : 1)
+                    .allowsHitTesting(!session.isPaused)
+                    .accessibilityHidden(session.isPaused)
+                if session.isPaused {
+                    PauseOverlay(
+                        world: activeWorld,
+                        elapsed: session.elapsed,
+                        onResume: { withAnimation(pauseAnimation) { session.resume() } },
+                        onExit: { dismiss() })
+                        .zIndex(2)
+                        .transition(.opacity)
+                }
                 if showTutorial {
                     TutorialOverlay(mode: mode, world: activeWorld, isPresented: $showTutorial)
                         .zIndex(1)
@@ -51,7 +71,20 @@ struct GameHostView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarColorScheme(.dark, for: .navigationBar)
         .toolbar {
-            if let session, session.finalScore == nil {
+            // The pause control lives in the chrome every mode already shares,
+            // next to the hint — so Wheel, Chain and Search get it once. Both
+            // buttons stand down while paused: the overlay owns the screen, and
+            // a hint spent with the clock stopped would be a free reveal.
+            if let session, session.finalScore == nil, !session.isPaused {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        withAnimation(pauseAnimation) { session.pause() }
+                    } label: {
+                        Image(systemName: "pause.circle")
+                            .foregroundStyle(activeWorld.tileFace.opacity(0.9))
+                    }
+                    .accessibilityLabel(Text("Pause"))
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
                         session.requestHint()
@@ -131,6 +164,34 @@ struct GameHostView: View {
             }
             MusicEngine.shared.start(world: activeWorld)
         }
+        // The scored clock may only run while this screen is the thing in
+        // front of the player, so both halves of that are watched: the scene
+        // phase, and the session arriving (a board finishes generating, or a
+        // kept one is handed back after a trip to the menu — which can land
+        // while the app is already in the background).
+        .onChange(of: scenePhase, initial: true) { _, _ in syncClock() }
+        .onChange(of: session != nil, initial: true) { _, _ in syncClock() }
+        // Walking back to the menu is leaving the board too. The session lives
+        // on in SessionStore, so its clock has to stop with it.
+        .onDisappear { session?.setAway(true) }
+    }
+
+    /// `.inactive` counts as away, not only `.background`, and that is
+    /// deliberate on two grounds. It is the phase where the player is reading
+    /// the notification shade, peeking at Control Center, or scrubbing the app
+    /// switcher — none of it play. And it is the phase iOS snapshots for the
+    /// app switcher: hiding the board here means the saved thumbnail shows the
+    /// pause screen, so backgrounding the app can't be turned into a frozen,
+    /// studyable copy of the grid. The cost is that a system banner pauses the
+    /// game, which only ever helps the player: a stopped clock cannot lower a
+    /// score. A pause the player asked for is untouched by any of this — only
+    /// Resume clears that one.
+    private func syncClock() {
+        session?.setAway(scenePhase != .active)
+    }
+
+    private var pauseAnimation: Animation {
+        reduceMotion ? .easeInOut(duration: 0.2) : .easeInOut(duration: 0.28)
     }
 
     /// Deterministic, highest-value-first words for staged captures.

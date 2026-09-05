@@ -76,6 +76,20 @@ score    = round(10000 * quality) + round(1000 * speed * quality) // max 11,000
   the three modes now sit at 22.3 / 21.8 / 19.0 seconds. Each puzzle declares its own `parWords`:
   Wheel and Search count placements; Chain counts the finds it takes to bank par, in the order
   the hint system already treats as findable.
+- **The clock only runs while the board is in front of the player.** `elapsed` is not
+  `finish − start`: it is the sum of the play segments, banked by `PlayClock` (KernCore) and
+  read through the one accessor — `GameSession.elapsed` — that scoring, `Progress`'s best-time
+  record, the completion card and the mid-game snapshot all share. Leaving `.active` pauses,
+  `.inactive` included: that phase is both the notification-shade peek and the one iOS
+  snapshots for the app switcher, so hiding the board there keeps a backgrounded game from
+  becoming a frozen, studyable copy of the grid. Navigating off the board pauses too; returning
+  resumes. The player may also pause by hand, and only Resume clears that one — coming back
+  from the app switcher does not.
+- **Pausing can never buy a score.** It only ever *removes* seconds from a running total, so a
+  paused run scores exactly what the same playing time scores continuously and can never reach
+  higher. The other half of that promise is the pause screen's: it hides the board outright
+  (opacity, hit-testing and VoiceOver all off) and stands the hint button down, so a stopped
+  clock buys thinking time about nothing.
 - `kern-score` (sibling of `kern-variety`) measures all of this: words to par, seconds per word,
   and where finished scores land per mode. Re-run it before touching any constant in `Scoring`.
 - Worlds, levels, and cosmetics NEVER enter the formula. Reactivity is cosmetic by law.

@@ -757,3 +757,145 @@ private struct WheelGridPoint: Hashable {
         #expect(s1.placements == s2.placements)
     }
 }
+
+/// The clock is half of every score, so what it does and does not count is a
+/// fairness rule, not an implementation detail. These are the properties the
+/// wall-clock version broke: it charged for the time a player spent taking a
+/// phone call, reading a notification, or not holding the phone at all.
+@Suite struct PlayClockTests {
+    private static let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+    private func at(_ seconds: TimeInterval) -> Date {
+        Self.t0.addingTimeInterval(seconds)
+    }
+
+    @Test("elapsed counts play, and only play")
+    func elapsedExcludesPausedIntervals() {
+        var clock = PlayClock(startedAt: at(0))
+        #expect(clock.elapsed(at: at(30)) == 30)
+
+        clock.pause(for: .away, at: at(30))
+        #expect(clock.isPaused)
+        #expect(!clock.isRunning)
+        // Twenty minutes in another app cost the player nothing.
+        #expect(clock.elapsed(at: at(1_230)) == 30)
+
+        clock.resume(from: .away, at: at(1_230))
+        #expect(clock.isRunning)
+        #expect(clock.elapsed(at: at(1_260)) == 60)
+    }
+
+    @Test("two reasons to be paused need two reasons to resume")
+    func reasonsStack() {
+        var clock = PlayClock(startedAt: at(0))
+        clock.pause(for: .player, at: at(10))
+        clock.pause(for: .away, at: at(12))
+        clock.resume(from: .away, at: at(100))
+        // Coming back from the app switcher must not undo a deliberate pause.
+        #expect(clock.isPaused)
+        #expect(clock.elapsed(at: at(500)) == 10)
+        clock.resume(from: .player, at: at(500))
+        #expect(clock.isRunning)
+        #expect(clock.elapsed(at: at(505)) == 15)
+    }
+
+    @Test("pausing and resuming twice changes nothing")
+    func pauseAndResumeAreIdempotent() {
+        var clock = PlayClock(startedAt: at(0))
+        clock.pause(for: .player, at: at(10))
+        clock.pause(for: .player, at: at(90))
+        #expect(clock.elapsed(at: at(90)) == 10)
+        clock.resume(from: .player, at: at(90))
+        clock.resume(from: .player, at: at(120))
+        #expect(clock.elapsed(at: at(100)) == 20)
+    }
+
+    /// The whole point, stated as the scoring contract: an interrupted run and
+    /// an uninterrupted one that played for the same number of seconds are
+    /// worth exactly the same. Pausing can never buy a score continuous play
+    /// could not reach.
+    @Test("a run paused for an hour scores what the same play time scores")
+    func pausingCannotChangeAScore() {
+        var interrupted = PlayClock(startedAt: at(0))
+        interrupted.pause(for: .away, at: at(45))
+        interrupted.resume(from: .away, at: at(3_645))   // an hour on a phone call
+        interrupted.pause(for: .player, at: at(3_690))
+        interrupted.resume(from: .player, at: at(7_290)) // an hour of thinking, board hidden
+        interrupted.stop(at: at(7_320))
+
+        let straight = PlayClock(startedAt: at(0))
+        let played = straight.elapsed(at: at(120))
+        #expect(interrupted.elapsed(at: at(9_999)) == played)
+
+        for words in [7, 8, 25, 44] {
+            let par = words * 2
+            #expect(
+                Scoring.score(earnedPoints: par, parPoints: par, parWords: words,
+                              elapsed: interrupted.elapsed(at: at(9_999)))
+                == Scoring.score(earnedPoints: par, parPoints: par, parWords: words,
+                                 elapsed: played))
+        }
+    }
+
+    /// Pausing may only ever remove seconds from a running total. Whatever the
+    /// pattern of pauses, elapsed time never goes backwards and never exceeds
+    /// the wall time the board was open — so a score can only sit between the
+    /// two, never above the instant-solve ceiling.
+    @Test("elapsed never runs backwards and never outruns the wall clock")
+    func elapsedIsBoundedAndMonotonic() {
+        var clock = PlayClock(startedAt: at(0))
+        var last: TimeInterval = 0
+        var ran = false
+        for step in 0..<90 {
+            let second = Double(step) * 7
+            // Alternate pause / resume, switching which reason holds it, so
+            // the clock genuinely runs between the stretches it sits out.
+            let reason: PlayClock.Reasons = step % 4 < 2 ? .away : .player
+            if step.isMultiple(of: 2) {
+                clock.pause(for: reason, at: at(second))
+            } else {
+                clock.resume(from: reason, at: at(second))
+                ran = true
+            }
+            let elapsed = clock.elapsed(at: at(second))
+            #expect(elapsed >= last, "elapsed went backwards at \(second)s")
+            #expect(elapsed <= second, "elapsed outran the wall clock at \(second)s")
+            last = elapsed
+        }
+        #expect(ran)
+        #expect(last > 0, "the clock never actually ran")
+    }
+
+    @Test("a finished clock stays finished")
+    func stoppedClockNeverRestarts() {
+        var clock = PlayClock(startedAt: at(0))
+        clock.stop(at: at(90))
+        #expect(clock.elapsed(at: at(90)) == 90)
+        // The completion card is still up while the app goes inactive and
+        // comes back; a solved board's timer must not start ticking again.
+        clock.pause(for: .away, at: at(100))
+        clock.resume(from: .away, at: at(160))
+        #expect(!clock.isRunning)
+        #expect(clock.elapsed(at: at(5_000)) == 90)
+    }
+
+    @Test("a backwards device clock freezes time rather than refunding it")
+    func backwardsJumpsAreClamped() {
+        var clock = PlayClock(startedAt: at(100))
+        #expect(clock.elapsed(at: at(40)) == 0)
+        clock.pause(for: .player, at: at(40))
+        #expect(clock.elapsed(at: at(40)) == 0)
+        clock.resume(from: .player, at: at(40))
+        #expect(clock.elapsed(at: at(70)) == 30)
+    }
+
+    @Test("restoring picks up banked time instead of restarting it")
+    func restoreResumesFromBankedTime() {
+        let restored = PlayClock(played: 240, startedAt: at(0))
+        #expect(restored.elapsed(at: at(0)) == 240)
+        #expect(restored.elapsed(at: at(60)) == 300)
+        // Restoring paused keeps the reading frozen until something resumes it.
+        let held = PlayClock(played: 240, startedAt: nil)
+        #expect(!held.isRunning)
+        #expect(held.elapsed(at: at(10_000)) == 240)
+    }
+}

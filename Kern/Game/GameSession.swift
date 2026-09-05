@@ -33,7 +33,13 @@ final class GameSession {
     private let dictionary: WordDictionary
     private let resonance: Resonance
     private let bus: EventBus
-    private var started = Date.now
+    /// Wall-clock reader, injected so tests can drive the play clock without
+    /// sleeping. Production always reads `Date.now`.
+    private let now: @MainActor () -> Date
+    /// The scored clock. It runs only while the player is playing — see
+    /// `PlayClock` for why elapsed time is banked in segments instead of
+    /// measured from a single start date.
+    private var clock: PlayClock
 
     private(set) var found: [Found] = []
     private(set) var earnedPoints = 0
@@ -74,7 +80,8 @@ final class GameSession {
         board: Daily.Board,
         dictionary: WordDictionary,
         isDaily: Bool = true,
-        bus: EventBus = .shared
+        bus: EventBus = .shared,
+        now: @escaping @MainActor () -> Date = { .now }
     ) {
         self.mode = mode
         self.board = board
@@ -82,7 +89,48 @@ final class GameSession {
         self.dictionary = dictionary
         self.isDaily = isDaily
         self.bus = bus
+        self.now = now
+        self.clock = PlayClock(startedAt: now())
         self.resonance = Resonance.load(board.world)
+    }
+
+    // MARK: - The clock
+
+    /// Playing time so far — the ONE reading anything may score, show, or
+    /// persist. Paused stretches are not in it.
+    var elapsed: TimeInterval { clock.elapsed(at: now()) }
+
+    /// Whether the pause screen should be up. A finished puzzle is never
+    /// "paused": the completion card owns that screen.
+    var isPaused: Bool { clock.isPaused && finalScore == nil }
+
+    /// The player tapped Pause. This one only lifts when they tap Resume, so
+    /// it survives a trip through the app switcher or out to the menu.
+    func pause() {
+        pause(for: .player)
+    }
+
+    func resume() {
+        clock.resume(from: .player, at: now())
+    }
+
+    /// The board is no longer in front of the player: the app left `.active`,
+    /// or the play screen was navigated away from. Lifts by itself the moment
+    /// they are looking at it again — unless they also paused by hand.
+    func setAway(_ away: Bool) {
+        if away {
+            pause(for: .away)
+        } else {
+            clock.resume(from: .away, at: now())
+        }
+    }
+
+    private func pause(for reason: PlayClock.Reasons) {
+        guard finalScore == nil else { return }
+        clock.pause(for: reason, at: now())
+        // Bank it now: a backgrounded game is the one most likely to be killed
+        // before it writes again, and the snapshot is what its time survives in.
+        saveSnapshot()
     }
 
     // MARK: - Submission
@@ -250,7 +298,11 @@ final class GameSession {
     /// Chain offers a cash-out; the other modes reach this via auto-complete.
     func finish() {
         guard finalScore == nil else { return }
-        let elapsed = Date.now.timeIntervalSince(started)
+        // Freeze the clock first, then read it once: the number that scores,
+        // the number the record book keeps, and the number the card shows are
+        // all this one.
+        clock.stop(at: now())
+        let elapsed = clock.elapsed(at: now())
         let score = Scoring.score(
             earnedPoints: earnedPoints, parPoints: parPoints,
             parWords: board.parWords, elapsed: elapsed)
@@ -288,11 +340,11 @@ final class GameSession {
     private func saveSnapshot() {
         guard let key = storageKey else { return }
         let snapshot = Snapshot(
-            day: Progress.dayKey(.now),
+            day: Progress.dayKey(now()),
             words: found.map(\.word),
             filled: Array(filledPlacements),
             hints: hintsRemaining,
-            elapsed: Date.now.timeIntervalSince(started),
+            elapsed: elapsed,
             streak: streak,
             finalScore: finalScore)
         if let data = try? JSONEncoder().encode(snapshot) {
@@ -304,16 +356,18 @@ final class GameSession {
     /// double-counting, every word re-verified against the board (a generator
     /// change mid-day discards the snapshot rather than corrupting state).
     static func restoreDaily(
-        mode: GameMode, board: Daily.Board, dictionary: WordDictionary
+        mode: GameMode, board: Daily.Board, dictionary: WordDictionary,
+        now: @escaping @MainActor () -> Date = { .now }
     ) -> GameSession? {
         let key = "kern.session.\(mode.rawValue)"
         guard
             let data = UserDefaults.standard.data(forKey: key),
             let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data),
-            snapshot.day == Progress.dayKey(.now)
+            snapshot.day == Progress.dayKey(now())
         else { return nil }
 
-        let session = GameSession(mode: mode, board: board, dictionary: dictionary, isDaily: true)
+        let session = GameSession(
+            mode: mode, board: board, dictionary: dictionary, isDaily: true, now: now)
         for word in snapshot.words {
             let isBonus: Bool
             switch mode {
@@ -343,10 +397,18 @@ final class GameSession {
         session.filledPlacements = Set(snapshot.filled)
         session.hintsRemaining = snapshot.hints
         session.streak = snapshot.streak
-        session.started = Date.now.addingTimeInterval(-snapshot.elapsed)
+        // Banked time comes back as banked time. The hours between closing the
+        // app and reopening it were never play, so they are not in the
+        // snapshot and must not be invented here: the clock picks up from the
+        // seconds already spent, running, because a restored board is one the
+        // player is looking at.
+        session.clock = PlayClock(played: snapshot.elapsed, startedAt: session.now())
         session.finalScore = snapshot.finalScore
         // A finished daily's snapshot froze at the solve; keep its time honest.
-        if snapshot.finalScore != nil { session.elapsedAtFinish = snapshot.elapsed }
+        if snapshot.finalScore != nil {
+            session.clock.stop(at: session.now())
+            session.elapsedAtFinish = snapshot.elapsed
+        }
         return session
     }
 }
