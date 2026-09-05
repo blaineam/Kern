@@ -21,16 +21,48 @@ public enum Scoring {
         }
     }
 
-    /// Par time grows with par size on the same curve everywhere: a harder board
-    /// grants more time, so speed pressure is comparable across boards and modes.
-    public static func parTime(forParPoints par: Int) -> TimeInterval {
-        60 + Double(par) * 4
+    /// A fixed warm-up: reading a cold board costs the same everywhere.
+    public static let warmUpSeconds: TimeInterval = 30
+    /// The allowance a board grants for each word its par asks for.
+    public static let secondsPerParWord: TimeInterval = 18
+
+    /// Par time is measured in the work par asks for — WORDS, not points.
+    ///
+    /// This used to be `60 + 4 × par points`, and that quietly broke the
+    /// promise three lines above. A point is not a unit of player time; a word
+    /// is. Wheel's par is seven crossword slots worth 11.7 points, so the old
+    /// curve granted 15.3 seconds per word. Chain's par is 49 points, which a
+    /// player banks by finding about forty-three short words — the same curve
+    /// granted 6.7 seconds each, for four solid minutes, on a board that shows
+    /// no word list at all. Chain's speed bonus was therefore unreachable, and
+    /// every competent Chain run scored exactly 10,000: 96% of them at a brisk
+    /// eight seconds a word, measured over 432 boards by `kern-score`.
+    ///
+    /// So the unit changed and the contract did not. There is still one curve
+    /// with one pair of constants for every mode, world and level; it is now
+    /// stated in the only quantity that means the same thing in all three
+    /// modes. Equal seconds per word of par is what "speed pressure is
+    /// comparable across boards and modes" was always trying to say.
+    ///
+    /// Dropping points from the clock also drops a false correction. Length
+    /// scales difficulty when you must *think of* a word — but Search prints
+    /// its eight hidden words above the grid, and a long word in a word search
+    /// is the easy one: a longer, more distinctive line to spot. Paying Search
+    /// extra time for long words was rewarding the easier board.
+    public static func parTime(forParWords words: Int) -> TimeInterval {
+        warmUpSeconds + Double(max(0, words)) * secondsPerParWord
     }
 
-    public static func score(earnedPoints: Int, parPoints: Int, elapsed: TimeInterval) -> Int {
+    /// `parWords` is how many words par actually asks for — Wheel and Search
+    /// count their placements; Chain counts the words a player must find to
+    /// bank par's points, which is not the same as the number of words par is
+    /// nominally built from. See `ChainPuzzle.parWords`.
+    public static func score(
+        earnedPoints: Int, parPoints: Int, parWords: Int, elapsed: TimeInterval
+    ) -> Int {
         guard parPoints > 0 else { return 0 }
         let quality = min(1, max(0, Double(earnedPoints) / Double(parPoints)))
-        let parTime = parTime(forParPoints: parPoints)
+        let parTime = parTime(forParWords: parWords)
         let speed = min(1, max(0, (parTime - elapsed) / parTime))
         return Int((Double(qualityMax) * quality).rounded())
             + Int((Double(speedBonusMax) * speed * quality).rounded())

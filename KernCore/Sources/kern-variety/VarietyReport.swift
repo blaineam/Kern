@@ -30,6 +30,8 @@ struct VarietyReport {
         /// Every word the generator could legally have shown instead.
         let available: Set<String>
         let par: Int
+        /// How many finds par asks for — what the par clock is spent on.
+        let parWords: Int
         /// Everyday-frequency rank of each shown word (0 = most common).
         let ranks: [Int]
         /// Wheel only: the crossword's bounding box, which the tiles must fit.
@@ -196,6 +198,7 @@ struct VarietyReport {
             let available = puzzle.bonusWords.union(words)
                 .filter { $0.count >= 3 && $0 != base && dictionary.isCommon($0) }
             return Board(words: words, available: available, par: puzzle.parPoints,
+                         parWords: puzzle.parWords,
                          ranks: words.map { dictionary.commonRank(of: $0) ?? 99_999 },
                          rows: puzzle.rows, cols: puzzle.cols)
         case .search:
@@ -205,6 +208,7 @@ struct VarietyReport {
                 .filter { $0.count >= 4 && $0.count <= puzzle.size }
             let words = puzzle.placements.map(\.word)
             return Board(words: words, available: pool, par: puzzle.parPoints,
+                         parWords: puzzle.parWords,
                          ranks: words.map { dictionary.commonRank(of: $0) ?? 99_999 })
         case .chain:
             let puzzle = ChainPuzzle.generate(seed: seed, dictionary: dictionary)
@@ -215,6 +219,7 @@ struct VarietyReport {
             }
             let words = Array(ranked.prefix(ChainPuzzle.parWordCount))
             return Board(words: words, available: puzzle.allWords, par: puzzle.parPoints,
+                         parWords: puzzle.parWords,
                          ranks: words.map { dictionary.commonRank(of: $0) ?? 99_999 })
         }
     }
@@ -268,9 +273,12 @@ struct VarietyReport {
         }
         let totalWords = max(buckets.values.reduce(0, +), 1)
         print(String(format: "words/board: mean %.2f", mean(wordsPerBoard)))
-        print(String(format: "par points: mean %.2f  sd %.2f  (par time %.0fs)",
-                     mean(boards.map { Double($0.par) }), stdev(boards.map { Double($0.par) }),
-                     Scoring.parTime(forParPoints: Int(mean(boards.map { Double($0.par) }).rounded()))))
+        print(String(format: "par points: mean %.2f  sd %.2f", mean(boards.map { Double($0.par) }),
+                     stdev(boards.map { Double($0.par) })))
+        print(String(format: "par words: mean %.2f  (par time %.0fs — see kern-score)",
+                     mean(boards.map { Double($0.parWords) }),
+                     Scoring.parTime(
+                        forParWords: Int(mean(boards.map { Double($0.parWords) }).rounded()))))
         if boards.contains(where: { $0.rows > 0 }) {
             let widest = boards.map { Double(max($0.rows, $0.cols)) }
             print(String(format: "grid box: mean %.2f  max %.0f  (boards over 9 wide: %d)",

@@ -5,6 +5,27 @@ All notable changes to Kern are documented here.
 ## [Next] — Unreleased
 
 ### Changed
+- **Chain's clock ran out before anyone could beat it.** Every mode is scored the same way —
+  10,000 for reaching par, up to 1,000 more for how fast you got there — but the time you were
+  given was worked out from par's *points*, and points are not what a player spends time on.
+  Wheel's par is seven crossword slots worth about twelve points, so the old rule handed it
+  fifteen seconds a word. Chain's par is forty-nine points, which you bank by finding roughly
+  forty-three short words on a board that shows no word list at all: six and a half seconds
+  each, for four straight minutes. Nobody plays like that, so Chain's speed bonus never paid,
+  and 96% of competent Chain runs scored exactly 10,000 — the same number for a good game and a
+  great one. The clock is now counted the way it is spent: thirty seconds to read a cold board,
+  then eighteen seconds for every word par actually asks you to find. Chain's par time goes from
+  about four minutes to about thirteen, which is what forty-three finds is worth, and a Chain run
+  is finally scored on how it went — over 720 sampled boards, not one of them still stamps 10,000
+  at any pace a person plays at. It is still one formula with one pair of numbers for every mode,
+  world and level, and it is now the same deal everywhere: 19 to 22 seconds per word of par in
+  all three modes, where the tightest mode used to get 6.7 and the loosest 20.9. Wheel gains time
+  on every board. Search, whose eight hidden words were worth anywhere from 100 to 276 seconds
+  depending only on how long they happened to be, gets one honest clock for the same eight words
+  — a long word in a word search is the easy one to spot, not the hard one. Nothing in your
+  record book changes: same points, same 11,000 ceiling, same "100% of par". The fix only opens
+  the room above 10,000 that Chain could never reach.
+
 - **A Q tile is a Q.** Chain shipped Boggle's Qu die, where one tile quietly spent two of a
   word's letters and printed as "QU". It reads as a bug, because it is a puzzle about the game's
   rules rather than about the word. Q now behaves like every other letter: QU words need the U

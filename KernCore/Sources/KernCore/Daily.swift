@@ -13,6 +13,13 @@ public enum Daily {
         public var parPoints: Int {
             chain?.parPoints ?? wheel?.parPoints ?? search?.parPoints ?? 0
         }
+
+        /// How many words par asks for. Quality is counted in points; the
+        /// clock is counted in finds, and only the board knows how many of
+        /// those its par is worth.
+        public var parWords: Int {
+            chain?.parWords ?? wheel?.parWords ?? search?.parWords ?? 0
+        }
     }
 
     public static func board(

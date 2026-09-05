@@ -243,7 +243,8 @@ final class GameSession {
         guard finalScore == nil else { return }
         let elapsed = Date.now.timeIntervalSince(started)
         let score = Scoring.score(
-            earnedPoints: earnedPoints, parPoints: parPoints, elapsed: elapsed)
+            earnedPoints: earnedPoints, parPoints: parPoints,
+            parWords: board.parWords, elapsed: elapsed)
         finalScore = score
         elapsedAtFinish = elapsed
         bus.post(.puzzleComplete(score: score))

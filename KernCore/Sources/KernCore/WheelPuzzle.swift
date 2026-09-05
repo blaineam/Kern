@@ -30,6 +30,10 @@ public struct WheelPuzzle: Sendable {
     public let placements: [Placement]
     public let bonusWords: Set<String>
     public let parPoints: Int
+    /// The work par asks for: every crossword slot has to be filled, so the
+    /// count of placements is the count of finds. Bonus words are extra credit
+    /// on quality, never on the clock.
+    public var parWords: Int { placements.count }
     public let rows: Int
     public let cols: Int
     /// Seeded, so every player's daily shows the same starter letters.

@@ -129,6 +129,7 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         let b = ChainPuzzle.generate(seed: 42, dictionary: dict)
         #expect(a.letters == b.letters)
         #expect(a.parPoints == b.parPoints)
+        #expect(a.parWords == b.parWords)
         #expect(a.letters != ChainPuzzle.generate(seed: 43, dictionary: dict).letters)
     }
 
@@ -137,6 +138,31 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         let total = board.allWords.reduce(0) { $0 + Scoring.points(forLength: $1.count) }
         #expect(board.parPoints > 0)
         #expect(board.parPoints <= total)
+    }
+
+    /// Par is twenty-five strong words; reaching it takes a lot more than
+    /// twenty-five finds, because a player collects the cheap ones. The clock
+    /// is spent on finds, so `parWords` — not `parWordCount` — has to be the
+    /// number that sets it.
+    @Test func parWordsCountsFindsNotTheNominalTopSet() {
+        for seed: UInt64 in [7, 42, 1_234, 99_999] {
+            let board = ChainPuzzle.generate(seed: seed, dictionary: dict)
+            #expect(board.parWords > 0)
+            #expect(board.parWords >= ChainPuzzle.parWordCount,
+                    "seed \(seed): par banked in fewer finds than it has words")
+            #expect(board.parWords <= board.allWords.count)
+            // Walking that many words in find order really does bank par.
+            #expect(ChainPuzzle.findsToReach(board.parPoints, in: board.allWords,
+                                             dictionary: dict) == board.parWords)
+        }
+    }
+
+    @Test func parWordsIsDeterministic() {
+        let a = ChainPuzzle.generate(seed: 4_242, dictionary: dict)
+        let b = ChainPuzzle.generate(seed: 4_242, dictionary: dict)
+        #expect(a.parWords == b.parWords)
+        #expect(Scoring.parTime(forParWords: a.parWords)
+            == Scoring.parTime(forParWords: b.parWords))
     }
 }
 
@@ -505,15 +531,99 @@ private struct WheelGridPoint: Hashable {
     }
 
     @Test func fairnessFormula() {
-        #expect(Scoring.score(earnedPoints: 10, parPoints: 0, elapsed: 0) == 0)
-        #expect(Scoring.score(earnedPoints: 0, parPoints: 40, elapsed: 10) == 0)
+        #expect(Scoring.score(earnedPoints: 10, parPoints: 0, parWords: 8, elapsed: 0) == 0)
+        #expect(Scoring.score(earnedPoints: 0, parPoints: 40, parWords: 8, elapsed: 10) == 0)
         // Perfect + instant = the absolute ceiling, identical for every mode.
-        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: 0) == 11_000)
+        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, parWords: 8, elapsed: 0) == 11_000)
         // Perfect but slower than par time: full quality, no speed bonus.
-        let slow = Scoring.parTime(forParPoints: 40) + 1
-        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, elapsed: slow) == 10_000)
+        let slow = Scoring.parTime(forParWords: 8) + 1
+        #expect(Scoring.score(earnedPoints: 40, parPoints: 40, parWords: 8, elapsed: slow) == 10_000)
         // Bonus words can push earned past par; the ceiling holds.
-        #expect(Scoring.score(earnedPoints: 400, parPoints: 40, elapsed: 0) == 11_000)
+        #expect(Scoring.score(earnedPoints: 400, parPoints: 40, parWords: 8, elapsed: 0) == 11_000)
+    }
+
+    @Test("the clock is spent per word, and more work buys more of it")
+    func parTimeGrowsWithTheWorkParAsksFor() {
+        #expect(Scoring.parTime(forParWords: 8) < Scoring.parTime(forParWords: 40))
+        // A warm-up every board gets, plus a flat allowance per find.
+        #expect(Scoring.parTime(forParWords: 0) == Scoring.warmUpSeconds)
+        #expect(Scoring.parTime(forParWords: 10)
+            == Scoring.warmUpSeconds + 10 * Scoring.secondsPerParWord)
+        // Equal seconds per word of par is the whole point: two boards that ask
+        // for the same number of finds get the same clock, whatever the words
+        // are worth in points.
+        #expect(Scoring.parTime(forParWords: 8) == Scoring.parTime(forParWords: 8))
+    }
+
+    @Test("reaching par slowly must not score what reaching par quickly scores")
+    func speedSeparatesTwoPerfectRuns() {
+        // The reported bug, as an assertion: at par, only the clock can tell
+        // two players apart, so it had better still be running.
+        for words in [7, 8, 25, 44, 61] {
+            let par = words * 2
+            let budget = Scoring.parTime(forParWords: words)
+            let quick = Scoring.score(earnedPoints: par, parPoints: par,
+                                      parWords: words, elapsed: budget * 0.4)
+            let slow = Scoring.score(earnedPoints: par, parPoints: par,
+                                     parWords: words, elapsed: budget * 0.9)
+            #expect(quick > slow, "par at \(words) words does not reward speed")
+            #expect(slow > Scoring.qualityMax, "no bonus left at 90% of the clock")
+            #expect(quick <= Scoring.qualityMax + Scoring.speedBonusMax)
+        }
+    }
+
+    @Test("no mode can be farmed past the shared ceiling")
+    func ceilingHoldsForEveryBoardShape() {
+        for words in [1, 7, 8, 25, 44, 120] {
+            for earned in [0, 5, 40, 400] {
+                for elapsed in [0.0, 1, 200, 5_000] {
+                    let score = Scoring.score(earnedPoints: earned, parPoints: 40,
+                                              parWords: words, elapsed: elapsed)
+                    #expect(score >= 0)
+                    #expect(score <= Scoring.qualityMax + Scoring.speedBonusMax)
+                }
+            }
+        }
+    }
+
+    /// The bug this file exists to prevent coming back: a competent player who
+    /// reaches par must not be stamped 10,000 in ANY mode. "Competent" is one
+    /// find every twelve seconds — brisk, but nothing like a record attempt.
+    @Test(arguments: GameMode.allCases)
+    func aCompetentSolveEarnsSpeedInEveryMode(mode: GameMode) {
+        let board = Daily.board(mode: mode, day: fixedDay, dictionary: dict,
+                                calendar: utcCalendar)
+        let finds = mode == .chain
+            ? ChainPuzzle.findsToReach(board.parPoints, in: board.chain!.allWords,
+                                       dictionary: dict)
+            : board.parWords
+        let score = Scoring.score(
+            earnedPoints: board.parPoints, parPoints: board.parPoints,
+            parWords: board.parWords, elapsed: Double(finds) * 12)
+        #expect(score > Scoring.qualityMax,
+                "\(mode.rawValue) stamps \(score) — the speed bonus is unreachable")
+        #expect(score <= Scoring.qualityMax + Scoring.speedBonusMax)
+    }
+
+    /// Every mode gets the same clock per unit of work. Without this, one mode
+    /// can be farmed for scores the others cannot reach.
+    @Test func everyModeGetsComparableSecondsPerWord() {
+        var budgets = [GameMode: Double]()
+        for mode in GameMode.allCases {
+            let board = Daily.board(mode: mode, day: fixedDay, dictionary: dict,
+                                    calendar: utcCalendar)
+            let finds = mode == .chain
+                ? ChainPuzzle.findsToReach(board.parPoints, in: board.chain!.allWords,
+                                           dictionary: dict)
+                : board.parWords
+            #expect(finds > 0)
+            budgets[mode] = Scoring.parTime(forParWords: board.parWords) / Double(finds)
+        }
+        let tightest = budgets.values.min() ?? 0
+        let loosest = budgets.values.max() ?? 0
+        #expect(tightest > 0)
+        #expect(loosest / tightest < 1.5,
+                "speed pressure is not comparable across modes: \(budgets)")
     }
 }
 

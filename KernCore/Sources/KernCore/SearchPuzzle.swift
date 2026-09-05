@@ -20,6 +20,9 @@ public struct SearchPuzzle: Sendable {
     public let letters: [Character]
     public let placements: [Placement]
     public let parPoints: Int
+    /// The work par asks for: the board is done when all eight hidden words
+    /// are found, so a placement is a find.
+    public var parWords: Int { placements.count }
 
     /// `recent` is the handful of words the player just saw. A world's
     /// vocabulary is small — eight of roughly fifty per board — so without

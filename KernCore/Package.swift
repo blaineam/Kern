@@ -25,5 +25,10 @@ let package = Package(
         // are across worlds, seeds, sittings, and a run of dailies.
         // `swift run --package-path KernCore kern-variety`
         .executableTarget(name: "kern-variety", dependencies: ["KernCore"]),
+        // Measurement tool, not shipped: reports what the shared scoring
+        // formula actually pays out per mode — words to par, the seconds per
+        // word the par clock grants, and where finished scores land.
+        // `swift run --package-path KernCore kern-score`
+        .executableTarget(name: "kern-score", dependencies: ["KernCore"]),
     ]
 )
