@@ -4,6 +4,12 @@ All notable changes to Kern are documented here.
 
 ## [Next] — Unreleased
 
+### Changed
+- **A Q tile is a Q.** Chain shipped Boggle's Qu die, where one tile quietly spent two of a
+  word's letters and printed as "QU". It reads as a bug, because it is a puzzle about the game's
+  rules rather than about the word. Q now behaves like every other letter: QU words need the U
+  that the same die also rolls, next to it. Chain boards and their pars shift accordingly.
+
 ### Added
 - **Define the last word you found, from the game-over screen.** Every mode ends on the same
   completion card, so the lookup lives there: one tap on "Define WORD" opens Apple's on-device

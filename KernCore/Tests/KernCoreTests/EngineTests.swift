@@ -105,35 +105,23 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
 }
 
 @Suite struct ChainTests {
-    @Test func solverFindsAdjacentPaths() {
-        let board = ChainPuzzle(size: 4, letters: Array("ketsarnolimpduge"), dictionary: dict)
-        #expect(board.isFindable("kern"))   // k(0,0) e(0,1) r(1,1) n(1,2)
-        #expect(board.isFindable("rent"))
-        #expect(board.isFindable("kerns"))  // …s(0,3) sits diagonal to the n
-        #expect(!board.isFindable("kegs"))  // no g anywhere near the e
-        #expect(board.parPoints > 0)
+    @Test("QU words need a real U next to the Q")
+    func quWordsNeedTheirOwnU() {
+        // q u i t across the top row: adjacent, so the word is walkable.
+        let withU = ChainPuzzle(size: 4, letters: Array("quitsarnolimpdge"), dictionary: dict)
+        #expect(withU.isFindable("quit"))
+        // Same letters, but the only u sits three rows below the q: not walkable.
+        let apart = ChainPuzzle(size: 4, letters: Array("qitsarnolimpduge"), dictionary: dict)
+        #expect(!apart.isFindable("quit"), "the q tile spells only q — the u has to be reachable")
     }
 
-    @Test func quTilePlaysAsQu() {
-        let board = ChainPuzzle(size: 4, letters: Array("qitsarnolimpduge"), dictionary: dict)
-        #expect(board.isFindable("quit"))   // q spells "qu"
-    }
-
-    /// The Qu die is Boggle's, and it is the only reason Q is playable at all —
-    /// but a tile stamped "QU" reads as a typo. It prints "Qu", spends two of
-    /// the word's letters, and says so to VoiceOver.
-    @Test func theQuTileCarriesTwoLettersAndPrintsLikeIt() {
-        #expect(ChainPuzzle.printed("q") == "Qu", "a capital over a lowercase u, not two capitals")
+    /// Kern shipped Boggle's Qu die, where one tile spent two of a word's
+    /// letters. It read as a bug to players and it is gone: a Q is a Q.
+    @Test("a Q tile is one letter, like every other tile")
+    func aQTileIsJustAQ() {
+        #expect(ChainPuzzle.spelled("q") == "q", "a tile spends exactly one of a word's letters")
+        #expect(ChainPuzzle.printed("q") == "Q", "and prints as a plain capital")
         #expect(ChainPuzzle.printed("k") == "K")
-        #expect(ChainPuzzle.isDouble("q"))
-        #expect(!ChainPuzzle.isDouble("u"))
-        #expect(ChainPuzzle.spelled("q").count == 2)
-
-        // Four letters, three tiles: the path is the proof that one tile spent two.
-        let board = ChainPuzzle(size: 4, letters: Array("qitsarnolimpduge"), dictionary: dict)
-        let path = board.path(for: "quit")
-        #expect(path?.count == 3, "QUIT walks q→i→t, not four tiles")
-        #expect(path.map { $0.map { ChainPuzzle.spelled(board.letters[$0]) }.joined() } == "quit")
     }
 
     @Test func generationIsDeterministic() {

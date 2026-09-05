@@ -50,21 +50,17 @@ public struct ChainPuzzle: Sendable {
         self.parPoints = points.prefix(Self.parWordCount).reduce(0, +)
     }
 
-    /// The letters a tile contributes ("qu" for 'q').
-    public static func spelled(_ tile: Character) -> String {
-        tile == "q" ? "qu" : String(tile)
-    }
+    /// The letters a tile contributes. One tile, one letter — including Q.
+    ///
+    /// Boggle's Q die famously reads "Qu" because Q is nearly always followed
+    /// by U, and Kern shipped that convention. It is wrong here: a tile that
+    /// silently spends two of a word's letters is a puzzle about the game's
+    /// rules rather than about the word, and players read it as a bug. A Q on
+    /// this board is a Q; QU words need the U that the same die also rolls.
+    public static func spelled(_ tile: Character) -> String { String(tile) }
 
-    /// How the tile is printed on the board. Boggle's Qu die is printed "Qu",
-    /// not "QU", and the difference is the whole point: a capital followed by
-    /// a lowercase letter reads as one tile carrying two letters, where two
-    /// capitals read as a typo. Everything else is a plain capital.
-    public static func printed(_ tile: Character) -> String {
-        tile == "q" ? "Qu" : String(tile).uppercased()
-    }
-
-    /// Does this tile spend two of a word's letters? Only the Qu die does.
-    public static func isDouble(_ tile: Character) -> Bool { tile == "q" }
+    /// How the tile is printed on the board — a plain capital, every letter.
+    public static func printed(_ tile: Character) -> String { String(tile).uppercased() }
 
     /// Is `word` findable on this board (path exists) AND in the dictionary?
     /// The UI validates paths itself during a drag; this is the engine truth.

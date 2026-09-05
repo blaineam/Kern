@@ -108,13 +108,8 @@ struct ChainBoardView: View {
         .accessibilityLabel(tileLabel(puzzle.letters[index]))
     }
 
-    /// The Qu tile has to announce its own arithmetic: a player who cannot see
-    /// the small u has no other way to learn that this one tile spends two of
-    /// the word's letters.
     private func tileLabel(_ tile: Character) -> Text {
-        ChainPuzzle.isDouble(tile)
-            ? Text("Q U, counts as two letters")
-            : Text(verbatim: ChainPuzzle.printed(tile))
+        Text(verbatim: ChainPuzzle.printed(tile))
     }
 
     private func scale(selected: Bool, pulsing: Bool) -> CGFloat {
