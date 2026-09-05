@@ -28,18 +28,22 @@ public enum Daily {
 
     /// Free play: endless boards in whatever world the player chose. Any seed
     /// works — free boards carry no cross-player contract, only the engine's
-    /// same generators and par.
+    /// same generators and par. `recent` carries the words of the board this
+    /// one replaces, so an hour of "Next puzzle" doesn't circle the same
+    /// vocabulary; dailies never pass it, and so stay identical worldwide.
     public static func freeBoard(
         mode: GameMode,
         world: WorldID,
         seed: UInt64,
-        dictionary: WordDictionary
+        dictionary: WordDictionary,
+        avoiding recent: Set<String> = []
     ) -> Board {
-        build(mode: mode, world: world, seed: seed, dictionary: dictionary)
+        build(mode: mode, world: world, seed: seed, dictionary: dictionary, recent: recent)
     }
 
     private static func build(
-        mode: GameMode, world: WorldID, seed: UInt64, dictionary: WordDictionary
+        mode: GameMode, world: WorldID, seed: UInt64, dictionary: WordDictionary,
+        recent: Set<String> = []
     ) -> Board {
         switch mode {
         case .chain:
@@ -48,12 +52,22 @@ public enum Daily {
         case .wheel:
             Board(mode: mode, world: world,
                   chain: nil,
-                  wheel: .generate(seed: seed, world: world, dictionary: dictionary),
+                  wheel: .generate(seed: seed, world: world, dictionary: dictionary,
+                                   avoiding: recent),
                   search: nil)
         case .search:
             Board(mode: mode, world: world,
                   chain: nil, wheel: nil,
-                  search: .generate(seed: seed, world: world, dictionary: dictionary))
+                  search: .generate(seed: seed, world: world, dictionary: dictionary,
+                                    avoiding: recent))
         }
+    }
+
+    /// The words a finished board showed — what the next free board should
+    /// steer away from.
+    public static func shownWords(_ board: Board) -> Set<String> {
+        if let wheel = board.wheel { return Set(wheel.placements.map(\.word)) }
+        if let search = board.search { return Set(search.placements.map(\.word)) }
+        return []
     }
 }

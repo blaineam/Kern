@@ -21,5 +21,9 @@ let package = Package(
             ]
         ),
         .testTarget(name: "KernCoreTests", dependencies: ["KernCore"]),
+        // Measurement tool, not shipped: reports how varied generated boards
+        // are across worlds, seeds, sittings, and a run of dailies.
+        // `swift run --package-path KernCore kern-variety`
+        .executableTarget(name: "kern-variety", dependencies: ["KernCore"]),
     ]
 )

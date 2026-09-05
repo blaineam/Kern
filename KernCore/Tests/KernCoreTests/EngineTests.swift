@@ -147,6 +147,28 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         let b = WheelPuzzle.generate(seed: 5, dictionary: dict)
         #expect(a.wheelLetters == b.wheelLetters)
         #expect(a.placements == b.placements)
+        #expect(a.starters == b.starters)
+        #expect(a.parPoints == b.parPoints)
+        #expect(a.bonusWords == b.bonusWords)
+    }
+
+    /// Literal boards, not just self-consistency. Selection walks dictionaries
+    /// and sets whose iteration order is Hasher-seeded — a fresh seed every
+    /// launch — so only pinned values prove the daily is the same puzzle in a
+    /// second process on a second device. Regenerate deliberately with
+    /// `swift run --package-path KernCore kern-variety --pin`.
+    @Test func pinnedBoardsSurviveAFreshProcess() {
+        func spelled(_ puzzle: WheelPuzzle) -> String {
+            puzzle.placements
+                .map { "\($0.word)@\($0.row),\($0.col)\($0.across ? "-" : "|")" }
+                .joined(separator: " ")
+        }
+        #expect(spelled(WheelPuzzle.generate(seed: 5, world: .ocean, dictionary: dict))
+            == "piracy@1,2- pray@0,4| pair@1,2| carp@1,6| pay@4,6- car@4,0- cry@4,0|")
+        #expect(spelled(WheelPuzzle.generate(seed: 99, world: .library, dictionary: dict))
+            == "chapter@2,0- reach@2,6| caper@0,3| are@4,2- eat@3,6- the@3,8| art@4,2|")
+        #expect(spelled(WheelPuzzle.generate(seed: 12_345, world: .forest, dictionary: dict))
+            == "bawling@5,1- align@1,6| liang@2,6- wing@5,3| lawn@1,8| bang@8,0- nag@0,10|")
     }
 
     @Test(arguments: [UInt64(3), 99, 12345, 777, 424242])
@@ -156,6 +178,137 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         let puzzle = WheelPuzzle.generate(seed: seed, dictionary: dict)
         let shorts = puzzle.placements.filter { $0.word.count <= 4 }
         #expect(shorts.count >= 2, "seed \(seed): grid lacks 3–4 letter on-ramp words")
+    }
+}
+
+/// The variety contract. A board that is one long anchor over a bed of
+/// three-letter words plays the same every time, and an hour of free play
+/// turns into the same forty words — these bound both.
+@Suite struct VarietyTests {
+    /// Mirrors the app's `RecentWords.depth`.
+    static let recentDepth = 4
+
+    private static func sample(world: WorldID, seeds: Int) -> [WheelPuzzle] {
+        (0..<seeds).map {
+            WheelPuzzle.generate(
+                seed: UInt64($0) &* 0x9E37_79B9_7F4A_7C15 &+ 1, world: world, dictionary: dict)
+        }
+    }
+
+    /// One free-play sitting: consecutive boards, each steered away from the
+    /// last few — exactly how `GameHostView` advances.
+    private static func sitting(world: WorldID, boards: Int, seed: UInt64) -> [[String]] {
+        var rng = SplitMix64(seed: seed)
+        var clock: UInt64 = 1_790_000_000_000
+        var window = [Set<String>]()
+        var out = [[String]]()
+        for _ in 0..<boards {
+            let recent = window.reduce(into: Set<String>()) { $0.formUnion($1) }
+            let puzzle = WheelPuzzle.generate(
+                seed: clock, world: world, dictionary: dict, avoiding: recent)
+            let words = puzzle.placements.map(\.word)
+            out.append(words)
+            window.append(Set(words))
+            if window.count > recentDepth { window.removeFirst() }
+            clock &+= 60_000 &+ (rng.next() % 150_000)
+        }
+        return out
+    }
+
+    @Test(arguments: [WorldID.ocean, .library, .desert, .snowfall])
+    func gridsMixWordLengths(world: WorldID) {
+        let puzzles = Self.sample(world: world, seeds: 10)
+        let words = puzzles.flatMap { $0.placements.map(\.word) }
+        let threes = Double(words.filter { $0.count <= 3 }.count) / Double(words.count)
+        #expect(threes < 0.5, "\(world.rawValue): grid is still a bed of threes (\(threes))")
+        let fours = words.filter { $0.count == 4 }.count
+        #expect(fours > words.count / 8, "\(world.rawValue): four-letter words barely appear")
+        for puzzle in puzzles {
+            // The on-ramp survives the richer mix…
+            #expect(puzzle.placements.filter { $0.word.count <= 4 }.count >= 2,
+                    "\(world.rawValue): board lost its on-ramp")
+            // …and tiles shrink to fit the box, so the box stays readable.
+            #expect(puzzle.rows <= 11 && puzzle.cols <= 11,
+                    "\(world.rawValue): \(puzzle.rows)x\(puzzle.cols) grid is too big to read")
+        }
+    }
+
+    /// Pooled across worlds on purpose: a single world's anchors can be stingy
+    /// with long sub-words (Library's are), and the contract is about what a
+    /// player meets across a session, not what one vocabulary can guarantee.
+    @Test func mostBoardsCarryALongWordBesidesTheAnchor() {
+        let puzzles: [WheelPuzzle] = [WorldID.ocean, .library, .desert, .park, .river, .forest]
+            .flatMap { Self.sample(world: $0, seeds: 8) }
+        let withLong = puzzles.filter { $0.placements.dropFirst().contains { $0.word.count >= 5 } }
+        #expect(Double(withLong.count) / Double(puzzles.count) >= 0.6,
+                "only \(withLong.count) of \(puzzles.count) boards have a 5+ word besides the anchor")
+    }
+
+    @Test func aSittingDoesNotCircleTheSameWords() {
+        let boards = Self.sitting(world: .ocean, boards: 20, seed: 0xBEEF)
+        var tally = [String: Int]()
+        for board in boards {
+            for word in Set(board) { tally[word, default: 0] += 1 }
+        }
+        let worst = tally.max { $0.value < $1.value }
+        #expect((worst?.value ?? 0) <= 5,
+                "\(worst?.key ?? "-") showed up on \(worst?.value ?? 0) of 20 boards")
+        let slots = boards.reduce(0) { $0 + $1.count }
+        #expect(Double(tally.count) / Double(slots) >= 0.8,
+                "a sitting of 20 reuses too much of its vocabulary")
+        // Back-to-back boards are what a player notices most.
+        for (previous, next) in zip(boards, boards.dropFirst()) {
+            let shared = Set(previous).intersection(next)
+            #expect(shared.count <= 2, "consecutive boards share \(shared.sorted())")
+        }
+    }
+
+    @Test func searchSittingsRotateTheWorldVocabulary() {
+        var window = [Set<String>]()
+        var previous = [String]()
+        for i in 0..<12 {
+            let recent = window.reduce(into: Set<String>()) { $0.formUnion($1) }
+            let puzzle = SearchPuzzle.generate(
+                seed: UInt64(i) &* 0x9E37_79B9_7F4A_7C15 &+ 7, world: .ocean,
+                dictionary: dict, avoiding: recent)
+            let words = puzzle.placements.map(\.word)
+            #expect(Set(words).intersection(previous).isEmpty,
+                    "search board \(i) repeats the one before it")
+            previous = words
+            window.append(Set(words))
+            if window.count > Self.recentDepth { window.removeFirst() }
+        }
+    }
+
+    /// Steering is still a pure function of its inputs — the free-play seed
+    /// plus what the player just saw.
+    @Test func steeringStaysDeterministic() {
+        let recent: Set<String> = ["are", "sea", "eat", "herring", "otter"]
+        let a = WheelPuzzle.generate(seed: 4_242, world: .ocean, dictionary: dict, avoiding: recent)
+        let b = WheelPuzzle.generate(seed: 4_242, world: .ocean, dictionary: dict, avoiding: recent)
+        #expect(a.placements == b.placements)
+        #expect(a.starters == b.starters)
+        let s1 = SearchPuzzle.generate(seed: 4_242, world: .ocean, dictionary: dict, avoiding: recent)
+        let s2 = SearchPuzzle.generate(seed: 4_242, world: .ocean, dictionary: dict, avoiding: recent)
+        #expect(s1.placements == s2.placements)
+        #expect(s1.letters == s2.letters)
+    }
+
+    /// The daily contract: no player's history can reach it. `Daily.board`
+    /// takes no recency at all, and the same day yields the same board.
+    @Test func dailiesAreUntouchedByAnyHistory() {
+        for mode in GameMode.allCases {
+            let a = Daily.board(mode: mode, day: fixedDay, dictionary: dict, calendar: utcCalendar)
+            let b = Daily.board(mode: mode, day: fixedDay, dictionary: dict, calendar: utcCalendar)
+            #expect(Daily.shownWords(a) == Daily.shownWords(b))
+            #expect(a.parPoints == b.parPoints)
+            #expect(a.world == b.world)
+        }
+        // An empty history is the same board as no history: free play and the
+        // daily generator can never drift apart on the shared seed.
+        let plain = WheelPuzzle.generate(seed: 777, world: .ocean, dictionary: dict)
+        let empty = WheelPuzzle.generate(seed: 777, world: .ocean, dictionary: dict, avoiding: [])
+        #expect(plain.placements == empty.placements)
     }
 }
 

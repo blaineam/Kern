@@ -341,6 +341,31 @@ final class GameSession {
     }
 }
 
+/// What the last few free boards showed, per mode. Generation steers away
+/// from it, so an hour of "Next puzzle" stops circling the same vocabulary —
+/// and the anchor word a player just spelled doesn't come back four boards
+/// later. Memory for this run only, and dailies never consult it, so the
+/// shared daily board stays identical for everyone.
+@MainActor
+final class RecentWords {
+    static let shared = RecentWords()
+    /// Four boards back is what a player can still remember; deeper starts
+    /// starving the smaller world vocabularies for no felt gain.
+    static let depth = 4
+    private var boards: [GameMode: [Set<String>]] = [:]
+
+    func words(for mode: GameMode) -> Set<String> {
+        (boards[mode] ?? []).reduce(into: Set<String>()) { $0.formUnion($1) }
+    }
+
+    func remember(_ words: Set<String>, for mode: GameMode) {
+        var recent = boards[mode] ?? []
+        recent.append(words)
+        if recent.count > Self.depth { recent.removeFirst(recent.count - Self.depth) }
+        boards[mode] = recent
+    }
+}
+
 /// Live sessions for this run, keyed by route — backing out of a board and
 /// returning must land on the same game, mid-thought.
 @MainActor

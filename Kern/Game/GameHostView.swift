@@ -91,14 +91,16 @@ struct GameHostView: View {
                 return
             }
 
+            let recent = isDaily ? [] : RecentWords.shared.words(for: mode)
             let board = await Task.detached {
                 isDaily
                     ? Daily.board(mode: mode, dictionary: dictionary)
                     : Daily.freeBoard(
                         mode: mode, world: worldID,
                         seed: UInt64(bitPattern: Int64(Date.now.timeIntervalSince1970 * 1000)),
-                        dictionary: dictionary)
+                        dictionary: dictionary, avoiding: recent)
             }.value
+            if !isDaily { RecentWords.shared.remember(Daily.shownWords(board), for: mode) }
             let session: GameSession
             if isDaily, ScreenshotMode.demoSolveCount == nil,
                let restored = GameSession.restoreDaily(
@@ -193,13 +195,17 @@ struct GameHostView: View {
         } else {
             worldID = activeWorld.id
         }
+        // The last few boards steer the next one away from their words: an
+        // hour of "Next puzzle" shouldn't circle the same vocabulary.
+        let recent = RecentWords.shared.words(for: mode)
         Task {
             let board = await Task.detached {
                 Daily.freeBoard(
                     mode: mode, world: worldID,
                     seed: UInt64(bitPattern: Int64(Date.now.timeIntervalSince1970 * 1000)),
-                    dictionary: dictionary)
+                    dictionary: dictionary, avoiding: recent)
             }.value
+            RecentWords.shared.remember(Daily.shownWords(board), for: mode)
             let next = GameSession(
                 mode: mode, board: board, dictionary: dictionary, isDaily: false)
             SessionStore.shared.keep(next, for: "free.\(mode.rawValue)")

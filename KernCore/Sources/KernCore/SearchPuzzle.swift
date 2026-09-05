@@ -21,24 +21,31 @@ public struct SearchPuzzle: Sendable {
     public let placements: [Placement]
     public let parPoints: Int
 
+    /// `recent` is the handful of words the player just saw. A world's
+    /// vocabulary is small — eight of roughly fifty per board — so without
+    /// this a sitting cycles the same words every second or third grid. It
+    /// only reorders (a recent word still places when nothing else fits) and
+    /// defaults to empty, so dailies stay byte-identical for everyone.
     public static func generate(
         seed: UInt64,
         world: WorldID,
         dictionary: WordDictionary,
         size: Int = 8,
-        wordTarget: Int = 8
+        wordTarget: Int = 8,
+        avoiding recent: Set<String> = []
     ) -> SearchPuzzle {
         // Decoy fill is random letters: it can accidentally spell something
         // unprintable along a line. Screen the finished grid and re-roll the
         // whole board deterministically until clean.
         var puzzle = attempt(seed: seed, world: world, dictionary: dictionary,
-                             size: size, wordTarget: wordTarget)
+                             size: size, wordTarget: wordTarget, recent: recent)
         var tries = 1
         while tries < 64,
               BoardScreen.firstViolation(size: size, letters: puzzle.letters) != nil {
             puzzle = attempt(
                 seed: BoardScreen.salted(seed, attempt: tries),
-                world: world, dictionary: dictionary, size: size, wordTarget: wordTarget)
+                world: world, dictionary: dictionary, size: size,
+                wordTarget: wordTarget, recent: recent)
             tries += 1
         }
         return puzzle
@@ -49,15 +56,20 @@ public struct SearchPuzzle: Sendable {
         world: WorldID,
         dictionary: WordDictionary,
         size: Int,
-        wordTarget: Int
+        wordTarget: Int,
+        recent: Set<String>
     ) -> SearchPuzzle {
         var rng = SplitMix64(seed: seed)
         let resonance = Resonance.load(world)
         // Familiar, grid-sized words only.
-        let pool = resonance.allWords
+        let shuffled = resonance.allWords
             .filter { $0.count >= 4 && $0.count <= size }
             .sorted()
             .shuffled(using: &rng)
+        // A stable partition, so an empty `recent` leaves the order untouched.
+        let pool = recent.isEmpty
+            ? shuffled
+            : shuffled.filter { !recent.contains($0) } + shuffled.filter { recent.contains($0) }
 
         var cells = [Character?](repeating: nil, count: size * size)
         var placements = [Placement]()

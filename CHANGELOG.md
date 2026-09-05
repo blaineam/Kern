@@ -10,6 +10,27 @@ All notable changes to Kern are documented here.
   dictionary, offline and private like the rest of the app.
 
 ### Changed
+- **Wheel crosswords are no longer a bed of three-letter words.** The grid filled from one
+  list sorted shortest-first and then most-common-first, so every board came out the same
+  shape — one long anchor over six three-letter words, always the friendliest ones the
+  letters allowed. Across a 1,080-board sample, 84% of grid words were exactly three
+  letters, a five-letter word never appeared at all, and "are" turned up on one board in
+  six. The placer now asks for a length mix (a two-word short on-ramp, then a spread that
+  leans four and five) and draws each word by weight against its everyday-frequency rank
+  instead of taking the top of the list. Same sample: 31% threes, 33% fours, 19% fives,
+  "are" on one board in sixteen, and 1,752 distinct words shown where 683 used to be
+  recycled. Word familiarity holds at every length — the shift is the mix, not the
+  vocabulary. Grid shape varies too: a repeated anchor no longer rebuilds the identical
+  crossword, and the box stays inside the eleven cells the old layout already reached.
+  Par rises with the longer words, from about 10 points a board to 12, which buys eight
+  more seconds of par time.
+- **An hour of free play stops circling the same forty words.** Every "Next puzzle" now
+  steers away from the words of the last four boards, in Wheel and in Search. Over a
+  sitting of twenty boards, a Wheel word that could appear on nine of them now appears on
+  at most three, and a Search word on at most four instead of eleven; back-to-back repeats
+  are gone. Daily and shared boards never consult this history, so the day's puzzle stays
+  the same puzzle for everyone, everywhere, offline — pinned boards in the test suite prove
+  it survives a fresh process.
 - **Word Search says how to look a word up.** Tapping a found word has always opened its
   definition, but the only hint was an eight-point book glyph at 60% opacity — the mode read as
   having no dictionary at all. The hint is now written out once a word has been found, and the

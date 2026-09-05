@@ -32,5 +32,10 @@ dist/
 * [0-9].swift
 * [0-9].txt
 
+# Soren run artifacts. Named, not globbed as `soren-*` — the config beside
+# them (soren.config.mjs) is tracked.
+soren-junit.xml
+soren-results.json
+
 # Session tooling (agent worktrees live here)
 .claude/
