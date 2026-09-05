@@ -19,6 +19,9 @@ struct PuzzleCompleteOverlay: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var revealed = false
+    /// The last word found, queued for the dictionary. The overlay is the one screen every mode
+    /// ends on, so putting the lookup here gives Wheel, Chain and Search the same gesture.
+    @State private var defining: DefinedWord?
     @State private var burst = false
 
     var body: some View {
@@ -89,6 +92,22 @@ struct PuzzleCompleteOverlay: View {
                         }
                         .buttonStyle(.plain)
                     }
+                    if let last = session.found.last?.word {
+                        Button { defining = DefinedWord(word: last) } label: {
+                            Label {
+                                Text("Define \(last.uppercased())")
+                            } icon: {
+                                Image(systemName: "book")
+                            }
+                            .font(.callout.weight(.medium))
+                            .foregroundStyle(world.tileInk.opacity(0.85))
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 10)
+                            .background(world.tileInk.opacity(0.08), in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(Text("Shows the definition of the last word you found"))
+                    }
                     Button(action: onDone) {
                         Text("Home")
                             .font(.callout.weight(.medium))
@@ -106,6 +125,7 @@ struct PuzzleCompleteOverlay: View {
             .padding(24)
         }
         .accessibilityAddTraits(.isModal)
+        .definitionSheet(for: $defining)
         .onAppear(perform: reveal)
     }
 

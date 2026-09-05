@@ -267,6 +267,14 @@ struct SearchPlayView: View {
             Text("Hidden words")
                 .font(.footnote.smallCaps())
                 .foregroundStyle(world.tileFace.opacity(0.6))
+            // The chips have opened definitions since Search shipped, but an 8pt book glyph at 60%
+            // opacity told nobody: the mode read as having no lookup at all. Say it once, and only
+            // once there is something to tap.
+            if !foundWords.isEmpty {
+                Text("Tap a found word for its definition")
+                    .font(.caption2)
+                    .foregroundStyle(world.tileFace.opacity(0.45))
+            }
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 110), spacing: 8)], spacing: 8) {
                 ForEach(placementWords, id: \.self) { word in
                     chip(for: word)
@@ -294,8 +302,8 @@ struct SearchPlayView: View {
                     .minimumScaleFactor(0.7)
                 if isFound {
                     Image(systemName: "book")
-                        .font(.system(size: 8, weight: .semibold))
-                        .opacity(0.6)
+                        .font(.system(size: 11, weight: .semibold))
+                        .opacity(0.9)
                 }
             }
             .foregroundStyle(isFound ? world.tileInk.opacity(0.75) : world.tileInk)

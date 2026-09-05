@@ -2,6 +2,19 @@
 
 All notable changes to Kern are documented here.
 
+## [Next] — Unreleased
+
+### Added
+- **Define the last word you found, from the game-over screen.** Every mode ends on the same
+  completion card, so the lookup lives there: one tap on "Define WORD" opens Apple's on-device
+  dictionary, offline and private like the rest of the app.
+
+### Changed
+- **Word Search says how to look a word up.** Tapping a found word has always opened its
+  definition, but the only hint was an eight-point book glyph at 60% opacity — the mode read as
+  having no dictionary at all. The hint is now written out once a word has been found, and the
+  glyph is legible.
+
 ## [1.0.0] — Unreleased
 
 Kern is born: a word game about handling letters with care.
