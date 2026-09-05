@@ -94,7 +94,7 @@ struct ChainBoardView: View {
                 RoundedRectangle(cornerRadius: corner)
                     .strokeBorder(world.accent, lineWidth: max(2, cell * 0.045))
             }
-            Text(verbatim: ChainPuzzle.spelled(puzzle.letters[index]).uppercased())
+            Text(verbatim: ChainPuzzle.printed(puzzle.letters[index]))
                 .font(.system(size: cell * 0.34, weight: .semibold, design: .rounded))
                 .foregroundStyle(world.tileInk)
                 .minimumScaleFactor(0.6)
@@ -105,7 +105,16 @@ struct ChainBoardView: View {
             color: world.backgroundTop.opacity(selected ? 0.35 : 0),
             radius: cell * 0.08, y: cell * 0.03)
         .hintWiggle(hinted, accent: world.accent)
-        .accessibilityLabel(Text(verbatim: ChainPuzzle.spelled(puzzle.letters[index]).uppercased()))
+        .accessibilityLabel(tileLabel(puzzle.letters[index]))
+    }
+
+    /// The Qu tile has to announce its own arithmetic: a player who cannot see
+    /// the small u has no other way to learn that this one tile spends two of
+    /// the word's letters.
+    private func tileLabel(_ tile: Character) -> Text {
+        ChainPuzzle.isDouble(tile)
+            ? Text("Q U, counts as two letters")
+            : Text(verbatim: ChainPuzzle.printed(tile))
     }
 
     private func scale(selected: Bool, pulsing: Bool) -> CGFloat {

@@ -55,6 +55,17 @@ public struct ChainPuzzle: Sendable {
         tile == "q" ? "qu" : String(tile)
     }
 
+    /// How the tile is printed on the board. Boggle's Qu die is printed "Qu",
+    /// not "QU", and the difference is the whole point: a capital followed by
+    /// a lowercase letter reads as one tile carrying two letters, where two
+    /// capitals read as a typo. Everything else is a plain capital.
+    public static func printed(_ tile: Character) -> String {
+        tile == "q" ? "Qu" : String(tile).uppercased()
+    }
+
+    /// Does this tile spend two of a word's letters? Only the Qu die does.
+    public static func isDouble(_ tile: Character) -> Bool { tile == "q" }
+
     /// Is `word` findable on this board (path exists) AND in the dictionary?
     /// The UI validates paths itself during a drag; this is the engine truth.
     public func isFindable(_ word: String) -> Bool { allWords.contains(word) }

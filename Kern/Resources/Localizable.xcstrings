@@ -2864,6 +2864,9 @@
         }
       }
     },
+    "One tile, two letters — spell QUIT in four steps." : {
+      "extractionState" : "manual"
+    },
     "Par reached!" : {
       "localizations" : {
         "de" : {
@@ -3123,6 +3126,9 @@
           }
         }
       }
+    },
+    "Q U, counts as two letters" : {
+      "extractionState" : "manual"
     },
     "Quality %lld%%" : {
       "localizations" : {

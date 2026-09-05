@@ -5,7 +5,14 @@ import SwiftUI
 /// gesture demo, shown once (replayable from Settings). Deliberately light —
 /// the modes teach themselves; this removes the first ten seconds of doubt.
 enum Tutorial {
-    private static func key(_ mode: GameMode) -> String { "kern.tutorial.seen.\(mode.rawValue)" }
+    /// Bumped for a single mode when its card gains something players who
+    /// already dismissed it still need — Chain's Qu tile. That mode's card
+    /// comes back once; the others keep the flag they already have.
+    private static func revision(_ mode: GameMode) -> String { mode == .chain ? ".2" : "" }
+
+    private static func key(_ mode: GameMode) -> String {
+        "kern.tutorial.seen.\(mode.rawValue)\(revision(mode))"
+    }
 
     static func shouldShow(_ mode: GameMode) -> Bool {
         !UserDefaults.standard.bool(forKey: key(mode))
@@ -42,6 +49,7 @@ struct TutorialOverlay: View {
                     .font(.callout)
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.secondary)
+                quNote
                 Text("Same puzzle, same par — everyone, every day.")
                     .font(.footnote.smallCaps())
                     .foregroundStyle(.secondary)
@@ -87,6 +95,27 @@ struct TutorialOverlay: View {
             String(localized: "Spell through the wheel's letters. Crossword words fill the grid; every other real word banks as a bonus.")
         case .search:
             String(localized: "Words hide in straight lines, any of eight directions — and every one of them belongs to this world.")
+        }
+    }
+
+    /// Chain's one genuine surprise: a die that carries two letters. Q almost
+    /// never appears without U, so the classic die pairs them — but a tile
+    /// reading "Qu" is startling enough that the card had better say it out
+    /// loud instead of letting a player decide the game is broken.
+    @ViewBuilder
+    private var quNote: some View {
+        if mode == .chain {
+            HStack(spacing: 8) {
+                Text(verbatim: ChainPuzzle.printed("q"))
+                    .font(.system(size: 15, weight: .semibold, design: .rounded))
+                    .frame(width: 28, height: 28)
+                    .background(world.accent.opacity(0.3), in: RoundedRectangle(cornerRadius: 7))
+                Text("One tile, two letters — spell QUIT in four steps.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .accessibilityElement(children: .combine)
         }
     }
 

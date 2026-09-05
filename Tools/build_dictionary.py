@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
 """Compile Kern's word list into a minimized DAWG binary.
 
-Input:  Resources/Dictionary/enable1.txt  minus  Resources/Dictionary/Exclusions.txt
-Output: Resources/Dictionary/kern.dawg
+Input:  Resources/Dictionary/enable1.txt, minus every subtraction list beside it:
+          Exclusions.txt          family-friendly guarantee
+          Undefined.txt           no entry in the device dictionary — the
+                                  player taps the word and gets nothing
+          ForeignInflections.txt  BANI, KRONOR: real in a dictionary, but only
+                                  as a foreign coin's plural
+        The last two are written by Tools/dictionary_audit.swift.
+Output: KernCore/Sources/KernCore/Resources/kern.dawg
 
 Binary format (little-endian), read by KernKit/Dictionary.swift:
   header:  "KDWG" | UInt32 version=1 | UInt32 nodeCount | UInt32 rootIndex
@@ -22,7 +28,8 @@ import hashlib, random, struct, sys, os
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "Resources/Dictionary/enable1.txt")
-EXCL = os.path.join(ROOT, "Resources/Dictionary/Exclusions.txt")
+DICT = os.path.join(ROOT, "Resources/Dictionary")
+EXCL_FILES = ("Exclusions.txt", "Undefined.txt", "ForeignInflections.txt")
 OUT = os.path.join(ROOT, "KernCore/Sources/KernCore/Resources/kern.dawg")
 
 MIN_LEN, MAX_LEN = 3, 15
@@ -30,9 +37,12 @@ MIN_LEN, MAX_LEN = 3, 15
 
 def load_words():
     excl = set()
-    if os.path.exists(EXCL):
-        with open(EXCL) as f:
-            excl = {w.strip().lower() for w in f if w.strip() and not w.startswith("#")}
+    for name in EXCL_FILES:
+        path = os.path.join(DICT, name)
+        if not os.path.exists(path):
+            continue
+        with open(path) as f:
+            excl |= {w.strip().lower() for w in f if w.strip() and not w.startswith("#")}
     words = []
     with open(SRC) as f:
         for line in f:
@@ -179,7 +189,9 @@ def main():
         if m not in wordset and r.contains(m):
             false_hits.append(m)
     assert not false_hits, f"VERIFY FAIL: false positives {false_hits[:5]}"
-    for probe, want in [("kern", True), ("kerning", True), ("keming", False), ("zzzz", False)]:
+    for probe, want in [("kern", True), ("kerning", True), ("keming", False), ("zzzz", False),
+                        ("rain", True), ("banning", True), ("oxen", True),
+                        ("uns", False), ("oxes", False), ("bani", False)]:
         assert r.contains(probe) == want, probe
     print(f"verify: all {len(words)} words found, 5000 mutations clean, probes ok")
 

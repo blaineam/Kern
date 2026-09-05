@@ -8,16 +8,19 @@ sits right; done badly, "kerning" reads as "keming". This game is the joke, take
 
 ## Shape
 
-- `KernCore/` — pure-Swift engine (SPM): DAWG dictionary (168k words, 474 KB), seeded daily
-  generation, per-mode solvers, par + fairness scoring, worlds & resonance content. `swift test`
-  runs 41 tests on macOS; `scripts/coverage-check.sh` ratchets ≥85% line coverage. The
+- `KernCore/` — pure-Swift engine (SPM): DAWG dictionary (119k words, 362 KB — every one of
+  them defined by the dictionary on the player's device), seeded daily generation, per-mode
+  solvers, par + fairness scoring, worlds & resonance content. `swift test`
+  runs 47 tests on macOS; `scripts/coverage-check.sh` ratchets ≥85% line coverage. The
   `kern-variety` target measures how repetitive generated boards are — length mix, most-repeated
   words, and what a twenty-board sitting feels like (`swift run --package-path KernCore
   kern-variety`; `--pin` reprints the boards the determinism test pins).
 - `Kern/` — SwiftUI app: worlds (8 evergreen + 5 seasonal, calendar-automatic), gameplay,
   Game Center, generated music, MillerKit about/rating.
-- `Tools/` — dictionary compiler (`build_dictionary.py`), resonance validator, icon generator,
-  screenshot capture.
+- `Tools/` — dictionary compiler (`build_dictionary.py`), commonness gate (`build_common.py`),
+  device-dictionary audit (`dictionary_audit.swift` — decides what the game may accept at all;
+  see `Resources/Dictionary/PROVENANCE.txt`), resonance validator, icon generator, screenshot
+  capture.
 - Design: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Build
@@ -36,5 +39,7 @@ build phase handles the rest).
 - Zero data collection, fully offline; Game Center is the only network surface and is a
   mirror, never the source of truth.
 - Fairness is law: nothing cosmetic — worlds, seasons, reactions — may touch scoring.
+- Every word the game accepts is a word the player can look up. Rarity is fine; a word with
+  no dictionary entry is not, however legal it is in Scrabble.
 - State never signals by color alone (colorblind-safe by construction).
 - $4.99 flat. No IAP, no ads, no subscriptions.

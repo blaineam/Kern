@@ -10,6 +10,33 @@ All notable changes to Kern are documented here.
   dictionary, offline and private like the rest of the app.
 
 ### Changed
+- **Every word Kern accepts is now a word you can look up.** The dictionary was ENABLE, the
+  Scrabble tournament list — a list of legal *plays*, not of words anyone can define. Asked
+  the same dictionary an iPhone answers with, 48,599 of its 167,982 entries came back with
+  nothing at all: UNS, OXES, AAL, GOX, ZEK. A player who found one, tapped it, and got an
+  empty sheet was right to conclude the game had made it up. Those are gone, along with the 36
+  words whose only entry is a foreign coin's plural — BANI is "ban²  *(plural bani)* a
+  monetary unit of Romania", which is why it looked up as just "ban". What is left is 119,383
+  words, and rarity was never the test: EDH, AIT, CWM and KHAT are as obscure as anything cut
+  and all four stay playable, because tapping them gives you something back. One world word
+  went with them (ROSEBUSH, which no dictionary carries as one word).
+- **The game stops asking you to find words that aren't words.** The list it may *require* —
+  crossword slots, hints, the nudge that wiggles a tile — came from film-subtitle frequency,
+  which is thick with things that only look like vocabulary. It has lost 672 of them: 121 that
+  no longer exist in the dictionary at all, 211 proper nouns (PARIS, JERRY, MONSIEUR — still
+  playable, just never demanded), and 340 short words from the deep tail, where the junk turns
+  out to live. Among three-letter entries the nonsense rate climbs from 2% inside rank 2,000 to
+  24% past rank 17,000 — MAS, MIS, RES, ORA, ARF — while a rare seven-letter word still reads
+  as a word, so the cap is on length, not on rank. Three-letter grid words are now median rank
+  900 where they were 1,252, and the share of any grid word deeper than rank 8,000 falls from
+  30% to 24%. The on-ramp survives: 462 three-letter words remain, and no board lost its short
+  words.
+- **Chain's Q tile says what it is.** The classic sixteen dice pair Q with U, because Q almost
+  never appears without one — but the tile printed "QU", which reads as a typo, not as a rule.
+  It now prints "Qu", the way Boggle has always printed it: one capital, one small letter, one
+  tile carrying two. VoiceOver says "Q U, counts as two letters", and Chain's how-to-play card
+  spells out the arithmetic — QUIT is four letters and three steps. Everyone gets that card
+  once more, including players who dismissed it long ago.
 - **Wheel crosswords are no longer a bed of three-letter words.** The grid filled from one
   list sorted shortest-first and then most-common-first, so every board came out the same
   shape — one long anchor over six three-letter words, always the friendliest ones the

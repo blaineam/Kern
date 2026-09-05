@@ -23,6 +23,39 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
         #expect(!dict.contains("Kern"))    // engine is lowercase-only by contract
     }
 
+    /// The DAWG shares subtrees between words, so a minimisation bug does not
+    /// corrupt one entry — it invents a whole family of strings that `contains`
+    /// waves through and the enumeration never produced. This pins the two
+    /// halves to each other in both directions, which is the only way that
+    /// class of bug ever shows up before a player finds a word nobody wrote.
+    @Test func theDawgAcceptsExactlyWhatItEnumerates() {
+        var enumerated = Set<String>()
+        dict.enumerateWords(minLength: 3, maxLength: 15) { enumerated.insert($0) }
+        #expect(enumerated.count == 119_383, "shipped word count — rebuild the DAWG deliberately")
+
+        for word in enumerated {
+            if !dict.contains(word) {
+                Issue.record("enumerated but not accepted: \(word)")
+                break
+            }
+        }
+
+        // The other direction: nothing outside the enumeration may be accepted.
+        // Mutating real words probes the neighbourhood where a shared-suffix
+        // bug would leak, which random noise almost never reaches.
+        var rng = SplitMix64(seed: 0x4B45_524E)  // "KERN"
+        let pool = enumerated.sorted()
+        var leaks = [String]()
+        for _ in 0..<200_000 {
+            var letters = Array(pool[Int(rng.next() % UInt64(pool.count))].utf8)
+            let at = Int(rng.next() % UInt64(letters.count))
+            letters[at] = 97 + UInt8(rng.next() % 26)
+            let mutated = String(decoding: letters, as: UTF8.self)
+            if dict.contains(mutated), !enumerated.contains(mutated) { leaks.append(mutated) }
+        }
+        #expect(leaks.isEmpty, "DAWG accepted strings it never enumerated: \(leaks.prefix(5))")
+    }
+
     @Test func cursorWalkSpellsWords() {
         var cursor = dict.rootCursor
         for letter in "kern".unicodeScalars {
@@ -84,6 +117,23 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
     @Test func quTilePlaysAsQu() {
         let board = ChainPuzzle(size: 4, letters: Array("qitsarnolimpduge"), dictionary: dict)
         #expect(board.isFindable("quit"))   // q spells "qu"
+    }
+
+    /// The Qu die is Boggle's, and it is the only reason Q is playable at all —
+    /// but a tile stamped "QU" reads as a typo. It prints "Qu", spends two of
+    /// the word's letters, and says so to VoiceOver.
+    @Test func theQuTileCarriesTwoLettersAndPrintsLikeIt() {
+        #expect(ChainPuzzle.printed("q") == "Qu", "a capital over a lowercase u, not two capitals")
+        #expect(ChainPuzzle.printed("k") == "K")
+        #expect(ChainPuzzle.isDouble("q"))
+        #expect(!ChainPuzzle.isDouble("u"))
+        #expect(ChainPuzzle.spelled("q").count == 2)
+
+        // Four letters, three tiles: the path is the proof that one tile spent two.
+        let board = ChainPuzzle(size: 4, letters: Array("qitsarnolimpduge"), dictionary: dict)
+        let path = board.path(for: "quit")
+        #expect(path?.count == 3, "QUIT walks q→i→t, not four tiles")
+        #expect(path.map { $0.map { ChainPuzzle.spelled(board.letters[$0]) }.joined() } == "quit")
     }
 
     @Test func generationIsDeterministic() {
@@ -164,11 +214,11 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
                 .joined(separator: " ")
         }
         #expect(spelled(WheelPuzzle.generate(seed: 5, world: .ocean, dictionary: dict))
-            == "piracy@1,2- pray@0,4| pair@1,2| carp@1,6| pay@4,6- car@4,0- cry@4,0|")
+            == "mailman@3,0- nail@1,2| mail@3,0| mama@0,5| main@3,4| lama@1,4- ana@6,3-")
         #expect(spelled(WheelPuzzle.generate(seed: 99, world: .library, dictionary: dict))
-            == "chapter@2,0- reach@2,6| caper@0,3| are@4,2- eat@3,6- the@3,8| art@4,2|")
+            == "chapter@2,0- reach@2,6| caper@0,3| are@4,2- era@4,4| her@6,6- ear@3,6-")
         #expect(spelled(WheelPuzzle.generate(seed: 12_345, world: .forest, dictionary: dict))
-            == "bawling@5,1- align@1,6| liang@2,6- wing@5,3| lawn@1,8| bang@8,0- nag@0,10|")
+            == "canopy@2,2- copy@1,5| pony@4,2- any@0,7| pay@4,2| cap@0,6- nay@6,0-")
     }
 
     @Test(arguments: [UInt64(3), 99, 12345, 777, 424242])
@@ -313,13 +363,67 @@ private let fixedDay = Date(timeIntervalSince1970: 1_790_000_000)
 }
 
 @Suite struct CommonWordTests {
-    @Test func acceptanceStaysBroadButSuggestionsStayFriendly() {
-        #expect(dict.contains("edh"), "arcana still ACCEPTED — finding it scores")
-        #expect(!dict.isCommon("edh"), "…but the game never requires or suggests it")
+    /// Every word the game accepts must be a word the player can look up. UNS
+    /// and OXES are legal ENABLE plays with no dictionary entry at all; BANI is
+    /// in the dictionary only as the plural of a Romanian coin. All three
+    /// taught a player nothing and read as invented.
+    @Test func everyAcceptedWordIsOneAPlayerCanLookUp() {
+        for arcana in ["uns", "oxes", "aal", "gox", "kue", "zek", "bani"] {
+            #expect(!dict.contains(arcana), "\(arcana) has no useful entry — never accept it")
+            #expect(!dict.isCommon(arcana), "\(arcana) must never be required either")
+        }
+        // Rarity is not the test — lookability is. EDH, AIT and CWM are just as
+        // obscure as the words above and stay playable, because a player who
+        // taps one gets a real entry back.
+        for rare in ["edh", "ait", "cwm", "khat", "pesos", "oxen", "banning", "quixotic"] {
+            #expect(dict.contains(rare), "\(rare) is defined — keep accepting it")
+        }
+    }
+
+    @Test func acceptanceStaysBroaderThanSuggestion() {
+        #expect(dict.contains("khat"), "rare but defined — still ACCEPTED, finding it scores")
+        #expect(!dict.isCommon("khat"), "…but the game never requires or suggests it")
         #expect(dict.isCommon("the"))
         #expect(dict.isCommon("ocean"))
+        #expect(dict.isCommon("rain"), "an ordinary word stays requirable")
         #expect((dict.commonRank(of: "the") ?? .max) < (dict.commonRank(of: "ocean") ?? .max),
                 "rank order follows everyday frequency")
+    }
+
+    /// The suggestion gate is a subset of acceptance. If it ever stops being
+    /// one, a hint can point at a word the board will then refuse.
+    @Test func everySuggestibleWordIsAcceptable() {
+        var checked = 0
+        dict.enumerateWords(minLength: 3, maxLength: 15) { word in
+            if dict.isCommon(word) { checked += 1 }
+        }
+        #expect(checked > 20_000, "the common list should be almost entirely playable")
+        for word in ["rain", "ocean", "banning", "harbor"] {
+            #expect(dict.isCommon(word) && dict.contains(word))
+        }
+    }
+
+    /// A proper noun is not vocabulary: the corpus is film dialogue, so it is
+    /// thick with PARIS and JERRY. They stay playable; a crossword slot never
+    /// demands a surname.
+    @Test func properNounsAreNeverRequired() {
+        for name in ["paris", "jerry", "texas", "monsieur", "berlin"] {
+            #expect(!dict.isCommon(name), "\(name) is a proper noun — never require it")
+        }
+        #expect(dict.isCommon("god"), "…but a lowercase word shadowed by one still counts")
+        #expect(dict.isCommon("goes"))
+        #expect(dict.isCommon("banks"))
+    }
+
+    /// Short words carry the corpus noise: MAS, MIS, RES, ORA all sit past
+    /// rank 15,000. Longer words hold up, so the cap is on length, not rank.
+    @Test func theShortTailIsCappedButTheOnRampSurvives() {
+        for noise in ["mas", "mis", "res", "ora", "als", "ems", "ins", "sos"] {
+            #expect(!dict.isCommon(noise), "\(noise) reads as noise — never require it")
+        }
+        var shorts = 0
+        dict.enumerateWords(minLength: 3, maxLength: 3) { if dict.isCommon($0) { shorts += 1 } }
+        #expect(shorts >= 400, "wheel grids still need a three-letter on-ramp pool")
     }
 
     @Test func wheelCrosswordsNeverRequireArcana() {
