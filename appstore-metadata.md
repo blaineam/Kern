@@ -67,10 +67,14 @@ https://wemiller.com/apps/kern/
 https://wemiller.com/privacy/
 
 ## availability
-<!-- Store policy — applied by: rocket territories "Kern" --apply   (_shared/rocket/docs/compliance.md)
-     monetised app — out of the EU (DSA trader status not declared), France (ANSSI crypto filing),
-     China, and Vietnam (games require a local distribution licence) -->
-exclude: eu, france, china, vnm
+<!-- Store policy — applied by: rocket territories "Kern" --apply
+     (_shared/rocket/docs/compliance.md)
+     Available in the EU as a non-trader (owner call 2026-09-09). Trader status stays
+     undeclared because it would publish a home address; the owner accepts that Apple may
+     remove the app from the EU rather than withdrawing it pre-emptively.
+     Encryption is exempt (plist NO), so no ANSSI filing applies and France rides with the EU.
+     China and Vietnam stay out (games require a local distribution licence). -->
+exclude: china, vnm
 new_territories: yes
 
 ## price
