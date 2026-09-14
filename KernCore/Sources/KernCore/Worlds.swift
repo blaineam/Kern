@@ -3,7 +3,7 @@ import Foundation
 
 /// The environments. Visuals and music live app-side (a `World` spec per id);
 /// the engine owns identity, availability, rotation, and resonance content.
-/// Eight evergreen worlds plus five seasonal ones that appear automatically
+/// Eight evergreen worlds plus ten seasonal ones that appear automatically
 /// on the calendar — availability derives from the date alone, so the daily
 /// rotation stays identical for everyone, offline.
 public enum WorldID: String, CaseIterable, Sendable, Codable {

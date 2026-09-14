@@ -2,7 +2,7 @@ import Foundation
 import KernCore
 import SwiftUI
 
-/// The thirteen rare-resonance set pieces — each world's signature moment,
+/// The eighteen rare-resonance set pieces — each world's signature moment,
 /// staged as simple filled-path geometry animated by elapsed time. Skipped
 /// entirely under Reduce Motion (state never spawns them there either).
 enum SignatureRenderer {

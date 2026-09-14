@@ -136,9 +136,9 @@ Kern is born: a word game about handling letters with care.
 - **Three modes**: Wheel (letter wheel fills a mini crossword; bonus words bank), Search
   (hidden words drawn from the world's own vocabulary), Chain (build-your-own words through
   adjacent tiles, Boggle lineage, "qu" tile included).
-- **Thirteen worlds**: eight evergreen (Ocean, Sunset, Forest, Desert, Library, Park, River,
-  Print Shop) plus five seasonal that appear automatically on the calendar (Autumn, Halloween,
-  Harvest, Snowfall, Midnight). Each carries its own palette, tile material, music identity,
+- **Eighteen worlds**: eight evergreen (Ocean, Sunset, Forest, Desert, Library, Park, River,
+  Print Shop) plus ten seasonal that appear automatically on the calendar (Winter, Spring,
+  Easter, Summer, Fourth of July, Autumn, Halloween, Harvest, Snowfall, Midnight). Each carries its own palette, tile material, music identity,
   and a curated resonance vocabulary — 894 words, every one validated playable. Snowfall
   dresses for the season: a decorated tree with a twinkling star beside the cabin, and
   string lights along the eaves. Under Shuffle, every "Next puzzle" in free play moves on

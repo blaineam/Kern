@@ -23,9 +23,9 @@ Every puzzle carries a computed par, and your score is your quality against par 
 
 Worlds that play back:
 
-Play inside Ocean, Sunset, Forest, Desert, Library, Park, River, or the Print Shop. Each world has its own light, its own tiles, and its own generated music — and it listens. Long words send a pulse through the board. Streaks build the world's energy. And when you find a word that belongs to the world — CORAL in the Ocean, FOLIO in the Library — the world answers with something special.
+Play inside eight evergreen worlds — Ocean, Sunset, Forest, Desert, Library, Park, River, or the Print Shop. Each world has its own light, its own tiles, and its own generated music — and it listens. Long words send a pulse through the board. Streaks build the world's energy. And when you find a word that belongs to the world — CORAL in the Ocean, FOLIO in the Library — the world answers with something special.
 
-Seasonal worlds arrive on their own calendar: Autumn, Halloween, Harvest, Snowfall, and Midnight for New Year's. No downloads, no events to join — they simply appear when their season does.
+Ten more arrive on their own calendar: Winter, Spring, Easter, Summer, Fourth of July, Autumn, Halloween, Harvest, Snowfall, and Midnight for New Year's. No downloads, no events to join — they simply appear when their season does.
 
 The Daily Kern:
 
