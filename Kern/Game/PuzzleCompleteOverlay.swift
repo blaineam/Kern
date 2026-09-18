@@ -28,101 +28,103 @@ struct PuzzleCompleteOverlay: View {
         ZStack {
             world.backgroundTop.opacity(0.9)
                 .ignoresSafeArea()
-            VStack(spacing: 16) {
-                Text("Puzzle complete")
-                    .font(.headline.smallCaps())
-                    .foregroundStyle(world.tileInk.opacity(0.6))
-                ZStack {
-                    Circle()
-                        .stroke(world.accent, lineWidth: 3)
-                        .frame(width: 150, height: 150)
-                        .scaleEffect(burst ? 1.7 : 0.55)
-                        .opacity(burst ? 0 : 0.7)
-                    Text(verbatim: "\(session.finalScore ?? 0)")
-                        .font(.system(size: 68, weight: .heavy, design: .rounded))
-                        .monospacedDigit()
-                        .foregroundStyle(world.tileInk)
-                        .scaleEffect(revealed ? 1 : 0.4)
-                        .opacity(revealed ? 1 : 0)
-                        .accessibilityLabel(Text("Final score \(session.finalScore ?? 0)"))
-                }
-                if let parReached {
-                    Text(parReached ? "Par reached!" : "Short of par")
-                        .font(.footnote.weight(.bold))
-                        .foregroundStyle(parReached ? world.tileInk : world.tileInk.opacity(0.7))
-                        .padding(.vertical, 5)
-                        .padding(.horizontal, 14)
-                        .background(
-                            parReached ? AnyShapeStyle(world.accent)
-                                       : AnyShapeStyle(world.tileInk.opacity(0.08)),
-                            in: Capsule())
-                }
-                detail
-                    .font(.subheadline)
-                    .foregroundStyle(world.tileInk.opacity(0.75))
+            FitsOrScrolls {
+                VStack(spacing: 16) {
+                    Text("Puzzle complete")
+                        .font(.headline.smallCaps())
+                        .foregroundStyle(world.tileInk.opacity(0.6))
+                    ZStack {
+                        Circle()
+                            .stroke(world.accent, lineWidth: 3)
+                            .frame(width: 150, height: 150)
+                            .scaleEffect(burst ? 1.7 : 0.55)
+                            .opacity(burst ? 0 : 0.7)
+                        Text(verbatim: "\(session.finalScore ?? 0)")
+                            .font(.system(size: 68, weight: .heavy, design: .rounded))
+                            .monospacedDigit()
+                            .foregroundStyle(world.tileInk)
+                            .scaleEffect(revealed ? 1 : 0.4)
+                            .opacity(revealed ? 1 : 0)
+                            .accessibilityLabel(Text("Final score \(session.finalScore ?? 0)"))
+                    }
+                    if let parReached {
+                        Text(parReached ? "Par reached!" : "Short of par")
+                            .font(.footnote.weight(.bold))
+                            .foregroundStyle(parReached ? world.tileInk : world.tileInk.opacity(0.7))
+                            .padding(.vertical, 5)
+                            .padding(.horizontal, 14)
+                            .background(
+                                parReached ? AnyShapeStyle(world.accent)
+                                           : AnyShapeStyle(world.tileInk.opacity(0.08)),
+                                in: Capsule())
+                    }
+                    detail
+                        .font(.subheadline)
+                        .foregroundStyle(world.tileInk.opacity(0.75))
 
-                VStack(spacing: 8) {
-                    statRow(
-                        label: Text("High score"),
-                        value: Text(verbatim: "\(highScore)"),
-                        isNewBest: newHighScore)
-                    statRow(
-                        label: Text("Time"),
-                        value: Text(verbatim: timeText(solveTime)))
-                    if let best = bestTime {
+                    VStack(spacing: 8) {
                         statRow(
-                            label: Text("Best time"),
-                            value: Text(verbatim: timeText(best)),
-                            isNewBest: newBestTime)
+                            label: Text("High score"),
+                            value: Text(verbatim: "\(highScore)"),
+                            isNewBest: newHighScore)
+                        statRow(
+                            label: Text("Time"),
+                            value: Text(verbatim: timeText(solveTime)))
+                        if let best = bestTime {
+                            statRow(
+                                label: Text("Best time"),
+                                value: Text(verbatim: timeText(best)),
+                                isNewBest: newBestTime)
+                        }
                     }
-                }
-                .padding(.vertical, 12)
-                .padding(.horizontal, 18)
-                .background(world.tileInk.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
+                    .padding(.vertical, 12)
+                    .padding(.horizontal, 18)
+                    .background(world.tileInk.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
 
-                VStack(spacing: 10) {
-                    if let onContinue {
-                        Button(action: onContinue) {
-                            Text(verbatim: continueTitle)
-                                .font(.body.weight(.semibold))
-                                .foregroundStyle(world.tileInk)
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 12)
-                                .background(world.accent, in: Capsule())
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    if let last = session.found.last?.word {
-                        Button { defining = DefinedWord(word: last) } label: {
-                            Label {
-                                Text("Define \(last.uppercased())")
-                            } icon: {
-                                Image(systemName: "book")
+                    VStack(spacing: 10) {
+                        if let onContinue {
+                            Button(action: onContinue) {
+                                Text(verbatim: continueTitle)
+                                    .font(.body.weight(.semibold))
+                                    .foregroundStyle(world.tileInk)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 12)
+                                    .background(world.accent, in: Capsule())
                             }
-                            .font(.callout.weight(.medium))
-                            .foregroundStyle(world.tileInk.opacity(0.85))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 10)
-                            .background(world.tileInk.opacity(0.08), in: Capsule())
+                            .buttonStyle(.plain)
+                        }
+                        if let last = session.found.last?.word {
+                            Button { defining = DefinedWord(word: last) } label: {
+                                Label {
+                                    Text("Define \(last.uppercased())")
+                                } icon: {
+                                    Image(systemName: "book")
+                                }
+                                .font(.callout.weight(.medium))
+                                .foregroundStyle(world.tileInk.opacity(0.85))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                                .background(world.tileInk.opacity(0.08), in: Capsule())
+                            }
+                            .buttonStyle(.plain)
+                            .accessibilityHint(Text("Shows the definition of the last word you found"))
+                        }
+                        Button(action: onDone) {
+                            Text("Home")
+                                .font(.callout.weight(.medium))
+                                .foregroundStyle(world.tileInk.opacity(0.7))
+                                .padding(.vertical, 6)
                         }
                         .buttonStyle(.plain)
-                        .accessibilityHint(Text("Shows the definition of the last word you found"))
                     }
-                    Button(action: onDone) {
-                        Text("Home")
-                            .font(.callout.weight(.medium))
-                            .foregroundStyle(world.tileInk.opacity(0.7))
-                            .padding(.vertical, 6)
-                    }
-                    .buttonStyle(.plain)
+                    .padding(.top, 2)
+                    .opacity(revealed ? 1 : 0)
                 }
-                .padding(.top, 2)
-                .opacity(revealed ? 1 : 0)
+                .padding(26)
+                .frame(maxWidth: 340)
+                .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
+                .padding(24)
             }
-            .padding(26)
-            .frame(maxWidth: 340)
-            .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
-            .padding(24)
         }
         .accessibilityAddTraits(.isModal)
         .definitionSheet(for: $defining)

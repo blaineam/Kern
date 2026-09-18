@@ -21,58 +21,60 @@ struct PauseOverlay: View {
         ZStack {
             world.backgroundTop.opacity(0.72)
                 .ignoresSafeArea()
-            VStack(spacing: 18) {
-                Image(systemName: "pause.circle.fill")
-                    .font(.system(size: 44))
-                    .foregroundStyle(world.accent)
-                    .accessibilityHidden(true)
-                Text("Paused")
-                    .font(.title2.weight(.semibold))
-                    .foregroundStyle(world.tileInk)
-
-                HStack(spacing: 8) {
-                    Text("Time")
-                        .font(.footnote.smallCaps())
-                        .foregroundStyle(world.tileInk.opacity(0.6))
-                    Text(verbatim: timeText)
-                        .font(.callout.weight(.semibold))
-                        .monospacedDigit()
+            FitsOrScrolls {
+                VStack(spacing: 18) {
+                    Image(systemName: "pause.circle.fill")
+                        .font(.system(size: 44))
+                        .foregroundStyle(world.accent)
+                        .accessibilityHidden(true)
+                    Text("Paused")
+                        .font(.title2.weight(.semibold))
                         .foregroundStyle(world.tileInk)
-                }
-                .padding(.vertical, 10)
-                .padding(.horizontal, 18)
-                .background(world.tileInk.opacity(0.06), in: Capsule())
 
-                Text("Your clock is stopped and the board is hidden until you resume.")
-                    .font(.footnote)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(world.tileInk.opacity(0.7))
-
-                VStack(spacing: 10) {
-                    Button(action: onResume) {
-                        Text("Resume")
-                            .font(.body.weight(.semibold))
+                    HStack(spacing: 8) {
+                        Text("Time")
+                            .font(.footnote.smallCaps())
+                            .foregroundStyle(world.tileInk.opacity(0.6))
+                        Text(verbatim: timeText)
+                            .font(.callout.weight(.semibold))
+                            .monospacedDigit()
                             .foregroundStyle(world.tileInk)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 12)
-                            .background(world.accent, in: Capsule())
                     }
-                    .buttonStyle(.plain)
-                    Button(action: onExit) {
-                        Text("Back to main menu")
-                            .font(.callout.weight(.medium))
-                            .foregroundStyle(world.tileInk.opacity(0.7))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                    .padding(.vertical, 10)
+                    .padding(.horizontal, 18)
+                    .background(world.tileInk.opacity(0.06), in: Capsule())
+
+                    Text("Your clock is stopped and the board is hidden until you resume.")
+                        .font(.footnote)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(world.tileInk.opacity(0.7))
+
+                    VStack(spacing: 10) {
+                        Button(action: onResume) {
+                            Text("Resume")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(world.tileInk)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 12)
+                                .background(world.accent, in: Capsule())
+                        }
+                        .buttonStyle(.plain)
+                        Button(action: onExit) {
+                            Text("Back to main menu")
+                                .font(.callout.weight(.medium))
+                                .foregroundStyle(world.tileInk.opacity(0.7))
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 8)
+                        }
+                        .buttonStyle(.plain)
                     }
-                    .buttonStyle(.plain)
+                    .padding(.top, 2)
                 }
-                .padding(.top, 2)
+                .padding(26)
+                .frame(maxWidth: 340)
+                .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
+                .padding(24)
             }
-            .padding(26)
-            .frame(maxWidth: 340)
-            .background(world.tileFace, in: RoundedRectangle(cornerRadius: 28))
-            .padding(24)
         }
         .accessibilityAddTraits(.isModal)
     }

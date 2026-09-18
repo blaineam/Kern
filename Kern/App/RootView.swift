@@ -109,27 +109,54 @@ struct RootView: View {
         }
     }
 
+    /// The menu, and the same menu in a scroll view when the window is too
+    /// short for it.
+    ///
+    /// On the Mac this is an iPad app in a window the player can drag to any
+    /// shape, including shapes no iPad has. The menu was laid out to fill the
+    /// height it was given: squeezed into a short window its buttons collided
+    /// and the world picker fell off the bottom with no way to reach it. The
+    /// minimum height keeps the roomy, centred layout wherever there is room,
+    /// and hands the overflow to the scroll view when there is not.
     private var content: some View {
-        VStack(spacing: 28) {
-            Spacer(minLength: 24)
+        GeometryReader { proxy in
+            // A short window gets a smaller wordmark and tighter spacing
+            // first, so the games are reachable without scrolling at all;
+            // the scroll view is what catches whatever still doesn't fit.
+            let squat = proxy.size.height < 560
+            ScrollView(.vertical) {
+                menu(squat: squat)
+                    .frame(minHeight: proxy.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.automatic)
+        }
+    }
+
+    private func menu(squat: Bool) -> some View {
+        VStack(spacing: squat ? 14 : 28) {
+            Spacer(minLength: squat ? 10 : 24)
 
             // The wordmark practices what it preaches: hand-tightened.
             Text(verbatim: "Kern")
-                .font(.system(size: isRegular ? 104 : 64, weight: .medium, design: .serif))
-                .kerning(isRegular ? -5 : -3)
+                .font(.system(size: squat ? 44 : (isRegular ? 104 : 64),
+                              weight: .medium, design: .serif))
+                .kerning(squat ? -2 : (isRegular ? -5 : -3))
                 .foregroundStyle(world.tileFace)
             Text("Handle letters with care.")
-                .font(isRegular ? .title3 : .callout)
+                .font(squat ? .subheadline : (isRegular ? .title3 : .callout))
                 .foregroundStyle(world.tileFace.opacity(0.7))
 
-            VStack(spacing: 12) {
+            VStack(spacing: squat ? 8 : 12) {
                 Text("Daily Kern — \(Date.now, format: .dateTime.weekday(.wide).month().day())")
                     .font(.footnote.smallCaps())
                     .foregroundStyle(world.tileFace.opacity(0.6))
-                modeButton(.wheel, symbol: "circle.hexagongrid", title: String(localized: "Wheel"))
-                modeButton(.search, symbol: "square.grid.3x3", title: String(localized: "Search"))
+                modeButton(.wheel, symbol: "circle.hexagongrid",
+                           title: String(localized: "Wheel"), squat: squat)
+                modeButton(.search, symbol: "square.grid.3x3",
+                           title: String(localized: "Search"), squat: squat)
                 modeButton(.chain, symbol: "point.topleft.down.to.point.bottomright.curvepath",
-                           title: String(localized: "Chain"))
+                           title: String(localized: "Chain"), squat: squat)
             }
             .padding(.horizontal, 32)
 
@@ -149,6 +176,7 @@ struct RootView: View {
             worldPicker
         }
         .frame(maxWidth: isRegular ? 820 : 560)
+        .frame(maxWidth: .infinity)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -184,17 +212,19 @@ struct RootView: View {
     /// One button per mode: today's daily until it's solved, then the same
     /// button flows into endless boards (the ∞ says so). Mid-daily progress
     /// resumes through the same door.
-    private func modeButton(_ mode: GameMode, symbol: String, title: String) -> some View {
+    private func modeButton(_ mode: GameMode, symbol: String, title: String,
+                            squat: Bool = false) -> some View {
         let dailyDone = Progress.shared.dailyScore(mode: mode) != nil
         return Button {
             path.append(dailyDone ? .free(mode) : .daily(mode))
         } label: {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
-                    .font(isRegular ? .title : .title3)
-                    .frame(width: isRegular ? 44 : 32)
+                    .font(squat ? .body : (isRegular ? .title : .title3))
+                    .frame(width: squat ? 26 : (isRegular ? 44 : 32))
                 Text(title)
-                    .font(isRegular ? .title2.weight(.medium) : .title3.weight(.medium))
+                    .font(squat ? .body.weight(.medium)
+                          : (isRegular ? .title2.weight(.medium) : .title3.weight(.medium)))
                 Spacer()
                 if dailyDone {
                     Image(systemName: "checkmark.circle.fill")
@@ -207,8 +237,8 @@ struct RootView: View {
                     .opacity(0.5)
             }
             .foregroundStyle(world.tileInk)
-            .padding(.vertical, isRegular ? 22 : 14)
-            .padding(.horizontal, isRegular ? 26 : 18)
+            .padding(.vertical, squat ? 10 : (isRegular ? 22 : 14))
+            .padding(.horizontal, squat ? 14 : (isRegular ? 26 : 18))
             .background(world.tileFace, in: RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)

@@ -5,6 +5,13 @@ All notable changes to Kern are documented here.
 ## [Next] — Unreleased
 
 ### Fixed
+- **Kern fits whatever window you give it on the Mac.** On a Mac, Kern is an iPad app in a
+  window you can drag to any shape, including shapes no iPad has. The menu was laid out to
+  fill the height it was handed: dragged short, its buttons collided and the world picker
+  went off the bottom edge with no way to reach it — the same for the pause card, the
+  puzzle-complete card and the tutorial. A short window now gets a smaller wordmark and
+  tighter spacing so the three games stay in reach without scrolling at all, and anything
+  that still doesn't fit scrolls instead of being cut off.
 - **The clock kept running when you weren't playing.** Your time is half of every score —
   10,000 for reaching par, up to 1,000 more for how fast you got there — and it was measured
   from the moment the board opened to the moment you finished. Wall clock, no exceptions. A

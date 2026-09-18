@@ -38,36 +38,38 @@ struct TutorialOverlay: View {
         ZStack {
             Color.black.opacity(0.55).ignoresSafeArea()
                 .onTapGesture { dismiss() }
-            VStack(spacing: 20) {
-                demo
-                    .frame(height: 150)
-                Text(headline)
-                    .font(.title3.weight(.semibold))
-                    .multilineTextAlignment(.center)
-                Text(detail)
-                    .font(.callout)
-                    .multilineTextAlignment(.center)
-                    .foregroundStyle(.secondary)
-                Text("Same puzzle, same par — everyone, every day.")
-                    .font(.footnote.smallCaps())
-                    .foregroundStyle(.secondary)
-                Button {
-                    dismiss()
-                } label: {
-                    Text("Show me")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 12)
-                        .background(world.accent, in: Capsule())
-                        .foregroundStyle(world.tileInk)
+            FitsOrScrolls {
+                VStack(spacing: 20) {
+                    demo
+                        .frame(height: 150)
+                    Text(headline)
+                        .font(.title3.weight(.semibold))
+                        .multilineTextAlignment(.center)
+                    Text(detail)
+                        .font(.callout)
+                        .multilineTextAlignment(.center)
+                        .foregroundStyle(.secondary)
+                    Text("Same puzzle, same par — everyone, every day.")
+                        .font(.footnote.smallCaps())
+                        .foregroundStyle(.secondary)
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text("Show me")
+                            .font(.headline)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 12)
+                            .background(world.accent, in: Capsule())
+                            .foregroundStyle(world.tileInk)
+                    }
+                    .buttonStyle(.plain)
                 }
-                .buttonStyle(.plain)
+                .padding(26)
+                .frame(maxWidth: 380)
+                .background(world.tileFace, in: RoundedRectangle(cornerRadius: 24))
+                .foregroundStyle(world.tileInk)
+                .padding(32)
             }
-            .padding(26)
-            .frame(maxWidth: 380)
-            .background(world.tileFace, in: RoundedRectangle(cornerRadius: 24))
-            .foregroundStyle(world.tileInk)
-            .padding(32)
         }
         .transition(.opacity)
     }
