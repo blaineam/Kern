@@ -44,7 +44,13 @@ word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,l
 Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
-1.0.0 — Kern arrives: Wheel, Search, and Chain with one fair daily leaderboard, eighteen reactive worlds (ten seasonal), generated music, and full offline play.
+Pause, with a screen that actually pauses. There is a pause button beside the hint on every board. It stops the clock and hides the grid — a pause that left the board on screen would just be free thinking time on a scored puzzle. Kern also pauses itself the moment it stops being what is in front of you.
+
+The clock only runs while you are playing. Time is half of every score, and it used to be measured from the moment the board opened: a phone call spent it, so did a locked screen, and an unfinished daily counted the hours since you started it. Now it counts the seconds the board was actually in front of you and nothing else.
+
+Hints you can read. Both hint animations traced a word about as fast as you could blink; they now move at a pace you can follow, and the Wheel's points at the crossword rather than the letters.
+
+Kern fits whatever window you give it on a Mac. Dragged short, the menu used to collide with itself and lose the world picker off the bottom edge. It now tightens up to keep the games in reach, and scrolls whatever still will not fit.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
