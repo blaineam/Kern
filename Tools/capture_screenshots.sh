@@ -94,7 +94,11 @@ for entry in "${DEVICES[@]}"; do
         continue
     fi
     DEVICE_OUT="$OUT_DIR/$OUTPUT_KEY"
-    rm -rf "$DEVICE_OUT"
+    # CAP_SKIP_BASE=1 re-captures only the listed CAP_LOCALES and leaves the
+    # English base set and every other locale's set on disk untouched.
+    if [ "${CAP_SKIP_BASE:-0}" != "1" ]; then
+        rm -rf "$DEVICE_OUT"
+    fi
     mkdir -p "$DEVICE_OUT"
 
     echo ""
@@ -178,8 +182,10 @@ sys.exit('device type not found: $DEVICE_TYPE')
     }
 
     EXTRA=""
-    kern_set_system_language "$UDID" en en_US
-    capture_scenes "$DEVICE_OUT"
+    if [ "${CAP_SKIP_BASE:-0}" != "1" ]; then
+        kern_set_system_language "$UDID" en en_US
+        capture_scenes "$DEVICE_OUT"
+    fi
 
     # Localized store sets (CAP_LOCALES=big8 or a space list): the FULL scene
     # list per listing locale into <rawKey>/<locale>/, on every device leg —

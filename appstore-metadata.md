@@ -46,7 +46,7 @@ word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,l
 Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
-Kern now speaks your language on the two screens that still slipped into English: the Define button on the puzzle-complete card, and the Search tip that tells you a found word opens its definition. Puzzles and scoring are unchanged.
+Two screens that still showed English when Kern runs in another language are now translated: the Define button on the puzzle-complete card, and the Search tip that tells you a found word opens its definition. Puzzles and scoring are unchanged.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
