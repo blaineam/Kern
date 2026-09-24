@@ -15,12 +15,13 @@ sits right; done badly, "kerning" reads as "keming". This game is the joke, take
   `kern-variety` target measures how repetitive generated boards are — length mix, most-repeated
   words, and what a twenty-board sitting feels like (`swift run --package-path KernCore
   kern-variety`; `--pin` reprints the boards the determinism test pins).
-- `Kern/` — SwiftUI app: worlds (8 evergreen + 5 seasonal, calendar-automatic), gameplay,
+- `Kern/` — SwiftUI app: worlds (8 evergreen + 10 seasonal, calendar-automatic), gameplay,
   Game Center, generated music, MillerKit about/rating.
 - `Tools/` — dictionary compiler (`build_dictionary.py`), commonness gate (`build_common.py`),
   device-dictionary audit (`dictionary_audit.swift` — decides what the game may accept at all;
   see `Resources/Dictionary/PROVENANCE.txt`), resonance validator, icon generator, screenshot
-  capture.
+  capture (`capture_screenshots.sh` — dedicated simulators, simulator language set per locale,
+  `CAP_LOCALES=big8` captures every scene in every listing language).
 - Design: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Build
@@ -44,5 +45,8 @@ build phase handles the rest).
   what continuous play could not.
 - Every word the game accepts is a word the player can look up. Rarity is fine; a word with
   no dictionary entry is not, however legal it is in Scrabble.
+- The puzzles are English: every board comes from an English word list and only English words
+  are accepted. The interface (`Kern/Resources/Localizable.xcstrings`) ships in nine languages,
+  and the store listings say so rather than implying localized word lists.
 - State never signals by color alone (colorblind-safe by construction).
 - $4.99 flat. No IAP, no ads, no subscriptions.

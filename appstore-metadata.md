@@ -19,6 +19,8 @@ Wheel — swipe through a letter wheel to spell words that fill a mini crossword
 Search — classic word search with a twist: every hidden word belongs to the world you're in. An Ocean board hides ocean words.
 Chain — drag any path through neighboring letters and build your own words. The board hides more than you think.
 
+The puzzles are in English: every board is built from an English word list, and every word you play is an English word. Menus and tutorials are available in nine languages.
+
 Every puzzle carries a computed par, and your score is your quality against par plus a speed bonus — the same formula in every mode, every world, every level. No theme or setting can buy points. That's what makes the daily leaderboard one competition instead of three.
 
 Worlds that play back:
@@ -44,13 +46,7 @@ word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,l
 Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
-Pause, with a screen that actually pauses. There is a pause button beside the hint on every board. It stops the clock and hides the grid — a pause that left the board on screen would just be free thinking time on a scored puzzle. Kern also pauses itself the moment it stops being what is in front of you.
-
-The clock only runs while you are playing. Time is half of every score, and it used to be measured from the moment the board opened: a phone call spent it, so did a locked screen, and an unfinished daily counted the hours since you started it. Now it counts the seconds the board was actually in front of you and nothing else.
-
-Hints you can read. Both hint animations traced a word about as fast as you could blink; they now move at a pace you can follow, and the Wheel's points at the crossword rather than the letters.
-
-Kern fits whatever window you give it on a Mac. Dragged short, the menu used to collide with itself and lose the world picker off the bottom edge. It now tightens up to keep the games in reach, and scrolls whatever still will not fit.
+Kern now speaks your language on the two screens that still slipped into English: the Define button on the puzzle-complete card, and the Search tip that tells you a found word opens its definition. Puzzles and scoring are unchanged.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.

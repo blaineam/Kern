@@ -2,7 +2,25 @@
 
 All notable changes to Kern are documented here.
 
-## [Next] — Unreleased
+## [1.1.1] — 2026-09-23
+
+### Fixed
+- **The last English on localized screens.** The Define button on the puzzle-complete card and
+  the Search tip that says a found word opens its definition were added after the last
+  translation pass and never reached the String Catalog, so they read in English in all eight
+  other languages. Both are translated now, along with the Define button's VoiceOver hint.
+
+### Changed
+- **The store listings say which language the puzzles are in.** Kern's word lists are English,
+  and the listings in eight other languages never said so — a German reader had every reason
+  to expect German words. Each listing now says plainly that the puzzles use English words and
+  the menus and tutorials come in nine languages, and names the three modes the way the app
+  does in that language (Rad, Suche, Kette) instead of in English.
+- **Store screenshots in every language.** Every listing language had been showing the English
+  screenshots. Each of the nine now has its own iPhone and iPad set, captured with the app and
+  the simulator both running in that language.
+
+## [1.1.0] — 2026-09-17
 
 ### Fixed
 - **Kern fits whatever window you give it on the Mac.** On a Mac, Kern is an iPad app in a
@@ -131,7 +149,7 @@ All notable changes to Kern are documented here.
   having no dictionary at all. The hint is now written out once a word has been found, and the
   glyph is legible.
 
-## [1.0.0] — Unreleased
+## [1.0.0]
 
 Kern is born: a word game about handling letters with care.
 
