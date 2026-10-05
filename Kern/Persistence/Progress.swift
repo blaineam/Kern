@@ -1,9 +1,6 @@
 import Foundation
 import KernCore
 
-/// Local truth for all progress — scores, streaks, lifetime counts,
-/// achievement state. Game Center mirrors this; declining GC costs only
-/// online standings. Keys are namespaced `kern.*` in standard defaults.
 /// Where the record book mirrors to. Game Center in production; a recording
 /// fake in tests, so what gets submitted and reported is assertable.
 @MainActor
@@ -14,6 +11,9 @@ protocol ProgressMirror: AnyObject {
 
 extension GameCenterService: ProgressMirror {}
 
+/// Local truth for all progress — scores, streaks, lifetime counts,
+/// achievement state. Game Center mirrors this; declining GC costs only
+/// online standings. Keys are namespaced `kern.*` in standard defaults.
 @MainActor
 final class Progress {
     static let shared = Progress()

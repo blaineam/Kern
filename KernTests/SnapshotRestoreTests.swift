@@ -120,8 +120,19 @@ import Testing
         let h = Harness()
         let chainBoard = board(.chain)
         let chain = h.session(.chain, board: chainBoard, dictionary: dictionary, isDaily: true)
-        chain.submit(try #require(chainBoard.chain?.allWords.first))
+        let chainWord = try #require(chainBoard.chain?.allWords.first)
+        chain.submit(chainWord)
         #expect(h.defaults.data(forKey: "kern.session.chain") != nil)
         #expect(h.restore(.search, board: board(.search), dictionary: dictionary) == nil)
+
+        // A second mode's daily must not overwrite the first's snapshot.
+        let searchBoard = board(.search)
+        let searchWord = try #require(searchBoard.search?.placements.first?.word)
+        let search = h.session(.search, board: searchBoard, dictionary: dictionary, isDaily: true)
+        search.submit(searchWord)
+        let restoredChain = try #require(h.restore(.chain, board: chainBoard, dictionary: dictionary))
+        let restoredSearch = try #require(h.restore(.search, board: searchBoard, dictionary: dictionary))
+        #expect(restoredChain.found.map(\.word) == [chainWord])
+        #expect(restoredSearch.found.map(\.word) == [searchWord])
     }
 }
