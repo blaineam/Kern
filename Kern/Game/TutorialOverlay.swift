@@ -13,17 +13,17 @@ enum Tutorial {
         "kern.tutorial.seen.\(mode.rawValue)\(revision(mode))"
     }
 
-    static func shouldShow(_ mode: GameMode) -> Bool {
-        !UserDefaults.standard.bool(forKey: key(mode))
+    static func shouldShow(_ mode: GameMode, defaults: UserDefaults = .standard) -> Bool {
+        !defaults.bool(forKey: key(mode))
     }
 
-    static func markSeen(_ mode: GameMode) {
-        UserDefaults.standard.set(true, forKey: key(mode))
+    static func markSeen(_ mode: GameMode, defaults: UserDefaults = .standard) {
+        defaults.set(true, forKey: key(mode))
     }
 
-    static func reset() {
+    static func reset(defaults: UserDefaults = .standard) {
         for mode in GameMode.allCases {
-            UserDefaults.standard.removeObject(forKey: key(mode))
+            defaults.removeObject(forKey: key(mode))
         }
     }
 }

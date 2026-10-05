@@ -33,6 +33,11 @@ final class GameSession {
     private let dictionary: WordDictionary
     private let resonance: Resonance
     private let bus: EventBus
+    /// The record book this session writes to, and the defaults its daily
+    /// snapshot lives in. Production uses the shared ones; tests inject
+    /// throwaway instances so they never touch the player's real state.
+    private let progress: Progress
+    private let defaults: UserDefaults
     /// Wall-clock reader, injected so tests can drive the play clock without
     /// sleeping. Production always reads `Date.now`.
     private let now: @MainActor () -> Date
@@ -81,6 +86,8 @@ final class GameSession {
         dictionary: WordDictionary,
         isDaily: Bool = true,
         bus: EventBus = .shared,
+        progress: Progress = .shared,
+        defaults: UserDefaults = .standard,
         now: @escaping @MainActor () -> Date = { .now }
     ) {
         self.mode = mode
@@ -89,6 +96,8 @@ final class GameSession {
         self.dictionary = dictionary
         self.isDaily = isDaily
         self.bus = bus
+        self.progress = progress
+        self.defaults = defaults
         self.now = now
         self.clock = PlayClock(startedAt: now())
         self.resonance = Resonance.load(board.world)
@@ -192,7 +201,7 @@ final class GameSession {
         found.append(Found(word: word, points: points, resonance: tier, isBonus: isBonus))
         earnedPoints += points
         streak += 1
-        Progress.shared.recordWord(word, tier: tier, world: world)
+        progress.recordWord(word, tier: tier, world: world)
         bus.post(.wordFound(word: word, points: points, resonance: tier.map {
             $0 == .rare ? .rare : .common
         }))
@@ -311,7 +320,7 @@ final class GameSession {
         bus.post(.puzzleComplete(score: score))
         // Capture runs stage completions too; the record book is the player's.
         if !ScreenshotMode.isActive {
-            Progress.shared.recordCompletion(
+            progress.recordCompletion(
                 mode: mode, world: world, score: score, quality: quality,
                 elapsed: elapsed, isDaily: isDaily)
         }
@@ -348,7 +357,7 @@ final class GameSession {
             streak: streak,
             finalScore: finalScore)
         if let data = try? JSONEncoder().encode(snapshot) {
-            UserDefaults.standard.set(data, forKey: key)
+            defaults.set(data, forKey: key)
         }
     }
 
@@ -357,17 +366,20 @@ final class GameSession {
     /// change mid-day discards the snapshot rather than corrupting state).
     static func restoreDaily(
         mode: GameMode, board: Daily.Board, dictionary: WordDictionary,
+        progress: Progress = .shared,
+        defaults: UserDefaults = .standard,
         now: @escaping @MainActor () -> Date = { .now }
     ) -> GameSession? {
         let key = "kern.session.\(mode.rawValue)"
         guard
-            let data = UserDefaults.standard.data(forKey: key),
+            let data = defaults.data(forKey: key),
             let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data),
             snapshot.day == Progress.dayKey(now())
         else { return nil }
 
         let session = GameSession(
-            mode: mode, board: board, dictionary: dictionary, isDaily: true, now: now)
+            mode: mode, board: board, dictionary: dictionary, isDaily: true,
+            progress: progress, defaults: defaults, now: now)
         for word in snapshot.words {
             let isBonus: Bool
             switch mode {

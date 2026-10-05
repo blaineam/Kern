@@ -29,8 +29,9 @@ enum ScreenshotMode {
         value(for: "-KernDemoHint") != nil
     }
 
-    private static func value(for flag: String) -> String? {
-        let args = ProcessInfo.processInfo.arguments
+    static func value(
+        for flag: String, in args: [String] = ProcessInfo.processInfo.arguments
+    ) -> String? {
         guard let idx = args.firstIndex(of: flag), idx + 1 < args.count else { return nil }
         return args[idx + 1]
     }

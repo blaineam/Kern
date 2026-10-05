@@ -4,16 +4,34 @@ import KernCore
 /// Local truth for all progress — scores, streaks, lifetime counts,
 /// achievement state. Game Center mirrors this; declining GC costs only
 /// online standings. Keys are namespaced `kern.*` in standard defaults.
+/// Where the record book mirrors to. Game Center in production; a recording
+/// fake in tests, so what gets submitted and reported is assertable.
+@MainActor
+protocol ProgressMirror: AnyObject {
+    func submit(score: Int, leaderboardID: String) async
+    func report(achievement id: String)
+}
+
+extension GameCenterService: ProgressMirror {}
+
 @MainActor
 final class Progress {
     static let shared = Progress()
 
     private let defaults: UserDefaults
-    private let gameCenter: GameCenterService
+    private let gameCenter: any ProgressMirror
+    /// Wall-clock reader for day keys and streaks. Production reads `Date.now`;
+    /// tests inject a clock so "yesterday" is something they can drive.
+    private let now: @MainActor () -> Date
 
-    init(defaults: UserDefaults = .standard, gameCenter: GameCenterService = .shared) {
+    init(
+        defaults: UserDefaults = .standard,
+        gameCenter: any ProgressMirror = GameCenterService.shared,
+        now: @escaping @MainActor () -> Date = { .now }
+    ) {
         self.defaults = defaults
         self.gameCenter = gameCenter
+        self.now = now
     }
 
     private enum Key {
@@ -85,25 +103,26 @@ final class Progress {
         }
 
         guard isDaily else { return }
-        let day = Self.dayKey(.now)
+        let today = now()
+        let day = Self.dayKey(today)
         let key = Key.dailyPrefix + day + "." + mode.rawValue
         // First completion of the day scores; replays never resubmit.
         guard defaults.object(forKey: key) == nil else { return }
         defaults.set(score, forKey: key)
         submit(score: score, to: GameCenterID.daily(mode))
 
-        let todays = GameMode.allCases.compactMap { dailyScore(mode: $0) }
+        let todays = GameMode.allCases.compactMap { dailyScore(day: today, mode: $0) }
         if todays.count == GameMode.allCases.count {
             unlock(.firstLigature)
             submit(score: todays.reduce(0, +), to: GameCenterID.dailyCombined)
-            advanceStreak(day: day)
+            advanceStreak(day: day, today: today)
         }
     }
 
-    private func advanceStreak(day: String) {
+    private func advanceStreak(day: String, today: Date) {
         let last = defaults.string(forKey: Key.streakLastDay)
         guard last != day else { return }
-        let yesterday = Self.dayKey(Calendar.current.date(byAdding: .day, value: -1, to: .now)!)
+        let yesterday = Self.dayKey(Calendar.current.date(byAdding: .day, value: -1, to: today)!)
         let streak = (last == yesterday) ? defaults.integer(forKey: Key.streak) + 1 : 1
         defaults.set(streak, forKey: Key.streak)
         defaults.set(day, forKey: Key.streakLastDay)
