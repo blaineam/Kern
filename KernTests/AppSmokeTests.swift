@@ -49,13 +49,19 @@ import Testing
         let word = try #require(
             chain.allWords.sorted { ($0.count, $0) < ($1.count, $1) }.first)
 
-        let session = GameSession(mode: .chain, board: board, dictionary: dictionary)
+        // Scratch defaults + record book: never write the simulator's real daily.
+        let h = Harness()
+        let session = GameSession(
+            mode: .chain, board: board, dictionary: dictionary,
+            progress: h.progress, defaults: h.defaults)
         #expect(session.submit(word) != .notAWord)
         session.requestHint()
         let earned = session.earnedPoints
 
         let restored = try #require(
-            GameSession.restoreDaily(mode: .chain, board: board, dictionary: dictionary))
+            GameSession.restoreDaily(
+                mode: .chain, board: board, dictionary: dictionary,
+                progress: h.progress, defaults: h.defaults))
         #expect(restored.found.map(\.word) == [word])
         #expect(restored.earnedPoints == earned)
         #expect(restored.hintsRemaining == 2)

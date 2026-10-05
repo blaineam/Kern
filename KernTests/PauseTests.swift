@@ -153,11 +153,12 @@ private final class FakeClock {
         let dictionary = try WordDictionary()
         let board = Daily.board(mode: .search, dictionary: dictionary)
         let word = try #require(board.search?.placements.first?.word)
-        defer { UserDefaults.standard.removeObject(forKey: "kern.session.search") }
+        let scratch = ScratchDefaults()
+        let progress = Kern.Progress(defaults: scratch.defaults, gameCenter: RecordingMirror())
 
         let session = GameSession(
             mode: .search, board: board, dictionary: dictionary,
-            isDaily: true, now: { clock.now })
+            isDaily: true, progress: progress, defaults: scratch.defaults, now: { clock.now })
         clock.advance(40)
         session.submit(word)
         session.setAway(true)          // backgrounded, and the snapshot banks 40s
@@ -166,7 +167,8 @@ private final class FakeClock {
         // Hoisted out of `#require`: the macro wraps its argument in a
         // `@Sendable` closure, which the clock injection can't cross.
         let rehydrated = GameSession.restoreDaily(
-            mode: .search, board: board, dictionary: dictionary, now: { clock.now })
+            mode: .search, board: board, dictionary: dictionary,
+            progress: progress, defaults: scratch.defaults, now: { clock.now })
         let restored = try #require(rehydrated)
         #expect(restored.found.map(\.word) == [word])
         #expect(restored.elapsed == 40, "the hour away was charged to the player")
