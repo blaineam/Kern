@@ -82,6 +82,24 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.KernTests
         GENERATE_INFOPLIST_FILE: YES
 
+  # XCUITest suite (DEBUG -UITestMode harness, see Kern/App/UITestMode.swift).
+  # Links KernCore so the tests compute the same pinned-day boards the app plays.
+  KernUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - path: KernUITests
+    dependencies:
+      - target: Kern
+      - package: KernCore
+        product: KernCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.KernUITests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_TARGET_NAME: Kern
+        TARGETED_DEVICE_FAMILY: "1,2"
+
 schemes:
   Kern:
     build:
@@ -99,3 +117,18 @@ schemes:
       config: Debug
     archive:
       config: Release
+
+  # UI tests run on their own scheme so the unit `ios` gate stays fast.
+  KernUI:
+    build:
+      targets:
+        Kern: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      gatherCoverageData: true
+      coverageTargets:
+        - Kern
+      targets:
+        - KernUITests
