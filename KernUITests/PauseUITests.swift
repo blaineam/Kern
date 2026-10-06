@@ -6,7 +6,7 @@ final class PauseUITests: KernUITestCase {
     func testPauseHidesBoardAndResumes() {
         launch()
         open(.search)
-        let grid = app.staticTexts.matching(identifier: "search.grid").firstMatch
+        let grid = element("search.grid")
         XCTAssertTrue(grid.isHittable)
 
         button("game.pause").tap()
@@ -16,7 +16,7 @@ final class PauseUITests: KernUITestCase {
         XCTAssertNotNil(time.label.range(of: Self.timePattern, options: .regularExpression),
                         "pause time '\(time.label)' is not m:ss")
         // The board is gone, and so are the toolbar controls.
-        XCTAssertFalse(grid.isHittable, "board still visible while paused")
+        XCTAssertFalse(grid.exists && grid.isHittable, "board still visible while paused")
         XCTAssertFalse(button("game.pause").exists)
         XCTAssertFalse(button("game.hint").exists, "a hint during a pause would be a free reveal")
 

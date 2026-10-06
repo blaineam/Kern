@@ -156,6 +156,9 @@ struct SearchPlayView: View {
         .frame(width: side, height: side)
         .contentShape(Rectangle())
         .gesture(dragGesture(cellSide: cellSide, size: size))
+        // A container, so the label names the grid instead of being stamped
+        // onto every letter (VoiceOver read "Letter grid" 64 times, never a letter).
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Letter grid"))
         .accessibilityHint(Text("Drag across letters in a straight line to select a word"))
         .accessibilityIdentifier("search.grid")

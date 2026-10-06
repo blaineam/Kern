@@ -6,11 +6,24 @@ import XCTest
 final class SearchUITests: KernUITestCase {
     private var puzzle: SearchPuzzle { Oracle.search }
 
-    /// Screen coordinate of a grid cell. The grid's 64 letter glyphs are
-    /// drawn row-major, each centred on its cell.
+    /// Screen coordinate of a grid cell's centre, from the square grid's frame.
     private func cell(row: Int, col: Int) -> XCUICoordinate {
-        let glyph = app.staticTexts.matching(identifier: "search.grid").element(boundBy: row * puzzle.size + col)
-        return glyph.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
+        let side = element("search.grid").frame.width / CGFloat(puzzle.size)
+        return point(in: element("search.grid"),
+                     x: (CGFloat(col) + 0.5) * side, y: (CGFloat(row) + 0.5) * side)
+    }
+
+    func testGridLettersAreReadable() {
+        launch()
+        open(.search)
+        // One "Letter grid" container holding the letters, each read as itself.
+        // (The grid's label used to be stamped onto all 64 letters, so VoiceOver
+        // read "Letter grid" 64 times and never a letter.)
+        let grid = element("search.grid")
+        XCTAssertEqual(grid.label, "Letter grid")
+        XCTAssertEqual(grid.frame.width, grid.frame.height, accuracy: 1, "grid is square")
+        let letters = textLabels(under: grid)
+        XCTAssertEqual(letters, puzzle.letters.map { String($0).uppercased() })
     }
 
     private func dragOut(_ placement: SearchPuzzle.Placement) {

@@ -180,6 +180,21 @@ class KernUITestCase: XCTestCase {
         element.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
     }
 
+    /// Labels of every static text under `element`, in tree order, read from one
+    /// snapshot (querying 64 grid letters one by one costs ~25 s).
+    func textLabels(under element: XCUIElement) -> [String] {
+        guard let root = try? element.snapshot() else { return [] }
+        var labels: [String] = []
+        func walk(_ node: XCUIElementSnapshot) {
+            for child in node.children {
+                if child.elementType == .staticText { labels.append(child.label) }
+                walk(child)
+            }
+        }
+        walk(root)
+        return labels
+    }
+
     /// A real finger drag: press, drag, hold, release.
     func drag(from start: XCUICoordinate, to end: XCUICoordinate) {
         start.press(forDuration: 0.15, thenDragTo: end, withVelocity: .slow, thenHoldForDuration: 0.15)

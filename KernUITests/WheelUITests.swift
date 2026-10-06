@@ -84,7 +84,7 @@ final class WheelUITests: KernUITestCase {
         let wheel = element("wheel.letters")
         // Accessibility lists the nodes in screen order, so a shuffle shows up
         // as the same letters read in a different order.
-        func readOrder() -> [String] { wheel.staticTexts.allElementsBoundByIndex.map(\.label) }
+        func readOrder() -> [String] { textLabels(under: wheel) }
         let before = readOrder()
         XCTAssertEqual(before.sorted(), puzzle.wheelLetters.map { String($0).uppercased() }.sorted())
 
