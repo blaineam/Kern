@@ -17,6 +17,12 @@ sits right; done badly, "kerning" reads as "keming". This game is the joke, take
   kern-variety`; `--pin` reprints the boards the determinism test pins).
 - `Kern/` — SwiftUI app: worlds (8 evergreen + 10 seasonal, calendar-automatic), gameplay,
   Game Center, generated music, MillerKit about/rating.
+- `KernUITests/` — XCUITest suite (scheme `KernUI`, Soren suites `ui-iphone` / `ui-ipad`). The
+  app runs in a DEBUG-only `-UITestMode` (`Kern/App/UITestMode.swift`, compiled out of Release):
+  wiped and seeded defaults, daily boards pinned to `-UITestDay`, Game Center stubbed, still
+  scenery, and a submit field for Wheel/Chain words. The tests compute the same boards with
+  KernCore, so they know every word. Each suite runs on its own simulator (`Kern UI …`, see
+  `soren.config.mjs` for the one-time `simctl create`).
 - `Tools/` — dictionary compiler (`build_dictionary.py`), commonness gate (`build_common.py`),
   device-dictionary audit (`dictionary_audit.swift` — decides what the game may accept at all;
   see `Resources/Dictionary/PROVENANCE.txt`), resonance validator, icon generator, screenshot

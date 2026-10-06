@@ -180,6 +180,20 @@ class KernUITestCase: XCTestCase {
         element.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y))
     }
 
+    /// Waits until `element` reads the same frame on two consecutive polls,
+    /// e.g. after a rotation, so a tap isn't aimed at where it used to be.
+    func waitUntilSettled(_ element: XCUIElement, timeout: TimeInterval = 10) {
+        var last = CGRect.null
+        let settled = NSPredicate { _, _ in
+            let now = element.frame
+            defer { last = now }
+            return now == last && !now.isEmpty
+        }
+        let expectation = XCTNSPredicateExpectation(predicate: settled, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [expectation], timeout: timeout), .completed,
+                       "\(element) never stopped moving")
+    }
+
     /// Labels of every static text under `element`, in tree order, read from one
     /// snapshot (querying 64 grid letters one by one costs ~25 s).
     func textLabels(under element: XCUIElement) -> [String] {

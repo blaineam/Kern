@@ -61,6 +61,13 @@ final class HomeUITests: KernUITestCase {
         try XCTSkipUnless(isPad, "iPhone is portrait-only; landscape is an iPad layout")
         launch()
         XCUIDevice.shared.orientation = .landscapeLeft
+        // Let the rotation land before touching anything: a tap mid-rotation
+        // is synthesized against the old frames and misses.
+        let window = app.windows.firstMatch
+        let landscape = XCTNSPredicateExpectation(
+            predicate: NSPredicate { _, _ in window.frame.width > window.frame.height }, object: nil)
+        XCTAssertEqual(XCTWaiter().wait(for: [landscape], timeout: 10), .completed, "never rotated")
+        waitUntilSettled(button("home.mode.wheel"))
         for id in ["wheel", "search", "chain"] {
             XCTAssertTrue(button("home.mode.\(id)").isHittable, "\(id) door lost in landscape")
         }
@@ -69,6 +76,6 @@ final class HomeUITests: KernUITestCase {
         let letters = element("wheel.letters")
         assertAppears(letters)
         XCTAssertTrue(letters.isHittable)
-        XCTAssertGreaterThan(app.windows.firstMatch.frame.width, app.windows.firstMatch.frame.height)
+        XCTAssertGreaterThan(window.frame.width, window.frame.height)
     }
 }

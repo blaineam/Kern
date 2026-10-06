@@ -1,3 +1,17 @@
+import { createHash } from 'node:crypto';
+import { homedir } from 'node:os';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+// Build products live under ~/Library (persistent), not Soren's /tmp default, which
+// does not survive a reboot and forces a cold rebuild every time. Like Soren's own
+// default, a checkout outside ~/Documents (an agent's git worktree) gets its own
+// folders, so two checkouts never lock each other's build database.
+const here = dirname(fileURLToPath(import.meta.url));
+const tag = here.startsWith(`${homedir()}/Documents/`)
+  ? '' : `-wt-${createHash('sha1').update(here).digest('hex').slice(0, 8)}`;
+const dd = (suite) => `${homedir()}/Library/Developer/Xcode/DerivedData/soren-kern-${suite}${tag}`;
+
 // QA gates for Kern — resolved by: node ../_shared/soren/soren.mjs run Kern
 // The screenshot capture rig stays deliberately undeclared: soren's bare
 // `run Kern` executes EVERY declared suite, and captures aren't a release gate.
@@ -6,7 +20,7 @@ export default {
   suites: {
     core: {
       type: 'cmd', cmd: 'swift',
-      args: ['test', '--scratch-path', '/tmp/kern-soren-build'],
+      args: ['test', '--scratch-path', `${homedir()}/Library/Caches/soren-kern-core-build${tag}`],
       cwd: 'KernCore',
       description: 'Engine: dictionary, generators, solvers, scoring, worlds',
       tags: ['regression'],
@@ -14,11 +28,50 @@ export default {
     ios: {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'Kern',
-      destination: 'platform=iOS Simulator,name=iPhone 17 Pro',
+      // OS pinned: two runtimes can each have a booted "iPhone 17 Pro".
+      destination: 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0',
       xcodegen: true,
+      derivedDataPath: dd('ios'),
       description: 'App target + KernTests on simulator: GameSession submit/hints/finish per mode, '
         + 'daily snapshot restore, record book + Game Center mirror, drag model, shuffler, FX/SFX',
       tags: ['regression'],
+    },
+    // XCUITest suites (scheme KernUI → KernUITests). The app runs in its DEBUG-only
+    // -UITestMode (Kern/App/UITestMode.swift): wiped/seeded defaults, a pinned board day,
+    // Game Center stubbed, still scenery. Not in release.requireGreen yet.
+    //
+    // Each runs on a DEDICATED simulator, booted for the suite and shut down after it:
+    // other projects' UI suites drive the shared "iPhone 17 Pro" at the same time, and a
+    // second app taking the screen mid-test fails taps for reasons unrelated to Kern.
+    // Create them once (iOS 27.0 runtime):
+    //   xcrun simctl create "Kern UI iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-27-0
+    //   xcrun simctl create "Kern UI iPad Pro 13-inch (M5)" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB com.apple.CoreSimulator.SimRuntime.iOS-27-0
+    'ui-iphone': {
+      type: 'xcodebuild-test',
+      project: 'Kern.xcodeproj', scheme: 'KernUI',
+      destination: 'platform=iOS Simulator,name=Kern UI iPhone 17 Pro,OS=27.0',
+      shutdownSimulator: true,
+      // A simulator-side crash otherwise stalls the run 10 minutes collecting diagnostics.
+      extraArgs: ['-collect-test-diagnostics', 'never'],
+      xcodegen: true,
+      derivedDataPath: dd('ui-iphone'),
+      description: 'XCUITest on iPhone: home + world picker, settings, tutorials, pause, '
+        + 'Wheel/Search/Chain play (real Search + Chain drags), completion card, '
+        + 'definitions, endless play, relaunch persistence',
+      tags: ['regression', 'ui'],
+    },
+    'ui-ipad': {
+      type: 'xcodebuild-test',
+      project: 'Kern.xcodeproj', scheme: 'KernUI',
+      destination: 'platform=iOS Simulator,name=Kern UI iPad Pro 13-inch (M5),OS=27.0',
+      shutdownSimulator: true,
+      // A simulator-side crash otherwise stalls the run 10 minutes collecting diagnostics.
+      extraArgs: ['-collect-test-diagnostics', 'never'],
+      xcodegen: true,
+      derivedDataPath: dd('ui-ipad'),
+      description: 'XCUITest on iPad (the same binary the Mac runs as Designed for iPad): '
+        + 'the iPhone flows plus landscape layout',
+      tags: ['regression', 'ui'],
     },
     'content-tools': {
       type: 'cmd', cmd: 'python3',
