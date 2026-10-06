@@ -65,6 +65,7 @@ struct GameHostView: View {
             } else {
                 ProgressView()
                     .tint(activeWorld.tileFace)
+                    .accessibilityIdentifier("game.loading")
             }
         }
         .navigationTitle(Text(title))
@@ -84,6 +85,7 @@ struct GameHostView: View {
                             .foregroundStyle(activeWorld.tileFace.opacity(0.9))
                     }
                     .accessibilityLabel(Text("Pause"))
+                    .accessibilityIdentifier("game.pause")
                 }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button {
@@ -99,6 +101,7 @@ struct GameHostView: View {
                     .disabled(session.hintsRemaining == 0)
                     .foregroundStyle(activeWorld.tileFace.opacity(0.9))
                     .accessibilityLabel(Text("Hint, \(session.hintsRemaining) remaining"))
+                    .accessibilityIdentifier("game.hint")
                 }
             }
         }
@@ -125,9 +128,16 @@ struct GameHostView: View {
             }
 
             let recent = isDaily ? [] : RecentWords.shared.words(for: mode)
+            let boardDay: Date = {
+                #if DEBUG
+                // XCUITest pins the board's day so the tests can compute the same board.
+                if let pinned = UITestMode.day { return pinned }
+                #endif
+                return .now
+            }()
             let board = await Task.detached {
                 isDaily
-                    ? Daily.board(mode: mode, dictionary: dictionary)
+                    ? Daily.board(mode: mode, day: boardDay, dictionary: dictionary)
                     : Daily.freeBoard(
                         mode: mode, world: worldID,
                         seed: UInt64(bitPattern: Int64(Date.now.timeIntervalSince1970 * 1000)),

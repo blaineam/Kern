@@ -43,9 +43,11 @@ struct TutorialOverlay: View {
                     demo
                         .frame(height: 150)
                     Text(headline)
+                        .accessibilityIdentifier("tutorial.headline")
                         .font(.title3.weight(.semibold))
                         .multilineTextAlignment(.center)
                     Text(detail)
+                        .accessibilityIdentifier("tutorial.card")
                         .font(.callout)
                         .multilineTextAlignment(.center)
                         .foregroundStyle(.secondary)
@@ -63,6 +65,7 @@ struct TutorialOverlay: View {
                             .foregroundStyle(world.tileInk)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityIdentifier("tutorial.dismiss")
                 }
                 .padding(26)
                 .frame(maxWidth: 380)
@@ -99,12 +102,19 @@ struct TutorialOverlay: View {
     }
 
 
+    private var demoAnimated: Bool {
+        #if DEBUG
+        if UITestMode.isActive { return false }
+        #endif
+        return !reduceMotion
+    }
+
     @ViewBuilder
     private var demo: some View {
         switch mode {
-        case .chain: ChainDemo(world: world, animated: !reduceMotion)
-        case .wheel: WheelDemo(world: world, animated: !reduceMotion)
-        case .search: SearchDemo(world: world, animated: !reduceMotion)
+        case .chain: ChainDemo(world: world, animated: demoAnimated)
+        case .wheel: WheelDemo(world: world, animated: demoAnimated)
+        case .search: SearchDemo(world: world, animated: demoAnimated)
         }
     }
 }

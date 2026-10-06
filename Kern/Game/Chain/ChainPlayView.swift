@@ -80,6 +80,14 @@ struct ChainPlayView: View {
         VStack(spacing: 14) {
             header
             wordChip(chain)
+            #if DEBUG
+            if UITestMode.isActive {
+                UITestSubmitField { word in
+                    let outcome = withAnimation(acceptedAnimation) { session.submit(word) }
+                    apply(outcome, word: word, path: chain.path(for: word.lowercased()) ?? [])
+                }
+            }
+            #endif
             ChainBoardView(
                 puzzle: chain,
                 world: world,
@@ -92,9 +100,12 @@ struct ChainPlayView: View {
                 isEnabled: !session.isComplete,
                 onPathChanged: { length in postSelectionLength(length) },
                 onRelease: { release(chain) })
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("chain.board")
             ChainFoundTray(found: session.found, world: world) { word in
                 defining = DefinedWord(word: word)
             }
+            .accessibilityIdentifier("chain.tray")
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
@@ -112,12 +123,14 @@ struct ChainPlayView: View {
                         .font(.system(size: 34, weight: .bold, design: .rounded))
                         .foregroundStyle(world.tileFace)
                         .contentTransition(.numericText(value: Double(session.earnedPoints)))
+                        .accessibilityIdentifier("chain.score")
                     Text("of \(session.parPoints) par points")
                         .font(.footnote)
                         .foregroundStyle(world.tileFace.opacity(0.7))
                 }
                 parProgress
                 Text("\(session.found.count) found")
+                    .accessibilityIdentifier("chain.foundCount")
                     .font(.caption)
                     .foregroundStyle(world.tileFace.opacity(0.6))
             }
@@ -136,6 +149,7 @@ struct ChainPlayView: View {
             }
             .buttonStyle(.plain)
             .disabled(session.isComplete)
+            .accessibilityIdentifier("chain.finish")
         }
     }
 
@@ -154,6 +168,7 @@ struct ChainPlayView: View {
         .accessibilityElement()
         .accessibilityLabel(Text("Progress to par"))
         .accessibilityValue(Text("\(Int((session.quality * 100).rounded())) percent"))
+        .accessibilityIdentifier("chain.progress")
     }
 
     // MARK: - Word chip
@@ -171,6 +186,7 @@ struct ChainPlayView: View {
                         .foregroundStyle(world.tileFace.opacity(0.55))
                 } else {
                     Text(verbatim: shown)
+                        .accessibilityIdentifier("chain.chip")
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                         .kerning(1.5)
                         .foregroundStyle(world.tileInk)

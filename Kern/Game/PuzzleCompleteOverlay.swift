@@ -31,6 +31,7 @@ struct PuzzleCompleteOverlay: View {
             FitsOrScrolls {
                 VStack(spacing: 16) {
                     Text("Puzzle complete")
+                        .accessibilityIdentifier("complete.card")
                         .font(.headline.smallCaps())
                         .foregroundStyle(world.tileInk.opacity(0.6))
                     ZStack {
@@ -46,6 +47,7 @@ struct PuzzleCompleteOverlay: View {
                             .scaleEffect(revealed ? 1 : 0.4)
                             .opacity(revealed ? 1 : 0)
                             .accessibilityLabel(Text("Final score \(session.finalScore ?? 0)"))
+                            .accessibilityIdentifier("complete.score")
                     }
                     if let parReached {
                         Text(parReached ? "Par reached!" : "Short of par")
@@ -57,8 +59,10 @@ struct PuzzleCompleteOverlay: View {
                                 parReached ? AnyShapeStyle(world.accent)
                                            : AnyShapeStyle(world.tileInk.opacity(0.08)),
                                 in: Capsule())
+                            .accessibilityIdentifier("complete.parBadge")
                     }
                     detail
+                        .accessibilityIdentifier("complete.detail")
                         .font(.subheadline)
                         .foregroundStyle(world.tileInk.opacity(0.75))
 
@@ -66,15 +70,18 @@ struct PuzzleCompleteOverlay: View {
                         statRow(
                             label: Text("High score"),
                             value: Text(verbatim: "\(highScore)"),
-                            isNewBest: newHighScore)
+                            isNewBest: newHighScore,
+                            id: "complete.highScore")
                         statRow(
                             label: Text("Time"),
-                            value: Text(verbatim: timeText(solveTime)))
+                            value: Text(verbatim: timeText(solveTime)),
+                            id: "complete.time")
                         if let best = bestTime {
                             statRow(
                                 label: Text("Best time"),
                                 value: Text(verbatim: timeText(best)),
-                                isNewBest: newBestTime)
+                                isNewBest: newBestTime,
+                                id: "complete.bestTime")
                         }
                     }
                     .padding(.vertical, 12)
@@ -92,6 +99,7 @@ struct PuzzleCompleteOverlay: View {
                                     .background(world.accent, in: Capsule())
                             }
                             .buttonStyle(.plain)
+                            .accessibilityIdentifier("complete.continue")
                         }
                         if let last = session.found.last?.word {
                             Button { defining = DefinedWord(word: last) } label: {
@@ -108,6 +116,7 @@ struct PuzzleCompleteOverlay: View {
                             }
                             .buttonStyle(.plain)
                             .accessibilityHint(Text("Shows the definition of the last word you found"))
+                            .accessibilityIdentifier("complete.define")
                         }
                         Button(action: onDone) {
                             Text("Home")
@@ -116,6 +125,7 @@ struct PuzzleCompleteOverlay: View {
                                 .padding(.vertical, 6)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("complete.home")
                     }
                     .padding(.top, 2)
                     .opacity(revealed ? 1 : 0)
@@ -159,7 +169,9 @@ struct PuzzleCompleteOverlay: View {
             .time(pattern: seconds >= 3600 ? .hourMinuteSecond : .minuteSecond))
     }
 
-    private func statRow(label: Text, value: Text, isNewBest: Bool = false) -> some View {
+    private func statRow(
+        label: Text, value: Text, isNewBest: Bool = false, id: String
+    ) -> some View {
         HStack(spacing: 8) {
             label
                 .font(.footnote.smallCaps())
@@ -167,6 +179,7 @@ struct PuzzleCompleteOverlay: View {
             Spacer()
             if isNewBest {
                 Text("New best!")
+                    .accessibilityIdentifier("\(id).newBest")
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(world.tileFace)
                     .padding(.vertical, 2)
@@ -177,6 +190,7 @@ struct PuzzleCompleteOverlay: View {
                 .font(.callout.weight(.semibold))
                 .monospacedDigit()
                 .foregroundStyle(world.tileInk)
+                .accessibilityIdentifier(id)
         }
     }
 

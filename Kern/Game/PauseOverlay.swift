@@ -28,6 +28,7 @@ struct PauseOverlay: View {
                         .foregroundStyle(world.accent)
                         .accessibilityHidden(true)
                     Text("Paused")
+                        .accessibilityIdentifier("pause.card")
                         .font(.title2.weight(.semibold))
                         .foregroundStyle(world.tileInk)
 
@@ -36,6 +37,7 @@ struct PauseOverlay: View {
                             .font(.footnote.smallCaps())
                             .foregroundStyle(world.tileInk.opacity(0.6))
                         Text(verbatim: timeText)
+                            .accessibilityIdentifier("pause.time")
                             .font(.callout.weight(.semibold))
                             .monospacedDigit()
                             .foregroundStyle(world.tileInk)
@@ -59,6 +61,7 @@ struct PauseOverlay: View {
                                 .background(world.accent, in: Capsule())
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("pause.resume")
                         Button(action: onExit) {
                             Text("Back to main menu")
                                 .font(.callout.weight(.medium))
@@ -67,6 +70,7 @@ struct PauseOverlay: View {
                                 .padding(.vertical, 8)
                         }
                         .buttonStyle(.plain)
+                        .accessibilityIdentifier("pause.exit")
                     }
                     .padding(.top, 2)
                 }

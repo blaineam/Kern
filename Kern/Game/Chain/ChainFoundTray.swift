@@ -69,6 +69,7 @@ struct ChainFoundTray: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityLabel(entry))
         .accessibilityHint(Text("Shows the definition"))
+        .accessibilityIdentifier("chain.tray.\(entry.word)")
     }
 
     private func accessibilityLabel(_ entry: GameSession.Found) -> Text {

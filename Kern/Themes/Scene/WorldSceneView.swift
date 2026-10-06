@@ -27,10 +27,18 @@ struct WorldSceneView: View {
         config = .config(for: world.id)
     }
 
+    private var schedule: AnimationTimelineSchedule {
+        #if DEBUG
+        // XCUITest: one still frame, so the app can go idle between steps.
+        if UITestMode.isActive { return .animation(minimumInterval: nil, paused: true) }
+        #endif
+        return .animation(minimumInterval: reduceMotion ? 1.0 / 30.0 : nil)
+    }
+
     var body: some View {
         ZStack {
             world.backgroundGradient
-            TimelineView(.animation(minimumInterval: reduceMotion ? 1.0 / 30.0 : nil)) { timeline in
+            TimelineView(schedule) { timeline in
                 let snapshot = FXSnapshot(world: world, config: config, state: fx, now: timeline.date)
                 Canvas { context, size in
                     SceneRenderer.draw(snapshot, into: context, size: size)

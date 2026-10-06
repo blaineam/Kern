@@ -144,6 +144,7 @@ struct RootView: View {
                               weight: .medium, design: .serif))
                 .kerning(squat ? -2 : (isRegular ? -5 : -3))
                 .foregroundStyle(world.tileFace)
+                .accessibilityIdentifier("home.wordmark")
             Text("Handle letters with care.")
                 .font(squat ? .subheadline : (isRegular ? .title3 : .callout))
                 .foregroundStyle(world.tileFace.opacity(0.7))
@@ -152,6 +153,7 @@ struct RootView: View {
                 Text("Daily Kern — \(Date.now, format: .dateTime.weekday(.wide).month().day())")
                     .font(.footnote.smallCaps())
                     .foregroundStyle(world.tileFace.opacity(0.6))
+                    .accessibilityIdentifier("home.dailyHeader")
                 modeButton(.wheel, symbol: "circle.hexagongrid",
                            title: String(localized: "Wheel"), squat: squat)
                 modeButton(.search, symbol: "square.grid.3x3",
@@ -165,9 +167,11 @@ struct RootView: View {
                 gameCenterButton(
                     symbol: "trophy", title: String(localized: "Leaderboards")
                 ) { GameCenterService.shared.showLeaderboards() }
+                    .accessibilityIdentifier("home.leaderboards")
                 gameCenterButton(
                     symbol: "rosette", title: String(localized: "Achievements")
                 ) { GameCenterService.shared.showAchievements() }
+                    .accessibilityIdentifier("home.achievements")
             }
             .padding(.horizontal, 32)
             .padding(.top, 4)
@@ -175,6 +179,10 @@ struct RootView: View {
             Spacer()
 
             worldPicker
+
+            #if DEBUG
+            if UITestMode.isActive { UITestProbeReadout() }
+            #endif
         }
         .frame(maxWidth: isRegular ? 820 : 560)
         .frame(maxWidth: .infinity)
@@ -187,6 +195,7 @@ struct RootView: View {
                         .foregroundStyle(world.tileFace.opacity(0.8))
                 }
                 .accessibilityLabel(Text("Settings"))
+                .accessibilityIdentifier("home.settings")
             }
         }
     }
@@ -232,6 +241,7 @@ struct RootView: View {
                         .font(.callout)
                         .foregroundStyle(world.accent)
                         .accessibilityLabel(Text("Daily solved"))
+                        .accessibilityIdentifier("home.mode.\(mode.rawValue).solvedBadge")
                 }
                 Image(systemName: dailyDone ? "infinity" : "chevron.right")
                     .font(.footnote)
@@ -243,6 +253,7 @@ struct RootView: View {
             .background(world.tileFace, in: RoundedRectangle(cornerRadius: 16))
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("home.mode.\(mode.rawValue)")
     }
 
     private var worldPicker: some View {
@@ -266,6 +277,8 @@ struct RootView: View {
                     .foregroundStyle(isShuffling ? world.tileInk : world.tileFace)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isShuffling ? .isSelected : [])
+                .accessibilityIdentifier("home.world.shuffle")
 
                 ForEach(WorldCatalog.available()) { candidate in
                     let isCurrent = !isShuffling && candidate.id.rawValue == storedSelection
@@ -284,6 +297,8 @@ struct RootView: View {
                             .foregroundStyle(isCurrent ? candidate.tileInk : candidate.tileFace)
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(isCurrent ? .isSelected : [])
+                    .accessibilityIdentifier("home.world.\(candidate.id.rawValue)")
                 }
             }
             .padding(.horizontal, 24)
@@ -314,12 +329,14 @@ struct SettingsSheet: View {
                     Toggle(isOn: $musicEnabled) {
                         Text("Music")
                     }
+                    .accessibilityIdentifier("settings.music")
                     .onChange(of: musicEnabled) {
                         MusicEngine.shared.setEnabled(musicEnabled)
                     }
                     Toggle(isOn: $sfxEnabled) {
                         Text("Sound effects")
                     }
+                    .accessibilityIdentifier("settings.sfx")
                     .onChange(of: sfxEnabled) {
                         MusicEngine.shared.setSFXEnabled(sfxEnabled)
                     }
@@ -329,6 +346,7 @@ struct SettingsSheet: View {
                     } label: {
                         Text("Replay the tutorial")
                     }
+                    .accessibilityIdentifier("settings.replayTutorial")
                 } header: {
                     Text("Game")
                 } footer: {
@@ -345,6 +363,7 @@ struct SettingsSheet: View {
                     } label: {
                         Text("Done")
                     }
+                    .accessibilityIdentifier("settings.done")
                 }
             }
         }

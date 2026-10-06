@@ -28,6 +28,7 @@ extension View {
         sheet(item: word) { defined in
             DefinitionSheet(word: defined.word)
                 .ignoresSafeArea()
+                .accessibilityIdentifier("definition.sheet")
                 .presentationDetents([.medium, .large])
         }
     }

@@ -11,6 +11,9 @@ final class GameCenterService {
     private(set) var isAuthenticated = false
 
     func authenticate() async {
+        #if DEBUG
+        if UITestMode.isActive { return }
+        #endif
         GKLocalPlayer.local.authenticateHandler = { [weak self] viewController, error in
             guard let self else { return }
             if let viewController {
@@ -38,10 +41,22 @@ final class GameCenterService {
     /// OS's problem. If the player never signed in, trigger raises the
     /// sign-in flow first.
     func showLeaderboards() {
+        #if DEBUG
+        if UITestMode.isActive {
+            UITestProbe.shared.lastGameCenterRequest = "leaderboards"
+            return
+        }
+        #endif
         GKAccessPoint.shared.trigger(state: .leaderboards) {}
     }
 
     func showAchievements() {
+        #if DEBUG
+        if UITestMode.isActive {
+            UITestProbe.shared.lastGameCenterRequest = "achievements"
+            return
+        }
+        #endif
         GKAccessPoint.shared.trigger(state: .achievements) {}
     }
 

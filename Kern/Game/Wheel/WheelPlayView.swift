@@ -117,6 +117,9 @@ struct WheelPlayView: View {
             header
             grid
             chip
+            #if DEBUG
+            if UITestMode.isActive { UITestSubmitField(submit: handleSubmit) }
+            #endif
             wheel
                 .frame(width: wheelSide, height: wheelSide)
         }
@@ -135,6 +138,9 @@ struct WheelPlayView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             VStack(spacing: 12) {
                 chip
+                #if DEBUG
+                if UITestMode.isActive { UITestSubmitField(submit: handleSubmit) }
+                #endif
                 wheel
                     .frame(width: wheelSide, height: wheelSide)
             }
@@ -155,6 +161,8 @@ struct WheelPlayView: View {
             defining = DefinedWord(word: word)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("wheel.grid")
             .onGeometryChange(for: CGRect.self) { proxy in
                 proxy.frame(in: .named(Self.space))
             } action: { gridFrame = $0 }
@@ -177,6 +185,7 @@ struct WheelPlayView: View {
             onSubmit: { word in
                 handleSubmit(word)
             })
+            .accessibilityIdentifier("wheel.letters")
     }
 
     // MARK: - Header
@@ -190,6 +199,7 @@ struct WheelPlayView: View {
                     .foregroundStyle(world.tileFace.opacity(0.85))
                     .contentTransition(.numericText())
                     .animation(.default, value: session.earnedPoints)
+                    .accessibilityIdentifier("wheel.header.points")
                 progressTrack
             }
             Spacer(minLength: 10)
@@ -199,6 +209,7 @@ struct WheelPlayView: View {
                 .foregroundStyle(world.tileFace.opacity(0.7))
                 .contentTransition(.numericText())
                 .animation(.default, value: session.filledPlacements.count)
+                .accessibilityIdentifier("wheel.wordCount")
             bonusChip
             shuffleButton
         }
@@ -220,6 +231,7 @@ struct WheelPlayView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text("Progress to par"))
             .accessibilityValue(Text("\(Int((session.quality * 100).rounded())) percent"))
+            .accessibilityIdentifier("wheel.progress")
     }
 
     private var bonusChip: some View {
@@ -248,6 +260,7 @@ struct WheelPlayView: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("^[\(bonusWordCount) bonus word](inflect: true)"))
         .accessibilityHint(Text("Shows the bonus words"))
+        .accessibilityIdentifier("wheel.bonus")
     }
 
     private var shuffleButton: some View {
@@ -263,6 +276,7 @@ struct WheelPlayView: View {
         .buttonStyle(.plain)
         .disabled(!liveWord.isEmpty || session.isComplete)
         .accessibilityLabel(Text("Shuffle letters"))
+        .accessibilityIdentifier("wheel.shuffle")
     }
 
     private var bonusWordCount: Int {
@@ -296,6 +310,7 @@ struct WheelPlayView: View {
             .accessibilityLabel(display.isEmpty
                 ? Text("No letters selected")
                 : Text(verbatim: display.uppercased()))
+            .accessibilityIdentifier("wheel.chip")
     }
 
     // MARK: - Outcomes

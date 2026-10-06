@@ -99,6 +99,7 @@ struct SearchPlayView: View {
         HStack(alignment: .firstTextBaseline) {
             VStack(alignment: .leading, spacing: 5) {
                 Text("\(foundWords.count) of \(placementWords.count) found")
+                    .accessibilityIdentifier("search.foundCount")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(world.tileFace)
                 progressBar(fraction: placementWords.isEmpty
@@ -107,6 +108,7 @@ struct SearchPlayView: View {
             Spacer(minLength: 16)
             VStack(alignment: .trailing, spacing: 5) {
                 Text("\(earnedPoints) of \(session.board.parPoints) par points")
+                    .accessibilityIdentifier("search.parPoints")
                     .font(.subheadline.weight(.semibold))
                     .foregroundStyle(world.tileFace)
                 progressBar(fraction: session.board.parPoints == 0
@@ -156,6 +158,7 @@ struct SearchPlayView: View {
         .gesture(dragGesture(cellSide: cellSide, size: size))
         .accessibilityLabel(Text("Letter grid"))
         .accessibilityHint(Text("Drag across letters in a straight line to select a word"))
+        .accessibilityIdentifier("search.grid")
     }
 
 
@@ -272,6 +275,7 @@ struct SearchPlayView: View {
             // once there is something to tap.
             if !foundWords.isEmpty {
                 Text("Tap a found word for its definition")
+                    .accessibilityIdentifier("search.tapHint")
                     .font(.caption2)
                     .foregroundStyle(world.tileFace.opacity(0.45))
             }
@@ -315,6 +319,7 @@ struct SearchPlayView: View {
         .buttonStyle(.plain)
         .accessibilityLabel(isFound ? Text("\(word), found") : Text(verbatim: word))
         .accessibilityHint(isFound ? Text("Shows the definition") : Text(verbatim: ""))
+        .accessibilityIdentifier("search.word.\(word.uppercased())")
     }
 
     // MARK: - Completion

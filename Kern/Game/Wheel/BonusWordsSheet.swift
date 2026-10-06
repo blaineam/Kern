@@ -19,11 +19,13 @@ struct BonusWordsSheet: View {
                     .frame(width: 38, height: 5)
                     .padding(.top, 10)
                 Text("Bonus words")
+                    .accessibilityIdentifier("bonus.sheet")
                     .font(.headline.smallCaps())
                     .foregroundStyle(world.tileFace.opacity(0.8))
                 if sorted.isEmpty {
                     Spacer()
                     Text("Words beyond the grid bank here.")
+                        .accessibilityIdentifier("bonus.empty")
                         .font(.footnote)
                         .foregroundStyle(world.tileFace.opacity(0.5))
                     Spacer()
@@ -76,5 +78,6 @@ struct BonusWordsSheet: View {
         .buttonStyle(.plain)
         .accessibilityLabel(Text("\(entry.word), \(entry.points) points"))
         .accessibilityHint(Text("Shows the definition"))
+        .accessibilityIdentifier("bonus.word.\(entry.word)")
     }
 }
