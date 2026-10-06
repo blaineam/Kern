@@ -138,7 +138,7 @@ sys.exit('device type not found: $DEVICE_TYPE')
 
     echo "  Building…"
     cap_build_install "$UDID" "$PROJECT" "$SCHEME" "$BUNDLE_ID" \
-        "/tmp/kern-shots-dd-$OUTPUT_KEY"
+        "$HOME/Library/Developer/Xcode/DerivedData/kern-shots-$OUTPUT_KEY"
 
     # Kern scenes need several launch arguments (route + world pin + staged
     # solves), so launch directly instead of cap_launch's single-route form.
