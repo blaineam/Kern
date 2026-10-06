@@ -122,7 +122,10 @@ struct GameHostView: View {
                let kept = SessionStore.shared.session(for: storeKey),
                isDaily || kept.finalScore == nil {
                 self.session = kept
-                showTutorial = false
+                // A board already in play skips the card, unless the player
+                // asked for it again (Settings > Replay the tutorial), which
+                // otherwise never showed for a mode already opened this run.
+                showTutorial = kept.finalScore == nil && Tutorial.shouldShow(mode)
                 MusicEngine.shared.start(world: activeWorld)
                 return
             }
