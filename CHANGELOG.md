@@ -2,7 +2,7 @@
 
 All notable changes to Kern are documented here.
 
-## [Unreleased]
+## [1.1.2] — 2026-10-12
 
 ### Changed
 - **Wide screens use their width.** On a wide landscape canvas — the unfolded iPhone Duo, an
