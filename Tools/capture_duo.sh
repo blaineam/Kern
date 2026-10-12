@@ -24,7 +24,7 @@ export CAP_STATUSBAR_STRIP=0.032   # wide panels: keep the OCR leak band shallow
 OUT_DIR="$PROJECT_ROOT/screenshots"
 
 xcodegen generate > /dev/null
-cap_duo_prepare "Kern.xcodeproj" "Kern" "$BUNDLE_ID" "/tmp/kern-shots-dd-duo"
+cap_duo_prepare "Kern.xcodeproj" "Kern" "$BUNDLE_ID" "$HOME/Library/Developer/Xcode/DerivedData/kern-shots-duo"
 
 for POSTURE in cover inner; do
     UDID="$(cap_duo_udid "$POSTURE")"
