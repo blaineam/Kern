@@ -69,11 +69,13 @@ struct WheelPlayView: View {
     var body: some View {
         ZStack {
             GeometryReader { geo in
-                // iPhone landscape gets a side-by-side split; everything else
-                // stacks and lets the grid/wheel shrink to what remains.
+                // Any wide canvas — a phone on its side, the unfolded iPhone
+                // Duo, an iPad held sideways — gets the side-by-side split
+                // (crossword left, wheel right); everything else stacks and
+                // lets the grid/wheel shrink to what remains.
                 let compactHeight = geo.size.height < 480 && geo.size.width > geo.size.height
-                if compactHeight {
-                    landscapeLayout(in: geo.size)
+                if compactHeight || PlayLayout.isWide(geo.size) {
+                    landscapeLayout(in: geo.size, compact: compactHeight)
                 } else {
                     portraitLayout(in: geo.size)
                 }
@@ -128,9 +130,11 @@ struct WheelPlayView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    private func landscapeLayout(in size: CGSize) -> some View {
-        let wheelSide = min(size.height - 96, size.width * 0.42, 340)
-        return HStack(spacing: 24) {
+    private func landscapeLayout(in size: CGSize, compact: Bool) -> some View {
+        // A phone on its side keeps the small wheel; a roomy canvas lets it
+        // grow, since the wheel is the thing the thumb works.
+        let wheelSide = min(size.height - 96, size.width * 0.42, compact ? 340 : 520)
+        return HStack(spacing: compact ? 24 : 40) {
             VStack(spacing: 12) {
                 header
                 grid

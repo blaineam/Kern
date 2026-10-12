@@ -7,6 +7,9 @@ import SwiftUI
 struct ChainFoundTray: View {
     let found: [GameSession.Found]
     let world: World
+    /// The shelf is a short strip under a stacked board; beside a wide board
+    /// it is a whole column and should use the height it is given.
+    var maxHeight: CGFloat = 150
     /// Tapping a chip looks the word up — the game teaches what it accepts.
     var onDefine: ((String) -> Void)? = nil
 
@@ -28,7 +31,7 @@ struct ChainFoundTray: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(maxHeight: 150)
+        .frame(maxHeight: maxHeight)
     }
 
     /// Length descending, then alphabetical — the biggest finds headline.

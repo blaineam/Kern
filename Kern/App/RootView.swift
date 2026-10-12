@@ -125,59 +125,96 @@ struct RootView: View {
             // first, so the games are reachable without scrolling at all;
             // the scroll view is what catches whatever still doesn't fit.
             let squat = proxy.size.height < 560
+            // A wide canvas (the unfolded iPhone Duo, an iPad on its side)
+            // splits into two columns, so the menu keeps its theme picker in
+            // view instead of stacking everything past the fold.
+            let wide = PlayLayout.isWide(proxy.size)
             ScrollView(.vertical) {
-                menu(squat: squat)
-                    .frame(minHeight: proxy.size.height)
+                Group {
+                    if wide {
+                        wideMenu(squat: squat)
+                    } else {
+                        menu(squat: squat)
+                    }
+                }
+                .frame(minHeight: proxy.size.height)
             }
             .scrollBounceBehavior(.basedOnSize)
             .scrollIndicators(.automatic)
         }
     }
 
+    // MARK: Menu pieces (shared by the stacked and the wide menu)
+
+    /// The wordmark practices what it preaches: hand-tightened.
+    private func wordmark(squat: Bool) -> some View {
+        Text(verbatim: "Kern")
+            .font(.system(size: squat ? 44 : (isRegular ? 104 : 64),
+                          weight: .medium, design: .serif))
+            .kerning(squat ? -2 : (isRegular ? -5 : -3))
+            .foregroundStyle(world.tileFace)
+            .accessibilityIdentifier("home.wordmark")
+    }
+
+    private func tagline(squat: Bool) -> some View {
+        Text("Handle letters with care.")
+            .font(squat ? .subheadline : (isRegular ? .title3 : .callout))
+            .foregroundStyle(world.tileFace.opacity(0.7))
+    }
+
+    private func modeStack(squat: Bool) -> some View {
+        VStack(spacing: squat ? 8 : 12) {
+            Text("Daily Kern — \(Date.now, format: .dateTime.weekday(.wide).month().day())")
+                .font(.footnote.smallCaps())
+                .foregroundStyle(world.tileFace.opacity(0.6))
+                .accessibilityIdentifier("home.dailyHeader")
+            modeButton(.wheel, symbol: "circle.hexagongrid",
+                       title: String(localized: "Wheel"), squat: squat)
+            modeButton(.search, symbol: "square.grid.3x3",
+                       title: String(localized: "Search"), squat: squat)
+            modeButton(.chain, symbol: "point.topleft.down.to.point.bottomright.curvepath",
+                       title: String(localized: "Chain"), squat: squat)
+        }
+    }
+
+    private var gameCenterRow: some View {
+        HStack(spacing: 10) {
+            gameCenterButton(
+                symbol: "trophy", title: String(localized: "Leaderboards")
+            ) { GameCenterService.shared.showLeaderboards() }
+                .accessibilityIdentifier("home.leaderboards")
+            gameCenterButton(
+                symbol: "rosette", title: String(localized: "Achievements")
+            ) { GameCenterService.shared.showAchievements() }
+                .accessibilityIdentifier("home.achievements")
+        }
+    }
+
+    @ToolbarContentBuilder
+    private var settingsToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarTrailing) {
+            Button {
+                showSettings = true
+            } label: {
+                Image(systemName: "gearshape")
+                    .foregroundStyle(world.tileFace.opacity(0.8))
+            }
+            .accessibilityLabel(Text("Settings"))
+            .accessibilityIdentifier("home.settings")
+        }
+    }
+
     private func menu(squat: Bool) -> some View {
         VStack(spacing: squat ? 14 : 28) {
             Spacer(minLength: squat ? 10 : 24)
-
-            // The wordmark practices what it preaches: hand-tightened.
-            Text(verbatim: "Kern")
-                .font(.system(size: squat ? 44 : (isRegular ? 104 : 64),
-                              weight: .medium, design: .serif))
-                .kerning(squat ? -2 : (isRegular ? -5 : -3))
-                .foregroundStyle(world.tileFace)
-                .accessibilityIdentifier("home.wordmark")
-            Text("Handle letters with care.")
-                .font(squat ? .subheadline : (isRegular ? .title3 : .callout))
-                .foregroundStyle(world.tileFace.opacity(0.7))
-
-            VStack(spacing: squat ? 8 : 12) {
-                Text("Daily Kern — \(Date.now, format: .dateTime.weekday(.wide).month().day())")
-                    .font(.footnote.smallCaps())
-                    .foregroundStyle(world.tileFace.opacity(0.6))
-                    .accessibilityIdentifier("home.dailyHeader")
-                modeButton(.wheel, symbol: "circle.hexagongrid",
-                           title: String(localized: "Wheel"), squat: squat)
-                modeButton(.search, symbol: "square.grid.3x3",
-                           title: String(localized: "Search"), squat: squat)
-                modeButton(.chain, symbol: "point.topleft.down.to.point.bottomright.curvepath",
-                           title: String(localized: "Chain"), squat: squat)
-            }
-            .padding(.horizontal, 32)
-
-            HStack(spacing: 10) {
-                gameCenterButton(
-                    symbol: "trophy", title: String(localized: "Leaderboards")
-                ) { GameCenterService.shared.showLeaderboards() }
-                    .accessibilityIdentifier("home.leaderboards")
-                gameCenterButton(
-                    symbol: "rosette", title: String(localized: "Achievements")
-                ) { GameCenterService.shared.showAchievements() }
-                    .accessibilityIdentifier("home.achievements")
-            }
-            .padding(.horizontal, 32)
-            .padding(.top, 4)
-
+            wordmark(squat: squat)
+            tagline(squat: squat)
+            modeStack(squat: squat)
+                .padding(.horizontal, 32)
+            gameCenterRow
+                .padding(.horizontal, 32)
+                .padding(.top, 4)
             Spacer()
-
             worldPicker
 
             #if DEBUG
@@ -186,18 +223,40 @@ struct RootView: View {
         }
         .frame(maxWidth: isRegular ? 820 : 560)
         .frame(maxWidth: .infinity)
-        .toolbar {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button {
-                    showSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
-                        .foregroundStyle(world.tileFace.opacity(0.8))
+        .toolbar { settingsToolbar }
+    }
+
+    /// Two columns: the wordmark, tagline and Game Center on the left, the
+    /// games on the right, and the theme picker along the bottom where it is
+    /// always visible. (The single column put the picker last, below the fold of
+    /// a landscape canvas, so the themes could not be reached at all.)
+    private func wideMenu(squat: Bool) -> some View {
+        VStack(spacing: squat ? 8 : 18) {
+            Spacer(minLength: squat ? 6 : 16)
+            HStack(alignment: .center, spacing: squat ? 32 : 64) {
+                VStack(spacing: squat ? 8 : 16) {
+                    wordmark(squat: squat)
+                    tagline(squat: squat)
+                    gameCenterRow
+                        .frame(maxWidth: 380)
+                        .padding(.top, squat ? 2 : 8)
                 }
-                .accessibilityLabel(Text("Settings"))
-                .accessibilityIdentifier("home.settings")
+                .frame(maxWidth: .infinity)
+                modeStack(squat: squat)
+                    .frame(maxWidth: 460)
+                    .frame(maxWidth: .infinity)
             }
+            .padding(.horizontal, 40)
+            Spacer(minLength: squat ? 6 : 16)
+            worldPicker
+
+            #if DEBUG
+            if UITestMode.isActive { UITestProbeReadout() }
+            #endif
         }
+        .frame(maxWidth: 1200)
+        .frame(maxWidth: .infinity)
+        .toolbar { settingsToolbar }
     }
 
     private func gameCenterButton(

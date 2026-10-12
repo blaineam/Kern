@@ -39,15 +39,13 @@ struct SearchPlayView: View {
     @State private var defining: DefinedWord?
 
     var body: some View {
-        VStack(spacing: 18) {
-            header
-            boardArea
-            wordPanel
+        GeometryReader { geo in
+            if PlayLayout.isWide(geo.size) {
+                wideLayout(in: geo.size)
+            } else {
+                stackedLayout
+            }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
-        .frame(maxWidth: sizeClass == .regular ? 840 : 620)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay { completionLayer }
         .sensoryFeedback(.impact(weight: .light), trigger: selection.count) { old, new in
             new > old
@@ -74,6 +72,40 @@ struct SearchPlayView: View {
         }
     }
 
+    // MARK: - Layout
+
+    private var stackedLayout: some View {
+        VStack(spacing: 18) {
+            header(wide: false)
+            boardArea
+            wordPanel(wide: false)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 12)
+        .frame(maxWidth: sizeClass == .regular ? 840 : 620)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    /// Wide canvas: the progress and the hidden-word list on the left, the
+    /// board — the thing you drag across — on the right at the full height the
+    /// canvas allows, instead of a small square floating in the middle.
+    private func wideLayout(in size: CGSize) -> some View {
+        HStack(alignment: .center, spacing: 36) {
+            VStack(alignment: .leading, spacing: 20) {
+                header(wide: true)
+                ScrollView(.vertical, showsIndicators: false) {
+                    wordPanel(wide: true)
+                }
+            }
+            .frame(width: min(size.width * 0.36, 460))
+            .frame(maxHeight: .infinity, alignment: .center)
+            boardArea
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
     // MARK: - Puzzle state
 
     /// Search mode hosts this view only with a search board (spec contract).
@@ -95,37 +127,47 @@ struct SearchPlayView: View {
 
     // MARK: - Header
 
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 5) {
-                Text("\(foundWords.count) of \(placementWords.count) found")
-                    .accessibilityIdentifier("search.foundCount")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(world.tileFace)
-                progressBar(fraction: placementWords.isEmpty
-                    ? 0 : Double(foundWords.count) / Double(placementWords.count))
-            }
-            Spacer(minLength: 16)
-            VStack(alignment: .trailing, spacing: 5) {
-                Text("\(earnedPoints) of \(session.board.parPoints) par points")
-                    .accessibilityIdentifier("search.parPoints")
-                    .font(.subheadline.weight(.semibold))
-                    .foregroundStyle(world.tileFace)
-                progressBar(fraction: session.board.parPoints == 0
-                    ? 0 : Double(earnedPoints) / Double(session.board.parPoints))
+    private func header(wide: Bool) -> some View {
+        let found = VStack(alignment: .leading, spacing: 5) {
+            Text("\(foundWords.count) of \(placementWords.count) found")
+                .accessibilityIdentifier("search.foundCount")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(world.tileFace)
+            progressBar(fraction: placementWords.isEmpty
+                ? 0 : Double(foundWords.count) / Double(placementWords.count),
+                        width: wide ? 240 : 120)
+        }
+        let points = VStack(alignment: wide ? .leading : .trailing, spacing: 5) {
+            Text("\(earnedPoints) of \(session.board.parPoints) par points")
+                .accessibilityIdentifier("search.parPoints")
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(world.tileFace)
+            progressBar(fraction: session.board.parPoints == 0
+                ? 0 : Double(earnedPoints) / Double(session.board.parPoints),
+                        width: wide ? 240 : 120)
+        }
+        return Group {
+            if wide {
+                VStack(alignment: .leading, spacing: 16) { found; points }
+            } else {
+                HStack(alignment: .firstTextBaseline) {
+                    found
+                    Spacer(minLength: 16)
+                    points
+                }
             }
         }
     }
 
-    private func progressBar(fraction: Double) -> some View {
+    private func progressBar(fraction: Double, width: CGFloat = 120) -> some View {
         let clamped = min(1, max(0, fraction))
         return Capsule()
             .fill(world.tileFace.opacity(0.18))
-            .frame(width: 120, height: 5)
+            .frame(width: width, height: 5)
             .overlay(alignment: .leading) {
                 Capsule()
                     .fill(world.accent)
-                    .frame(width: 120 * clamped)
+                    .frame(width: width * clamped)
             }
             .animation(reduceMotion ? .none : .spring(duration: 0.45), value: clamped)
     }
@@ -268,8 +310,8 @@ struct SearchPlayView: View {
 
     // MARK: - Word list
 
-    private var wordPanel: some View {
-        VStack(spacing: 10) {
+    private func wordPanel(wide: Bool) -> some View {
+        VStack(alignment: wide ? .leading : .center, spacing: 10) {
             Text("Hidden words")
                 .font(.footnote.smallCaps())
                 .foregroundStyle(world.tileFace.opacity(0.6))

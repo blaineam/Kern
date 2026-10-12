@@ -2,6 +2,19 @@
 
 All notable changes to Kern are documented here.
 
+## [Unreleased]
+
+### Changed
+- **Wide screens use their width.** On a wide landscape canvas — the unfolded iPhone Duo, an
+  iPad held sideways, a phone on its side — every screen now splits into two columns instead
+  of a tall phone column floating in empty space. The menu keeps the wordmark and Game Center
+  on the left and the three games on the right, with the whole theme row along the bottom
+  (it used to fall below the fold, so the themes could not be reached at all). Wheel puts the
+  crossword on the left and a larger wheel on the right; Search puts the progress and hidden
+  words on the left and a full-height board on the right; Chain puts the score, the word being
+  spelled and every word found on the left and a full-height board on the right. Portrait
+  layouts are unchanged.
+
 ## [1.1.1] — 2026-09-23
 
 ### Fixed

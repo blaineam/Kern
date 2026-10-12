@@ -77,31 +77,21 @@ struct ChainPlayView: View {
     }
 
     private func content(_ chain: ChainPuzzle) -> some View {
+        GeometryReader { geo in
+            if PlayLayout.isWide(geo.size) {
+                wideContent(chain, in: geo.size)
+            } else {
+                stackedContent(chain)
+            }
+        }
+    }
+
+    private func stackedContent(_ chain: ChainPuzzle) -> some View {
         VStack(spacing: 14) {
             header
             wordChip(chain)
-            #if DEBUG
-            if UITestMode.isActive {
-                UITestSubmitField { word in
-                    let outcome = withAnimation(acceptedAnimation) { session.submit(word) }
-                    apply(outcome, word: word, path: chain.path(for: word.lowercased()) ?? [])
-                }
-            }
-            #endif
-            ChainBoardView(
-                puzzle: chain,
-                world: world,
-                drag: $drag,
-                pulsingTiles: pulsingTiles,
-                hintPath: {
-                    if case .chainPath(let path) = session.hint?.target { path } else { nil }
-                }(),
-                nudgeTile: nudgeTile,
-                isEnabled: !session.isComplete,
-                onPathChanged: { length in postSelectionLength(length) },
-                onRelease: { release(chain) })
-                .accessibilityElement(children: .contain)
-                .accessibilityIdentifier("chain.board")
+            uiTestSubmitField(chain)
+            board(chain)
             ChainFoundTray(found: session.found, world: world) { word in
                 defining = DefinedWord(word: word)
             }
@@ -111,6 +101,60 @@ struct ChainPlayView: View {
         .padding(.vertical, 12)
         .frame(maxWidth: sizeClass == .regular ? 840 : 640)
         .frame(maxWidth: .infinity)
+    }
+
+    /// Wide canvas: score, the word being spelled, and every word found on the
+    /// left (the tray grows to the column's height instead of a 150pt strip);
+    /// the board — what the finger works — on the right, as large as the
+    /// canvas lets it be.
+    private func wideContent(_ chain: ChainPuzzle, in size: CGSize) -> some View {
+        HStack(alignment: .center, spacing: 36) {
+            VStack(alignment: .leading, spacing: 16) {
+                header
+                wordChip(chain)
+                uiTestSubmitField(chain)
+                ChainFoundTray(found: session.found, world: world, maxHeight: .infinity) { word in
+                    defining = DefinedWord(word: word)
+                }
+                .accessibilityIdentifier("chain.tray")
+            }
+            .frame(width: min(size.width * 0.38, 480))
+            .frame(maxHeight: .infinity, alignment: .top)
+            board(chain)
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func board(_ chain: ChainPuzzle) -> some View {
+        ChainBoardView(
+            puzzle: chain,
+            world: world,
+            drag: $drag,
+            pulsingTiles: pulsingTiles,
+            hintPath: {
+                if case .chainPath(let path) = session.hint?.target { path } else { nil }
+            }(),
+            nudgeTile: nudgeTile,
+            isEnabled: !session.isComplete,
+            onPathChanged: { length in postSelectionLength(length) },
+            onRelease: { release(chain) })
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("chain.board")
+    }
+
+    /// The UI-test word entry (DEBUG + UI-test mode only), shared by both layouts.
+    @ViewBuilder
+    private func uiTestSubmitField(_ chain: ChainPuzzle) -> some View {
+        #if DEBUG
+        if UITestMode.isActive {
+            UITestSubmitField { word in
+                let outcome = withAnimation(acceptedAnimation) { session.submit(word) }
+                apply(outcome, word: word, path: chain.path(for: word.lowercased()) ?? [])
+            }
+        }
+        #endif
     }
 
     // MARK: - Header

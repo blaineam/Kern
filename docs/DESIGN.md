@@ -188,6 +188,11 @@ demo mode; no faked composites):
 - iOS + iPadOS universal, one target; all orientations including iPad landscape from day one.
 - Layout adapts to Split View / Slide Over / Stage Manager: board scales, wheel re-anchors,
   panels collapse — size-class driven, tested at narrow widths.
+- Wide landscape canvases (unfolded iPhone Duo, iPad sideways, phone on its side) split into two
+  columns — information left, the thing you touch right — decided by `PlayLayout.isWide(size)`
+  from the size the screen is given, not the size class (the Duo's inner panel, a Mac window and
+  an iPad in Split View all report `.regular`). Verified on the two-simulator Duo rig,
+  `Tools/capture_duo.sh`.
 - 100% offline: dictionary, generation, scoring, worlds, music all local. GC syncs
   opportunistically when signed in; the game never requires it.
 
