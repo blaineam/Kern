@@ -32,19 +32,36 @@ for POSTURE in cover inner; do
     rm -rf "$OUT"; mkdir -p "$OUT"
     echo "==> Duo $POSTURE ($UDID)"
     cap_seed_bool "$UDID" "$BUNDLE_ID" kern.music.enabled false
-    scene() {  # scene <file> <launch args…>
-        local file="$1"; shift
+    scene() {  # scene <out-dir> <file> <launch args…>
+        local dir="$1" file="$2"; shift 2
         cap_terminate_foreign "$UDID" "$BUNDLE_ID"
         xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
         xcrun simctl launch "$UDID" "$BUNDLE_ID" "$@" >/dev/null
         sleep 6   # boards generate + scenery settles (the Mac is often loaded)
-        cap_duo_shot "$POSTURE" "$OUT/$file.png" 2
+        cap_duo_shot "$POSTURE" "$dir/$file.png" 2
     }
-    scene 01-home-ocean       -KernLaunchRoute home   -KernWorld ocean
-    scene 02-wheel-sunset     -KernLaunchRoute wheel  -KernWorld sunset  -KernDemoSolve 3
-    scene 03-search-forest    -KernLaunchRoute search -KernWorld forest  -KernDemoSolve 3
-    scene 04-chain-library    -KernLaunchRoute chain  -KernWorld library -KernDemoSolve 6
-    scene 05-complete-printshop -KernLaunchRoute chain -KernWorld printshop -KernDemoSolve 999
+    # The five store scenes, replayable per language. $EXTRA carries -AppleLanguages/-AppleLocale:
+    # launch arguments reach the app's own strings and never reboot the sim, which would drop the
+    # unfolded posture (a system-language change needs a reboot).
+    capture_scenes() {
+        local dir="$1"; mkdir -p "$dir"
+        # shellcheck disable=SC2086
+        {
+        scene "$dir" 01-home-ocean         $EXTRA -KernLaunchRoute home   -KernWorld ocean
+        scene "$dir" 02-wheel-sunset       $EXTRA -KernLaunchRoute wheel  -KernWorld sunset  -KernDemoSolve 3
+        scene "$dir" 03-search-forest      $EXTRA -KernLaunchRoute search -KernWorld forest  -KernDemoSolve 3
+        scene "$dir" 04-chain-library      $EXTRA -KernLaunchRoute chain  -KernWorld library -KernDemoSolve 6
+        scene "$dir" 05-complete-printshop $EXTRA -KernLaunchRoute chain  -KernWorld printshop -KernDemoSolve 999
+        }
+    }
+    EXTRA=""
+    capture_scenes "$OUT"
+    # Localized sets (CAP_LOCALES=big8 or a space list) -> <rawKey>/<locale>/, every scene each.
+    for LOCALE in $(cap_locales); do
+        echo "  — locale $LOCALE"
+        EXTRA="$(cap_locale_args "$LOCALE")"
+        capture_scenes "$OUT/$LOCALE"
+    done
     xcrun simctl terminate "$UDID" "$BUNDLE_ID" >/dev/null 2>&1 || true
 done
 echo "✓ Duo captures: $OUT_DIR/iphone-duo-{cover,inner}"
