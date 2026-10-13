@@ -98,7 +98,9 @@ final class MusicEngine {
 
     // MARK: - Engine plumbing
 
-    private let engine = AVAudioEngine()
+    /// Internal (not private) so tests can post configuration changes at it.
+    let engine = AVAudioEngine()
+    var isEngineRunning: Bool { engine.isRunning }
     private let bedPlayer = AVAudioPlayerNode()
     private let sfxPool: [AVAudioPlayerNode]
     private var sfxCursor = 0
@@ -107,14 +109,14 @@ final class MusicEngine {
     private var world: World?
     /// Streak-driven intensity in 0…1: raises motif density and velocity and
     /// pad brightness in the next rendered bar, and bed volume immediately.
-    private var energy = 0.0
-    private var bedStep = 0
-    private var currentBed: AVAudioPCMBuffer?
-    private var pendingBed: AVAudioPCMBuffer?
+    private(set) var energy = 0.0
+    private(set) var bedStep = 0
+    private(set) var currentBed: AVAudioPCMBuffer?
+    private(set) var pendingBed: AVAudioPCMBuffer?
     private var renderInFlight = false
     /// Bumped whenever the schedule chain restarts; stale boundary callbacks
     /// and stale renders check it and bow out.
-    private var chainID = 0
+    private(set) var chainID = 0
     private var renderGen = 0
 
     private var sfxCache: [SFXKey: AVAudioPCMBuffer] = [:]
@@ -223,7 +225,7 @@ final class MusicEngine {
     /// it landed, else repeat the current bar), then start rendering the next
     /// variation. This is the only place bed audio ever changes — swaps happen
     /// on bar lines, never mid-play.
-    private func bedBoundary(id: Int) {
+    func bedBoundary(id: Int) {
         guard id == chainID, engine.isRunning else { return }
         guard let next = pendingBed ?? currentBed else { return }
         pendingBed = nil
@@ -284,7 +286,7 @@ final class MusicEngine {
             tempo: recipe.tempo, energy: recipe.energy, step: recipe.step)
     }
 
-    private var bedVolume: Float { isEnabled ? Float(0.7 + 0.3 * energy) : 0 }
+    var bedVolume: Float { isEnabled ? Float(0.7 + 0.3 * energy) : 0 }
 
     // MARK: - EventBus observation
 

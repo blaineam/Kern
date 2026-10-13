@@ -28,40 +28,58 @@ enum UITestMode {
 
     private static var arguments: [String] { ProcessInfo.processInfo.arguments }
 
-    static var isActive: Bool { arguments.contains(flag) }
+    static var isActive: Bool { isActive(in: arguments) }
 
     /// Relaunch without wiping defaults — persistence tests.
-    static var keepState: Bool { arguments.contains("-UITestKeepState") }
+    static var keepState: Bool { keepState(in: arguments) }
 
     /// Mark every mode's tutorial as already seen.
-    static var tutorialsSeen: Bool { arguments.contains("-UITestTutorialsSeen") }
+    static var tutorialsSeen: Bool { tutorialsSeen(in: arguments) }
 
     /// The day the daily boards are generated from (noon local, so no time
     /// zone can tip it into a neighbouring day).
-    static var day: Date? {
-        guard isActive, let raw = ScreenshotMode.value(for: "-UITestDay") else { return nil }
+    static var day: Date? { day(in: arguments) }
+
+    // The launch-argument readers take the argument list so the parsing can be
+    // exercised without relaunching the app.
+    static func isActive(in args: [String]) -> Bool { args.contains(flag) }
+    static func keepState(in args: [String]) -> Bool { args.contains("-UITestKeepState") }
+    static func tutorialsSeen(in args: [String]) -> Bool { args.contains("-UITestTutorialsSeen") }
+
+    static func day(in args: [String], calendar: Calendar = .current) -> Date? {
+        guard isActive(in: args), let raw = ScreenshotMode.value(for: "-UITestDay", in: args)
+        else { return nil }
         let parts = raw.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3 else { return nil }
-        return Calendar.current.date(
+        return calendar.date(
             from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
     }
 
     /// Runs once, first thing in `KernApp.init`, before anything reads defaults.
     @MainActor
     static func prepare() {
-        guard isActive else { return }
-        let defaults = UserDefaults.standard
-        if !keepState {
-            if let domain = Bundle.main.bundleIdentifier {
-                defaults.removePersistentDomain(forName: domain)
-            }
+        prepare(
+            arguments: arguments, defaults: .standard,
+            domain: Bundle.main.bundleIdentifier, animations: UIView.setAnimationsEnabled)
+    }
+
+    /// The seeding itself, against whatever defaults and domain the caller
+    /// supplies (the unit tests use a scratch suite and never touch UIKit).
+    @MainActor
+    static func prepare(
+        arguments: [String], defaults: UserDefaults, domain: String?,
+        animations: (Bool) -> Void
+    ) {
+        guard isActive(in: arguments) else { return }
+        if !keepState(in: arguments) {
+            if let domain { defaults.removePersistentDomain(forName: domain) }
             defaults.set(false, forKey: "kern.music.enabled")
             defaults.set(false, forKey: "kern.sfx.enabled")
         }
-        if tutorialsSeen {
-            for mode in GameMode.allCases { Tutorial.markSeen(mode) }
+        if tutorialsSeen(in: arguments) {
+            for mode in GameMode.allCases { Tutorial.markSeen(mode, defaults: defaults) }
         }
-        UIView.setAnimationsEnabled(false)
+        animations(false)
     }
 }
 

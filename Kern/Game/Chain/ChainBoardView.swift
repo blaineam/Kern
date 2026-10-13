@@ -146,7 +146,7 @@ struct ChainBoardView: View {
             style: StrokeStyle(lineWidth: cell * 0.12, lineCap: .round, lineJoin: .round))
     }
 
-    private func center(of index: Int, cell: CGFloat) -> CGPoint {
+    func center(of index: Int, cell: CGFloat) -> CGPoint {
         CGPoint(
             x: (CGFloat(index % puzzle.size) + 0.5) * cell,
             y: (CGFloat(index / puzzle.size) + 0.5) * cell)
@@ -163,7 +163,7 @@ struct ChainBoardView: View {
             .onEnded { _ in onRelease() }
     }
 
-    private func tileIndex(at point: CGPoint, side: CGFloat) -> Int? {
+    func tileIndex(at point: CGPoint, side: CGFloat) -> Int? {
         let cell = side / CGFloat(puzzle.size)
         let col = Int((point.x / cell).rounded(.down))
         let row = Int((point.y / cell).rounded(.down))

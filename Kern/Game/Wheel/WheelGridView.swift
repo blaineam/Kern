@@ -12,7 +12,7 @@ struct WheelGridView: View {
         let col: Int
     }
 
-    private struct Spec {
+    struct Spec {
         var letter: Character
         var placements: [Int]
         var delay: Double
@@ -53,7 +53,7 @@ struct WheelGridView: View {
         }
     }
 
-    private func tileSide(in size: CGSize, spacing: CGFloat) -> CGFloat {
+    func tileSide(in size: CGSize, spacing: CGFloat) -> CGFloat {
         let cols = CGFloat(max(puzzle.cols, 1))
         let rows = CGFloat(max(puzzle.rows, 1))
         let fitWidth = (size.width - spacing * (cols - 1)) / cols
@@ -61,7 +61,7 @@ struct WheelGridView: View {
         return max(min(fitWidth, fitHeight, sizeClass == .regular ? 62 : 44), 10)
     }
 
-    private func cellSpecs() -> [Cell: Spec] {
+    func cellSpecs() -> [Cell: Spec] {
         var specs = [Cell: Spec]()
         for (index, placement) in puzzle.placements.enumerated() {
             for (offset, letter) in placement.word.enumerated() {

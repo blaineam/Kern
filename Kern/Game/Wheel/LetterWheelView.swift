@@ -151,7 +151,7 @@ struct LetterWheelView: View {
         String(selection.map { letters[$0] })
     }
 
-    private func nodeIndex(at point: CGPoint, positions: [CGPoint], hitRadius: CGFloat) -> Int? {
+    func nodeIndex(at point: CGPoint, positions: [CGPoint], hitRadius: CGFloat) -> Int? {
         var best: (index: Int, distance: CGFloat)?
         for (index, position) in positions.enumerated() {
             let distance = hypot(point.x - position.x, point.y - position.y)
@@ -162,7 +162,7 @@ struct LetterWheelView: View {
         return best?.index
     }
 
-    private func nodePositions(center: CGPoint, radius: CGFloat) -> [CGPoint] {
+    func nodePositions(center: CGPoint, radius: CGFloat) -> [CGPoint] {
         let count = max(letters.count, 1)
         return letters.indices.map { index in
             let slot = arrangement.indices.contains(index) ? arrangement[index] : index
