@@ -59,7 +59,7 @@ enum SceneRaster {
     @MainActor
     static func render(size: CGSize, opaqueBlack: Bool = false,
                        _ draw: @escaping (inout GraphicsContext, CGSize) -> Void) -> Raster {
-        let canvas = Canvas { context, sz in
+        let canvas = SwiftUI.Canvas { context, sz in
             var c = context
             draw(&c, sz)
         }
