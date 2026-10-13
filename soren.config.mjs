@@ -32,6 +32,10 @@ export default {
       destination: 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0',
       xcodegen: true,
       derivedDataPath: dd('ios'),
+      // MillerKit is a vendored package; the figure is Kern.app's own code. Ratchet up, never down;
+      // measured 61.7% 2026-10-13 (177 tests).
+      coverageExclude: ['MillerKit'],
+      coverageFloor: 61,
       description: 'App target + KernTests on simulator: GameSession submit/hints/finish per mode, '
         + 'daily snapshot restore, record book + Game Center mirror, drag model, shuffler, FX/SFX',
       tags: ['regression'],
@@ -80,7 +84,7 @@ export default {
     },
     'core-coverage': {
       type: 'cmd', cmd: './scripts/coverage-check.sh',
-      description: 'KernCore line-coverage ratchet (>= 85%)',
+      description: 'KernCore line-coverage ratchet (>= 97.5%; measured 98.0%)',
       tags: ['regression'],
     },
     l10n: {
