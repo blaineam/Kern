@@ -5,7 +5,7 @@ All notable changes to Kern are documented here.
 ## [1.1.2] — 2026-10-12
 
 ### Changed
-- **Wide screens use their width.** On a wide landscape canvas — the unfolded iPhone Duo, an
+- **Optimized for iPhone Duo.** On a wide landscape canvas — the unfolded iPhone Duo's inner display, an
   iPad held sideways, a phone on its side — every screen now splits into two columns instead
   of a tall phone column floating in empty space. The menu keeps the wordmark and Game Center
   on the left and the three games on the right, with the whole theme row along the bottom
