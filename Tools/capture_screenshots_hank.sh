@@ -55,6 +55,7 @@ sys.exit('device type not found: $DEVICE_TYPE')
     fi
     # Build and install once per device (Hank then only drives it).
     cap_boot "$UDID"
+    xcrun simctl bootstatus "$UDID" -b >/dev/null
     echo "==> Building for $DEVICE_NAME"
     cap_build_install "$UDID" "$PROJECT" "$SCHEME" "$BUNDLE_ID" "$HOME/Library/Developer/Xcode/DerivedData/kern-shots-$KEY"
     if [ "${CAP_SKIP_BASE:-0}" != "1" ]; then rm -rf "$OUT_DIR/$KEY"; fi

@@ -132,7 +132,7 @@ sys.exit('device type not found: $DEVICE_TYPE')
         fi
     fi
     cap_boot "$UDID"
-    xcrun simctl bootstatus "$UDID" >/dev/null
+    xcrun simctl bootstatus "$UDID" -b >/dev/null
     xcrun simctl ui "$UDID" appearance light
     cap_clean_statusbar "$UDID"
 
