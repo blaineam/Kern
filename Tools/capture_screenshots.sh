@@ -32,7 +32,7 @@ DEVICES=(
 )
 # CAP_DEVICES=iphone-6.9 (or ipad-13) runs one leg only.
 
-OUT_DIR="$PROJECT_ROOT/screenshots"
+OUT_DIR="${KERN_SHOTS_OUT:-$PROJECT_ROOT/screenshots}"
 
 echo "==> Generating Xcode project"
 xcodegen generate > /dev/null
