@@ -35,6 +35,8 @@
 	<true/>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>KernTetherRelayURL</key>
+	<string>https://tether-relay.wemiller.workers.dev</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSGameKitUsageDescription</key>

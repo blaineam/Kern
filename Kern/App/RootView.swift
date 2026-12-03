@@ -42,6 +42,8 @@ struct RootView: View {
     enum Route: Hashable {
         case daily(GameMode)
         case free(GameMode)
+        /// Race the same puzzle with friends over the Tether relay.
+        case friends
     }
 
     @State private var dictionary = try? WordDictionary()
@@ -80,6 +82,8 @@ struct RootView: View {
                         GameHostView(mode: mode, world: world, dictionary: dictionary)
                     case .free(let mode):
                         GameHostView(mode: mode, world: world, dictionary: dictionary, isDaily: false)
+                    case .friends:
+                        FriendsView(world: world, dictionary: dictionary)
                     }
                 }
             }
@@ -178,16 +182,38 @@ struct RootView: View {
     }
 
     private var gameCenterRow: some View {
-        HStack(spacing: 10) {
-            gameCenterButton(
-                symbol: "trophy", title: String(localized: "Leaderboards")
-            ) { GameCenterService.shared.showLeaderboards() }
-                .accessibilityIdentifier("home.leaderboards")
-            gameCenterButton(
-                symbol: "rosette", title: String(localized: "Achievements")
-            ) { GameCenterService.shared.showAchievements() }
-                .accessibilityIdentifier("home.achievements")
+        VStack(spacing: 10) {
+            friendsButton
+            HStack(spacing: 10) {
+                gameCenterButton(
+                    symbol: "trophy", title: String(localized: "Leaderboards")
+                ) { GameCenterService.shared.showLeaderboards() }
+                    .accessibilityIdentifier("home.leaderboards")
+                gameCenterButton(
+                    symbol: "rosette", title: String(localized: "Achievements")
+                ) { GameCenterService.shared.showAchievements() }
+                    .accessibilityIdentifier("home.achievements")
+            }
         }
+    }
+
+    /// Cross-play: race the same puzzle with friends, on iPhone or in a browser.
+    private var friendsButton: some View {
+        Button { path.append(.friends) } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "person.2.wave.2")
+                    .font(.caption.weight(.semibold))
+                Text("Play with friends")
+                    .font(isRegular ? .callout.weight(.semibold) : .footnote.weight(.semibold))
+            }
+            .foregroundStyle(world.tileFace)
+            .padding(.vertical, isRegular ? 12 : 9)
+            .frame(maxWidth: .infinity)
+            .background(FriendsStyle.accentDeep.opacity(0.75), in: Capsule())
+            .overlay(Capsule().stroke(FriendsStyle.accent.opacity(0.6), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("home.friends")
     }
 
     @ToolbarContentBuilder

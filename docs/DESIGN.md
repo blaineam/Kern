@@ -22,7 +22,9 @@ Kern promises letter-level care, and every type nerd smirks on sight.
 ## Pillars
 
 1. **Privacy** — zero data collection, fully offline, no third-party SDKs. Nutrition label:
-   Data Not Collected. Network touchpoint: Game Center only (system-managed).
+   Data Not Collected. Network touchpoints: Game Center (system-managed) and the opt-in
+   *Play with friends* relay (see README; forwards a chosen display name and scores between
+   players in one lobby, stores nothing).
 2. **Fairness** — one normalized score system; no theme, level, or mode choice can buy points.
 3. **Immersion** — themes are *worlds*, not palettes, and the world plays back.
 4. **Craft** — typography-grade polish in animation, sound, and layout. Flat $4.99, no IAP.

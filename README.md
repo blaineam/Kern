@@ -16,7 +16,9 @@ sits right; done badly, "kerning" reads as "keming". This game is the joke, take
   words, and what a twenty-board sitting feels like (`swift run --package-path KernCore
   kern-variety`; `--pin` reprints the boards the determinism test pins).
 - `Kern/` — SwiftUI app: worlds (8 evergreen + 10 seasonal, calendar-automatic), gameplay,
-  Game Center, generated music, MillerKit about/rating.
+  Game Center, generated music, MillerKit about/rating, and `Kern/Friends/` — cross-play
+  races ("Play with friends") over TetherKit (`../Tether/swift/TetherKit`, local SPM path;
+  see below).
 - `KernUITests/` — XCUITest suite (scheme `KernUI`, Soren suites `ui-iphone` / `ui-ipad`). The
   app runs in a DEBUG-only `-UITestMode` (`Kern/App/UITestMode.swift`, compiled out of Release):
   wiped and seeded defaults, daily boards pinned to `-UITestDay`, Game Center stubbed, still
@@ -43,8 +45,11 @@ build phase handles the rest).
 
 ## Rules of the house
 
-- Zero data collection, fully offline; Game Center is the only network surface and is a
-  mirror, never the source of truth.
+- Zero data collection, offline by default; Game Center is a mirror, never the source of
+  truth. The one other network surface is **Play with friends**: it only connects when you
+  host or join a lobby, through the open-source Tether relay (a free Cloudflare Worker that
+  stores and logs nothing; it forwards a display name and word-count/score numbers between
+  players in the room). Everything else works without it.
 - Fairness is law: nothing cosmetic — worlds, seasons, reactions — may touch scoring.
 - The clock only runs while you are playing. Losing focus and pausing both stop it, the pause
   screen hides the board so a stopped clock buys nothing, and no pattern of pauses can score
@@ -56,3 +61,22 @@ build phase handles the rest).
   and the store listings say so rather than implying localized word lists.
 - State never signals by color alone (colorblind-safe by construction).
 - $4.99 flat. No IAP, no ads, no subscriptions.
+
+## Play with friends (cross-play)
+
+Host a lobby, share the link or QR, and everyone — iPhone, or any phone's browser, Android
+included — races the SAME puzzle (mode + world + seed picked by the host; a fresh puzzle or
+today's daily) with a live scoreboard of par-normalized scores. Free play only: a race never
+touches the daily leaderboard, streaks or achievements.
+
+- Wire format (shared with `Tether/web/public/kern/net.js`, documented in
+  `Tether/swift/INTEGRATION.md`): `kn-start {round, mode, world, seed:"<u64>", daily}` from the
+  host, `kn-prog {round, pts, n, done, ms}` from everyone. Each client scores
+  `Scoring.score(pts, parPoints, parWords, ms/1000)` itself, so scoreboards agree.
+- `Kern/Friends/`: `RaceMessage` (codec), `RaceSupport` (config, validation, standings),
+  `RaceModel` (lobby + channel + session), `FriendsView` / `RaceViews` (UI). Tests:
+  `KernTests/FriendsTests.swift`.
+- Relay URL: Info.plist `KernTetherRelayURL` (debug builds also take `-KernRelayURL <url>`,
+  e.g. a local `wrangler dev --port 8799`).
+- Xcode Cloud cannot resolve the `../Tether` path dependency; publish/vendor TetherKit or
+  clone Tether in `ci_post_clone.sh` before cutting CI builds.

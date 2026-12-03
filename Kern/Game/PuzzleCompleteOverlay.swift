@@ -17,6 +17,8 @@ struct PuzzleCompleteOverlay: View {
     let onDone: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Set when this puzzle is a friends race: the scoreboard replaces the record book.
+    @Environment(\.raceModel) private var race
 
     @State private var revealed = false
     /// The last word found, queued for the dictionary. The overlay is the one screen every mode
@@ -40,13 +42,13 @@ struct PuzzleCompleteOverlay: View {
                             .frame(width: 150, height: 150)
                             .scaleEffect(burst ? 1.7 : 0.55)
                             .opacity(burst ? 0 : 0.7)
-                        Text(verbatim: "\(session.finalScore ?? 0)")
+                        Text(verbatim: "\(shownScore)")
                             .font(.system(size: 68, weight: .heavy, design: .rounded))
                             .monospacedDigit()
                             .foregroundStyle(world.tileInk)
                             .scaleEffect(revealed ? 1 : 0.4)
                             .opacity(revealed ? 1 : 0)
-                            .accessibilityLabel(Text("Final score \(session.finalScore ?? 0)"))
+                            .accessibilityLabel(Text("Final score \(shownScore)"))
                             .accessibilityIdentifier("complete.score")
                     }
                     if let parReached {
@@ -66,6 +68,9 @@ struct PuzzleCompleteOverlay: View {
                         .font(.subheadline)
                         .foregroundStyle(world.tileInk.opacity(0.75))
 
+                    if let race {
+                        RaceStandingsList(model: race, world: world)
+                    } else {
                     VStack(spacing: 8) {
                         statRow(
                             label: Text("High score"),
@@ -87,6 +92,7 @@ struct PuzzleCompleteOverlay: View {
                     .padding(.vertical, 12)
                     .padding(.horizontal, 18)
                     .background(world.tileInk.opacity(0.06), in: RoundedRectangle(cornerRadius: 16))
+                    }
 
                     VStack(spacing: 10) {
                         if let onContinue {
@@ -118,8 +124,8 @@ struct PuzzleCompleteOverlay: View {
                             .accessibilityHint(Text("Shows the definition of the last word you found"))
                             .accessibilityIdentifier("complete.define")
                         }
-                        Button(action: onDone) {
-                            Text("Home")
+                        Button(action: race.map { r in { r.backToLobby() } } ?? onDone) {
+                            (race == nil ? Text("Home") : Text("Lobby"))
                                 .font(.callout.weight(.medium))
                                 .foregroundStyle(world.tileInk.opacity(0.7))
                                 .padding(.vertical, 6)
@@ -140,6 +146,10 @@ struct PuzzleCompleteOverlay: View {
         .definitionSheet(for: $defining)
         .onAppear(perform: reveal)
     }
+
+    /// In a race the card shows the number the scoreboard shows (scored from whole
+    /// milliseconds, like every other racer's), so the two never disagree.
+    private var shownScore: Int { race?.myScore ?? session.finalScore ?? 0 }
 
     // MARK: - Record book
 

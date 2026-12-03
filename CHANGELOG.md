@@ -2,6 +2,18 @@
 
 All notable changes to Kern are documented here.
 
+## [Unreleased]
+
+### Added
+- **Play with friends.** Host a lobby from the menu, share the link or QR code, and race the
+  same puzzle — Wheel, Search or Chain, a fresh board or today's daily — with friends on
+  iPhone or in any phone's browser, Android included. Everyone sees the same board and the
+  same par, with a live scoreboard of par-normalized scores and a results card at the end.
+  The host can start the next puzzle; if the host leaves, the next player takes over. A lost
+  connection shows a clear message and the rest of Kern stays fully offline-capable. Races
+  are free play: the daily leaderboard, streaks and achievements are untouched. Built on the
+  open-source Tether relay; nothing is stored. Localized in all nine languages.
+
 ## [1.1.2] — 2026-10-12
 
 ### Changed
