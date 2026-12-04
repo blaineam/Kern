@@ -46,7 +46,7 @@ word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,l
 Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
-Optimized for iPhone Duo. Open or folded, Kern now uses the whole screen: the menu, Wheel, Search and Chain split into two columns on the inner display, with the board as large as it can be and the world picker always in view. The same two-column layouts also work on an iPad held sideways. Puzzles and scoring are unchanged.
+New: Play with friends. Start a lobby from the menu and share the invite link or QR code. Your friends tap it, no account needed, and everyone races the same puzzle: Wheel, Search or Chain, a fresh board or today's daily. A live scoreboard compares everyone's score against par, with a results card at the end, and the host can start the next puzzle whenever you're ready. Friend races are just for fun, so your daily streak, leaderboard and achievements stay untouched.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
