@@ -1,0 +1,243 @@
+{
+ "targets": [
+  {
+   "key": "iphone-duo-cover",
+   "device": "${DEVICE_DUO_COVER}",
+   "boot": false,
+   "prepare": true,
+   "appearance": "light",
+   "baseArgs": "-AppleLanguages ({lang}) -AppleLocale {locale}",
+   "guard": {
+    "appName": "Kern",
+    "strip": 0.032
+   },
+   "content": true,
+   "app": "com.blainemiller.Kern",
+   "seed": {
+    "kern.music.enabled": false
+   },
+   "locales": "${HANK_LOCALES}",
+   "base": ${HANK_BASE},
+   "scenes": [
+    {
+     "name": "home-ocean",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute home -KernWorld ocean {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "wheel-sunset",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute wheel -KernWorld sunset -KernDemoSolve 3 {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "search-forest",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute search -KernWorld forest -KernDemoSolve 3 {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "chain-library",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute chain -KernWorld library -KernDemoSolve 6 {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "complete-printshop",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute chain -KernWorld printshop -KernDemoSolve 999 {locale_args}"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "key": "iphone-duo-inner",
+   "device": "${DEVICE_DUO_INNER}",
+   "boot": false,
+   "prepare": true,
+   "appearance": "light",
+   "baseArgs": "-AppleLanguages ({lang}) -AppleLocale {locale}",
+   "guard": {
+    "appName": "Kern",
+    "strip": 0.032
+   },
+   "content": true,
+   "app": "com.blainemiller.Kern",
+   "seed": {
+    "kern.music.enabled": false
+   },
+   "locales": "${HANK_LOCALES}",
+   "base": ${HANK_BASE},
+   "scenes": [
+    {
+     "name": "home-ocean",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute home -KernWorld ocean {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "wheel-sunset",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute wheel -KernWorld sunset -KernDemoSolve 3 {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "search-forest",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute search -KernWorld forest -KernDemoSolve 3 {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "chain-library",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute chain -KernWorld library -KernDemoSolve 6 {locale_args}"
+      }
+     ]
+    },
+    {
+     "name": "complete-printshop",
+     "settleMs": 6000,
+     "settle": true,
+     "content": true,
+     "attempts": 3,
+     "steps": [
+      {
+       "do": "launch",
+       "app": "com.blainemiller.Kern -KernLaunchRoute chain -KernWorld printshop -KernDemoSolve 999 {locale_args}"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "scenes": [
+  {
+   "name": "home-ocean",
+   "settleMs": 6000,
+   "settle": true,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.Kern -KernLaunchRoute home -KernWorld ocean {locale_args}"
+    }
+   ]
+  },
+  {
+   "name": "wheel-sunset",
+   "settleMs": 6000,
+   "settle": true,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.Kern -KernLaunchRoute wheel -KernWorld sunset -KernDemoSolve 3 {locale_args}"
+    }
+   ]
+  },
+  {
+   "name": "search-forest",
+   "settleMs": 6000,
+   "settle": true,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.Kern -KernLaunchRoute search -KernWorld forest -KernDemoSolve 3 {locale_args}"
+    }
+   ]
+  },
+  {
+   "name": "chain-library",
+   "settleMs": 6000,
+   "settle": true,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.Kern -KernLaunchRoute chain -KernWorld library -KernDemoSolve 6 {locale_args}"
+    }
+   ]
+  },
+  {
+   "name": "complete-printshop",
+   "settleMs": 6000,
+   "settle": true,
+   "content": true,
+   "attempts": 3,
+   "steps": [
+    {
+     "do": "launch",
+     "app": "com.blainemiller.Kern -KernLaunchRoute chain -KernWorld printshop -KernDemoSolve 999 {locale_args}"
+    }
+   ]
+  }
+ ]
+}
