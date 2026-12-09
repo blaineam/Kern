@@ -46,7 +46,7 @@ word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,l
 Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
-New: Play with friends. Start a lobby from the menu and share the invite link or QR code. Your friends tap it, no account needed, and everyone races the same puzzle: Wheel, Search or Chain, a fresh board or today's daily. A live scoreboard compares everyone's score against par, with a results card at the end, and the host can start the next puzzle whenever you're ready. Friend races are just for fun, so your daily streak, leaderboard and achievements stay untouched.
+Security and stability: Play with friends now cleans other players’ names and ignores impossible or forged progress and round numbers, so another player can no longer crash your race or change your score.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.

@@ -2,7 +2,7 @@
 
 All notable changes to Kern are documented here.
 
-## [Unreleased]
+## [1.1.4] — 2026-12-09
 
 ### Security
 - Play with friends: other players' names and progress are now treated as untrusted. Names are
@@ -13,6 +13,8 @@ All notable changes to Kern are documented here.
   invisible characters fall back to "Player", runs of combining marks are capped, an absurd round
   number from a hostile host is rejected (it could crash the next host), and progress from someone
   who is not in the lobby is ignored.
+
+## [1.1.3]
 
 ### Added
 - **Play with friends.** Host a lobby from the menu, share the link or QR code, and race the
