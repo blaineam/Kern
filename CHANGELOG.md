@@ -4,6 +4,12 @@ All notable changes to Kern are documented here.
 
 ## [Unreleased]
 
+### Security
+- Play with friends: other players' names and progress are now treated as untrusted. Names are
+  cleaned (control and direction-override characters removed, length capped), progress numbers are
+  clamped to plausible bounds, a duplicate player id can no longer crash the scoreboard, and a
+  forged or echoed message can no longer overwrite your own live score.
+
 ### Added
 - **Play with friends.** Host a lobby from the menu, share the link or QR code, and race the
   same puzzle — Wheel, Search or Chain, a fresh board or today's daily — with friends on

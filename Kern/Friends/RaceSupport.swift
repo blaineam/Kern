@@ -55,6 +55,30 @@ enum RaceRules {
         return (mode, world, seed)
     }
 
+    /// Longest display name shown or sent; relay peers are untrusted.
+    static let maxNameLength = 24
+
+    /// Peer names come off the wire: strip control and bidi-override characters,
+    /// trim, and cap the length so a hostile peer cannot spoof or flood the UI.
+    static func cleanName(_ raw: String) -> String {
+        let bad: Set<Unicode.Scalar> = ["\u{202A}", "\u{202B}", "\u{202C}", "\u{202D}", "\u{202E}",
+                                        "\u{2066}", "\u{2067}", "\u{2068}", "\u{2069}",
+                                        "\u{200E}", "\u{200F}"]
+        let kept = String(String.UnicodeScalarView(raw.unicodeScalars.filter {
+            !CharacterSet.controlCharacters.contains($0) && !bad.contains($0)
+        }))
+        return String(kept.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNameLength))
+    }
+
+    /// A peer's progress is only believed inside plausible bounds (a Chain run
+    /// is far below these); anything else is clamped so it cannot skew the
+    /// scoreboard sort or overflow arithmetic.
+    static func clamp(_ p: RaceProgress) -> RaceProgress {
+        RaceProgress(round: p.round, points: min(max(p.points, 0), 100_000),
+                     words: min(max(p.words, 0), 10_000), done: p.done,
+                     ms: min(max(p.ms, 0), 24 * 3_600 * 1_000))
+    }
+
     /// Par-normalized score from the two integers peers exchange.
     static func score(_ p: RaceProgress, board: Daily.Board) -> Int {
         Scoring.score(earnedPoints: p.points, parPoints: board.parPoints,

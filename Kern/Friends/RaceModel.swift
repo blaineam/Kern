@@ -40,7 +40,7 @@ final class RaceModel {
     }
 
     convenience init(displayName: String, dictionary: WordDictionary, baseURL: URL = FriendsConfig.relayURL) {
-        self.init(lobby: Lobby(baseURL: baseURL, displayName: displayName), dictionary: dictionary)
+        self.init(lobby: Lobby(baseURL: baseURL, displayName: RaceRules.cleanName(displayName)), dictionary: dictionary)
     }
 
     var isHost: Bool { lobby.isHost }
@@ -51,7 +51,7 @@ final class RaceModel {
         if case .reconnecting = lobby.state { return true }
         return false
     }
-    var names: [Int: String] { Dictionary(uniqueKeysWithValues: lobby.peers.map { ($0.id, $0.name) }) }
+    var names: [Int: String] { Dictionary(lobby.peers.map { ($0.id, RaceRules.cleanName($0.name)) }, uniquingKeysWith: { a, _ in a }) }
 
     var standings: [RaceRules.Row] {
         guard let board else { return [] }
@@ -159,8 +159,9 @@ final class RaceModel {
             if cfg.round == round, config != nil { return }
             begin(cfg)
         case .progress(let p):
-            guard p.round == round, board != nil else { return }
-            progress[from] = p
+            // Never let an echoed or forged message overwrite our own live state.
+            guard p.round == round, board != nil, from != lobby.myId else { return }
+            progress[from] = RaceRules.clamp(p)
         case .unknown:
             break
         }

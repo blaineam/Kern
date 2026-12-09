@@ -135,4 +135,23 @@ struct FriendsTests {
         let url = FriendsConfig.inviteURL(code: "ABCD", base: URL(string: "https://tether-relay.wemiller.workers.dev")!)
         #expect(url?.absoluteString == "https://tether-relay.wemiller.workers.dev/kern/?c=ABCD")
     }
+
+    // MARK: Untrusted peer input
+
+    @Test func peerNamesAreCappedAndStrippedOfControlAndBidiCharacters() {
+        let hostile = "\u{202E}Eve\u{0007}" + String(repeating: "x", count: 200)
+        let clean = RaceRules.cleanName(hostile)
+        #expect(clean.count <= RaceRules.maxNameLength)
+        #expect(!clean.unicodeScalars.contains("\u{202E}"))
+        #expect(!clean.unicodeScalars.contains("\u{0007}"))
+        #expect(RaceRules.cleanName("  Ann  ") == "Ann")
+    }
+
+    @Test func peerProgressIsClampedToPlausibleBounds() {
+        let wild = RaceProgress(round: 1, points: Int.max, words: -5, done: true, ms: Int.min)
+        let c = RaceRules.clamp(wild)
+        #expect(c.points == 100_000)
+        #expect(c.words == 0)
+        #expect(c.ms == 0)
+    }
 }
