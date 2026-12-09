@@ -246,7 +246,11 @@ struct FriendsView: View {
                 HStack {
                     Circle().fill(p.id == model.lobby.hostId ? FriendsStyle.accent : world.tileInk.opacity(0.25))
                         .frame(width: 9, height: 9)
-                    if p.id == model.myId { Text("\(p.name) (you)") } else { Text(verbatim: p.name) }
+                    Group {
+                        let name = RaceRules.displayName(p.name)
+                        if p.id == model.myId { Text("\(name) (you)") } else { Text(verbatim: name) }
+                    }
+                    .lineLimit(1)
                     Spacer()
                     if p.id == model.lobby.hostId {
                         Text("Host").font(.caption).foregroundStyle(world.tileInk.opacity(0.6))

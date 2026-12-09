@@ -51,7 +51,7 @@ final class RaceModel {
         if case .reconnecting = lobby.state { return true }
         return false
     }
-    var names: [Int: String] { Dictionary(lobby.peers.map { ($0.id, RaceRules.cleanName($0.name)) }, uniquingKeysWith: { a, _ in a }) }
+    var names: [Int: String] { Dictionary(lobby.peers.map { ($0.id, RaceRules.displayName($0.name)) }, uniquingKeysWith: { a, _ in a }) }
 
     var standings: [RaceRules.Row] {
         guard let board else { return [] }
@@ -160,7 +160,8 @@ final class RaceModel {
             begin(cfg)
         case .progress(let p):
             // Never let an echoed or forged message overwrite our own live state.
-            guard p.round == round, board != nil, from != lobby.myId else { return }
+            guard p.round == round, board != nil, from != lobby.myId,
+                  lobby.peers.contains(where: { $0.id == from }) else { return }
             progress[from] = RaceRules.clamp(p)
         case .unknown:
             break

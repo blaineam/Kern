@@ -9,6 +9,10 @@ All notable changes to Kern are documented here.
   cleaned (control and direction-override characters removed, length capped), progress numbers are
   clamped to plausible bounds, a duplicate player id can no longer crash the scoreboard, and a
   forged or echoed message can no longer overwrite your own live score.
+- Play with friends: the lobby player list now shows the cleaned names too, names made only of
+  invisible characters fall back to "Player", runs of combining marks are capped, an absurd round
+  number from a hostile host is rejected (it could crash the next host), and progress from someone
+  who is not in the lobby is ignored.
 
 ### Added
 - **Play with friends.** Host a lobby from the menu, share the link or QR code, and race the

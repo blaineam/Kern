@@ -51,24 +51,62 @@ enum RaceRules {
     /// A start message is only acted on when it names a real mode, world and u64 seed.
     static func validate(_ c: RaceConfig) -> (mode: GameMode, world: WorldID, seed: UInt64)? {
         guard let mode = GameMode(rawValue: c.mode), let world = WorldID(rawValue: c.world),
-              let seed = UInt64(c.seed), c.round > 0 else { return nil }
+              let seed = UInt64(c.seed), c.round > 0, c.round <= maxRound else { return nil }
         return (mode, world, seed)
     }
 
     /// Longest display name shown or sent; relay peers are untrusted.
     static let maxNameLength = 24
 
-    /// Peer names come off the wire: strip control and bidi-override characters,
-    /// trim, and cap the length so a hostile peer cannot spoof or flood the UI.
+    /// Peer names come off the wire: strip control, format (zero-width, bidi
+    /// override/isolate), separator and private-use characters, cap runs of
+    /// combining marks (zalgo), trim, and cap the length so a hostile peer
+    /// cannot spoof, blank out or flood the UI. A name with nothing visible
+    /// left comes back empty; show it through `displayName`.
     static func cleanName(_ raw: String) -> String {
-        let bad: Set<Unicode.Scalar> = ["\u{202A}", "\u{202B}", "\u{202C}", "\u{202D}", "\u{202E}",
-                                        "\u{2066}", "\u{2067}", "\u{2068}", "\u{2069}",
-                                        "\u{200E}", "\u{200F}"]
-        let kept = String(String.UnicodeScalarView(raw.unicodeScalars.filter {
-            !CharacterSet.controlCharacters.contains($0) && !bad.contains($0)
-        }))
-        return String(kept.trimmingCharacters(in: .whitespacesAndNewlines).prefix(maxNameLength))
+        var kept = String.UnicodeScalarView()
+        var markRun = 0
+        for s in raw.unicodeScalars {
+            switch s.properties.generalCategory {
+            case .control, .format, .lineSeparator, .paragraphSeparator,
+                 .surrogate, .privateUse, .unassigned:
+                // Keep the zero-width joiner: emoji sequences need it.
+                guard s == "\u{200D}" else { continue }
+            case .nonspacingMark, .spacingMark, .enclosingMark:
+                markRun += 1
+                if markRun > 2 { continue }
+                kept.append(s)
+                continue
+            default: break
+            }
+            markRun = 0
+            kept.append(s)
+        }
+        let trimmed = String(kept).trimmingCharacters(in: .whitespacesAndNewlines)
+        let capped = String(trimmed.prefix(maxNameLength))
+        let hasVisible = capped.unicodeScalars.contains {
+            switch $0.properties.generalCategory {
+            case .uppercaseLetter, .lowercaseLetter, .titlecaseLetter, .modifierLetter, .otherLetter,
+                 .decimalNumber, .letterNumber, .otherNumber,
+                 .connectorPunctuation, .dashPunctuation, .openPunctuation, .closePunctuation,
+                 .initialPunctuation, .finalPunctuation, .otherPunctuation,
+                 .mathSymbol, .currencySymbol, .modifierSymbol, .otherSymbol: return true
+            default: return false
+            }
+        }
+        return hasVisible ? capped : ""
     }
+
+    /// What to show for a peer: the cleaned name, or a neutral one when
+    /// nothing visible survives cleaning.
+    static func displayName(_ raw: String) -> String {
+        let c = cleanName(raw)
+        return c.isEmpty ? String(localized: "Player") : c
+    }
+
+    /// Rounds count up from 1; anything beyond this is not a real race (and
+    /// `round + 1` on a huge value would trap when a guest becomes host).
+    static let maxRound = 1_000_000
 
     /// A peer's progress is only believed inside plausible bounds (a Chain run
     /// is far below these); anything else is clamped so it cannot skew the

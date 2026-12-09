@@ -154,4 +154,27 @@ struct FriendsTests {
         #expect(c.words == 0)
         #expect(c.ms == 0)
     }
+
+    @Test func invisibleOrZalgoNamesAreNeutralised() {
+        // Only zero-width and bidi characters: nothing visible, so it falls back.
+        let ghost = "\u{200B}\u{2060}\u{FEFF}\u{202E}\u{2066}"
+        #expect(RaceRules.cleanName(ghost).isEmpty)
+        #expect(!RaceRules.displayName(ghost).isEmpty)
+        // A line separator cannot break the roster row; combining marks are capped.
+        #expect(!RaceRules.cleanName("A\u{2028}B").unicodeScalars.contains("\u{2028}"))
+        let zalgo = "e" + String(repeating: "\u{0301}", count: 50)
+        #expect(RaceRules.cleanName(zalgo).unicodeScalars.count <= 3)
+        // A family emoji keeps its joiners.
+        #expect(RaceRules.cleanName("\u{1F468}\u{200D}\u{1F469}") == "\u{1F468}\u{200D}\u{1F469}")
+    }
+
+    @Test func absurdRoundNumbersAreRejected() {
+        // `round + 1` on Int.max would trap when a guest later becomes host.
+        let cfg = RaceConfig(round: Int.max, mode: "wheel", world: "ocean", seed: "1", daily: false)
+        #expect(RaceRules.validate(cfg) == nil)
+        var ok = cfg; ok.round = RaceRules.maxRound
+        #expect(RaceRules.validate(ok) != nil)
+        ok.round = RaceRules.maxRound + 1
+        #expect(RaceRules.validate(ok) == nil)
+    }
 }
