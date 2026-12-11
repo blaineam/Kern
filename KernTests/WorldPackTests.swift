@@ -419,7 +419,7 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
         for canvas in [Canvas.all[0], Canvas.all[3], Canvas.all[2]] {
             let hosted = HostedView(WorldPacksSheet(isPresented: .constant(true)), size: canvas.size)
             hosted.layout()
-            #expect(hosted.fitting(canvas.size).width > 0, canvas.name)
+            #expect(hosted.fitting(canvas.size).width > 0)
             hosted.tearDown()
         }
         let root = HostedView(RootView(), size: CGSize(width: 390, height: 844))
