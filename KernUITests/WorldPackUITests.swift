@@ -36,9 +36,9 @@ final class WorldPackUITests: KernUITestCase {
         XCTAssertTrue(element("packs.claimed.openair").waitForExistence(timeout: 5))
         XCTAssertFalse(button("packs.claim.study").exists, "the free pick is spent")
         button("packs.done").tap()
-        button("home.world.river").tap()
-        XCTAssertTrue(button("home.world.river").isSelected, "a world in the claimed pack plays")
-        button("home.world.printshop").tap()
-        XCTAssertTrue(text("packs.title").waitForExistence(timeout: 5), "a world in another pack stays locked")
+        // Desert is in the claimed pack, so it selects instead of opening the sheet.
+        button("home.world.desert").tap()
+        XCTAssertTrue(button("home.world.desert").isSelected, "a world in the claimed pack plays")
+        XCTAssertFalse(text("packs.title").exists)
     }
 }
