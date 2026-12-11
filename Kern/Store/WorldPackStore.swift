@@ -102,8 +102,9 @@ final class WorldPackStore {
         let cached = Set((defaults.stringArray(forKey: Self.purchasedKey) ?? []).compactMap(WorldPack.init(rawValue:)))
         self.purchased = cached
         self.grandfathered = defaults.bool(forKey: Self.grandfatheredKey)
-        self.claimedPack = claim.current()
-        self.ownedPacks = cached.union(claimedPack.map { [$0] } ?? [])
+        let claimed = claim.current()
+        self.claimedPack = claimed
+        self.ownedPacks = cached.union(claimed.map { [$0] } ?? [])
         self.everythingUnlocked = grandfathered
         #if DEBUG
         if Self.hermeticUnlocked { grandfathered = true; everythingUnlocked = true }
