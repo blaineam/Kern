@@ -27,7 +27,7 @@ Kern promises letter-level care, and every type nerd smirks on sight.
    players in one lobby, stores nothing).
 2. **Fairness** — one normalized score system; no theme, level, or mode choice can buy points.
 3. **Immersion** — themes are *worlds*, not palettes, and the world plays back.
-4. **Craft** — typography-grade polish in animation, sound, and layout. Flat $4.99, no IAP.
+4. **Craft** — typography-grade polish in animation, sound, and layout. Was a flat $4.99 with no IAP; now free with optional world packs (see WORLD-PACKS.md), scenery only, nothing that buys points.
 
 ## Modes (all three at 1.0)
 

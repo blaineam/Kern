@@ -30,7 +30,10 @@ struct GameHostView: View {
             return world
         }
         if let session {
-            return WorldCatalog.world(for: session.board.world)
+            // The day's world drives the words; the scenery is only the day's
+            // world when the player may use it, else the one they are in.
+            let boardWorld = session.board.world
+            return WorldPackStore.shared.isUnlocked(boardWorld) ? WorldCatalog.world(for: boardWorld) : world
         }
         return world
     }

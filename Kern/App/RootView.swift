@@ -50,6 +50,8 @@ struct RootView: View {
     /// "shuffle" or a WorldID rawValue. Shuffle is the default experience.
     @AppStorage("kern.world.selection") private var storedSelection = "shuffle"
     @State private var shuffler = WorldShuffler.shared
+    @State private var packs = WorldPackStore.shared
+    @State private var showPacks = false
     @State private var path = [Route]()
     @State private var showSettings = false
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -60,10 +62,12 @@ struct RootView: View {
         if let pinned = ScreenshotMode.worldOverride {
             return WorldCatalog.world(for: pinned)
         }
+        // A saved world the player no longer owns (refund, lapsed Player Won)
+        // shows a free one instead, without forgetting the choice.
         if let fixed = WorldID(rawValue: storedSelection) {
-            return WorldCatalog.world(for: fixed)
+            return WorldCatalog.world(for: packs.effective(fixed))
         }
-        return WorldCatalog.world(for: shuffler.current)
+        return WorldCatalog.world(for: packs.effective(shuffler.current))
     }
     /// iPad breathes bigger: the phone-sized column reads lost on a 13" canvas.
     private var isRegular: Bool { sizeClass == .regular }
@@ -90,6 +94,7 @@ struct RootView: View {
         }
         .tint(world.accent)
         .sheet(isPresented: $showSettings) { SettingsSheet() }
+        .sheet(isPresented: $showPacks) { WorldPacksSheet(isPresented: $showPacks) }
         .onAppear(perform: applyLaunchRouteIfPresent)
         .task { MusicEngine.shared.start(world: world) }
         .onChange(of: world.id) {
@@ -367,10 +372,16 @@ struct RootView: View {
 
                 ForEach(WorldCatalog.available()) { candidate in
                     let isCurrent = !isShuffling && candidate.id.rawValue == storedSelection
+                    let locked = !packs.isUnlocked(candidate.id)
                     Button {
-                        storedSelection = candidate.id.rawValue
+                        if locked { showPacks = true } else { storedSelection = candidate.id.rawValue }
                     } label: {
-                        Text(candidate.displayName)
+                        HStack(spacing: 5) {
+                            if locked {
+                                Image(systemName: "lock.fill").font(.caption2.weight(.bold))
+                            }
+                            Text(candidate.displayName)
+                        }
                             .font(.footnote.weight(.medium))
                             .padding(.vertical, 8)
                             .padding(.horizontal, 14)
@@ -383,8 +394,22 @@ struct RootView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(isCurrent ? .isSelected : [])
+                    .accessibilityHint(locked ? Text("Opens the world packs.") : Text(verbatim: ""))
                     .accessibilityIdentifier("home.world.\(candidate.id.rawValue)")
                 }
+                Button { showPacks = true } label: {
+                    HStack(spacing: 5) {
+                        Image(systemName: "sparkles").font(.caption2.weight(.bold))
+                        Text("World Packs")
+                    }
+                    .font(.footnote.weight(.medium))
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 14)
+                    .overlay(Capsule().strokeBorder(world.tileFace.opacity(0.6), lineWidth: 1))
+                    .foregroundStyle(world.tileFace)
+                }
+                .buttonStyle(.plain)
+                .accessibilityIdentifier("home.worldpacks")
             }
             .padding(.horizontal, 24)
         }
@@ -406,6 +431,7 @@ struct SettingsSheet: View {
     @Environment(\.dismiss) private var dismiss
     @AppStorage("kern.music.enabled") private var musicEnabled = true
     @AppStorage("kern.sfx.enabled") private var sfxEnabled = true
+    @State private var showPacks = false
 
     var body: some View {
         NavigationStack {
@@ -432,6 +458,12 @@ struct SettingsSheet: View {
                         Text("Replay the tutorial")
                     }
                     .accessibilityIdentifier("settings.replayTutorial")
+                    Button {
+                        showPacks = true
+                    } label: {
+                        Text("World Packs")
+                    }
+                    .accessibilityIdentifier("settings.worldPacks")
                 } header: {
                     Text("Game")
                 } footer: {
@@ -440,6 +472,7 @@ struct SettingsSheet: View {
                 LoveThisAppSection(app: .kern)
                 AboutSection(app: .kern)
             }
+            .sheet(isPresented: $showPacks) { WorldPacksSheet(isPresented: $showPacks) }
             .navigationTitle(Text("Settings"))
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {

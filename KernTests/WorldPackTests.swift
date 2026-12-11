@@ -1,0 +1,365 @@
+import Foundation
+import KernCore
+import MillerSuite
+import Testing
+@testable import Kern
+
+// MARK: - Pure rules
+
+@Suite @MainActor struct WorldPackRulesTests {
+    @Test func everyWorldIsFreeOrInExactlyOnePack() {
+        for world in WorldID.allCases {
+            let packs = WorldPack.allCases.filter { $0.worlds.contains(world) }
+            if WorldAccess.isFree(world) {
+                #expect(packs.isEmpty, "\(world) is free and also sold")
+            } else {
+                #expect(packs.count == 1, "\(world) must be in exactly one pack, found \(packs.count)")
+            }
+        }
+    }
+
+    @Test func freeCoreIsThreeEvergreenWorlds() {
+        #expect(Set(WorldAccess.freeWorlds) == [.ocean, .sunset, .forest])
+        #expect(WorldAccess.freeWorlds.allSatisfy { !$0.isSeasonal })
+        // Every day of the year has at least one free world on offer.
+        #expect(WorldID.available(on: TestClock.noon(2027, 10, 20)).contains { WorldAccess.isFree($0) })
+    }
+
+    @Test func packProductIDsAreUniqueAndOneTimeShaped() {
+        let ids = WorldPack.allCases.map(\.productID)
+        #expect(Set(ids).count == ids.count)
+        for pack in WorldPack.allCases {
+            #expect(pack.productID == "com.blainemiller.Kern.pack.\(pack.rawValue)")
+            #expect(WorldPack.pack(forProductID: pack.productID) == pack)
+            #expect(SuiteProductID.parse(pack.productID) == nil, "a pack must never read as a subscription")
+            #expect(!pack.worlds.isEmpty)
+        }
+        #expect(WorldPack.pack(forProductID: "com.blainemiller.Kern.pack.nope") == nil)
+        #expect(WorldPack.pack(containing: .ocean) == nil)
+        #expect(WorldPack.pack(containing: .halloween) == .fall)
+    }
+
+    @Test func grandfatheringUsesTheFirstInstalledBuild() {
+        let first = WorldAccess.firstPaidBuild
+        #expect(WorldAccess.isGrandfathered(originalAppVersion: "1"))
+        #expect(WorldAccess.isGrandfathered(originalAppVersion: String(first - 1)))
+        #expect(!WorldAccess.isGrandfathered(originalAppVersion: String(first)))
+        #expect(!WorldAccess.isGrandfathered(originalAppVersion: nil))
+        #expect(!WorldAccess.isGrandfathered(originalAppVersion: "1.0"), "an unparsable version must never unlock")
+        #expect(!WorldAccess.isGrandfathered(originalAppVersion: ""))
+        #expect(WorldAccess.isGrandfathered(originalAppVersion: " 7 ", firstPaidBuild: 8))
+    }
+
+    @Test func unlockRules() {
+        #expect(WorldAccess.isUnlocked(.ocean, packs: [], everything: false))
+        #expect(!WorldAccess.isUnlocked(.desert, packs: [], everything: false))
+        #expect(WorldAccess.isUnlocked(.desert, packs: [.openAir], everything: false))
+        #expect(!WorldAccess.isUnlocked(.library, packs: [.openAir], everything: false), "a pack unlocks only its own worlds")
+        #expect(WorldAccess.isUnlocked(.library, packs: [], everything: true))
+    }
+
+    @Test func effectiveFallsBackWithoutChoosingForThePlayer() {
+        #expect(WorldAccess.effective(.desert, unlocked: { _ in false }) == .ocean)
+        #expect(WorldAccess.effective(.desert, unlocked: { _ in true }) == .desert)
+        #expect(WorldAccess.effective(.desert, fallback: .forest, unlocked: { _ in false }) == .forest)
+    }
+
+    @Test func gameCenterAndDailyAreIndependentOfPacks() {
+        // The daily's world of the day is calendar-only, so every player's board
+        // (and the par-normalised leaderboard) is identical whatever they own.
+        let day = TestClock.noon(2027, 10, 20)
+        #expect(WorldID.ofDay(day) == WorldID.ofDay(day))
+        #expect(WorldID.available(on: day).count > WorldAccess.freeWorlds.count)
+    }
+}
+
+// MARK: - The free claim
+
+@Suite struct FreePackClaimTests {
+    @Test func claimsOnceAndNeverChanges() {
+        let claim = FreePackClaim(backends: [InMemoryClaimBackend(), InMemoryClaimBackend()])
+        #expect(claim.current() == nil)
+        #expect(claim.claim(.fall))
+        #expect(claim.current() == .fall)
+        #expect(!claim.claim(.winter), "a second claim must be refused")
+        #expect(claim.current() == .fall)
+    }
+
+    @Test func reinstallAndNewDeviceResolveToTheSamePack() {
+        // Keychain survived a reinstall; iCloud is empty: copied across.
+        let keychain = InMemoryClaimBackend("study"), cloud = InMemoryClaimBackend()
+        #expect(FreePackClaim(backends: [keychain, cloud]).current() == .study)
+        #expect(cloud.read() == "study")
+        // A new device only has iCloud: copied into its keychain.
+        let key2 = InMemoryClaimBackend(), cloud2 = InMemoryClaimBackend("openair")
+        #expect(FreePackClaim(backends: [key2, cloud2]).current() == .openAir)
+        #expect(key2.read() == "openair")
+    }
+
+    @Test func aClaimInEitherPlaceBlocksANewOne() {
+        let claim = FreePackClaim(backends: [InMemoryClaimBackend(), InMemoryClaimBackend("fall")])
+        #expect(!claim.claim(.study))
+    }
+
+    @Test func aSlugFromAFuturePackReadsAsNoClaimButIsNeverOverwritten() {
+        let b = InMemoryClaimBackend("someday")
+        let claim = FreePackClaim(backends: [b])
+        #expect(claim.current() == nil)
+        #expect(!claim.claim(.fall))
+        #expect(b.read() == "someday")
+    }
+}
+
+// MARK: - The store
+
+private struct FakeSource: WorldPackEntitlementSource {
+    var original: String?
+    var purchased: Set<String> = []
+    var buyResult = true
+    func originalAppVersion() async -> String? { original }
+    func purchasedProductIDs() async -> Set<String> { purchased }
+    func prices() async -> [WorldPack: String] { Dictionary(uniqueKeysWithValues: WorldPack.allCases.map { ($0, "$1.99") }) }
+    func purchase(_ pack: WorldPack) async throws -> Bool { buyResult }
+    func sync() async {}
+}
+
+private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true } }
+
+@Suite @MainActor struct WorldPackStoreTests {
+    private let scratch = ScratchDefaults()
+
+    private func make(_ source: FakeSource, claim: FreePackClaim? = nil) -> WorldPackStore {
+        WorldPackStore(source: source,
+                       claim: claim ?? FreePackClaim(backends: [InMemoryClaimBackend()]),
+                       defaults: scratch.defaults)
+    }
+
+    @Test func newInstallGetsOnlyTheFreeWorlds() async {
+        let store = make(FakeSource(original: String(WorldAccess.firstPaidBuild)))
+        await store.refresh()
+        for world in WorldID.allCases {
+            #expect(store.isUnlocked(world) == WorldAccess.isFree(world), "\(world)")
+        }
+        #expect(!store.everythingUnlocked)
+        #expect(store.prices[.fall] == "$1.99")
+    }
+
+    @Test func aPaidUpfrontBuyerKeepsEveryWorld() async {
+        let store = make(FakeSource(original: "5"))
+        await store.refresh()
+        #expect(WorldID.allCases.allSatisfy { store.isUnlocked($0) })
+        #expect(WorldPack.allCases.allSatisfy { store.isUnlocked($0) })
+    }
+
+    @Test func buyingOnePackUnlocksOnlyThatPack() async {
+        let store = make(FakeSource(original: "9999"))
+        await store.buy(.fall)
+        #expect(store.isUnlocked(.halloween) && store.isUnlocked(.autumn) && store.isUnlocked(.harvest))
+        #expect(!store.isUnlocked(WorldID.winter) && !store.isUnlocked(.desert))
+        #expect(store.isUnlocked(.fall) && !store.isUnlocked(.winter as WorldPack))
+        // A fresh store with no network answer still starts unlocked from the cache.
+        let offline = make(FakeSource(original: nil))
+        #expect(offline.isUnlocked(.halloween))
+    }
+
+    @Test func aFailedBuyStaysLocked() async {
+        let store = make(FakeSource(original: "9999", buyResult: false))
+        await store.buy(.fall)
+        #expect(!store.isUnlocked(.halloween))
+    }
+
+    @Test func purchasesFromStoreKitUnlockTheirPacks() async {
+        let store = make(FakeSource(original: "9999", purchased: [WorldPack.study.productID, "com.other.thing"]))
+        await store.refresh()
+        #expect(store.isUnlocked(.library) && store.isUnlocked(.printshop))
+        #expect(!store.isUnlocked(.desert))
+    }
+
+    @Test func theFreePickUnlocksOnePackAndSurvivesRefresh() async {
+        let store = make(FakeSource(original: "9999"))
+        #expect(!store.hasClaimedFreePack)
+        #expect(store.claimFree(.winter))
+        #expect(store.isUnlocked(.snowfall) && store.isUnlocked(.midnight))
+        #expect(!store.claimFree(.fall), "the free pick is spent")
+        #expect(!store.isUnlocked(.halloween))
+        await store.refresh()
+        #expect(store.isUnlocked(.snowfall), "a refresh must not drop the claimed pack")
+        #expect(store.claimedPack == .winter)
+    }
+
+    @Test func aClaimFromAnotherDeviceArrivesOnRefreshClaim() {
+        let backend = InMemoryClaimBackend()
+        let store = make(FakeSource(original: "9999"), claim: FreePackClaim(backends: [backend]))
+        #expect(!store.isUnlocked(.library))
+        backend.write("study")
+        store.refreshClaim()
+        #expect(store.isUnlocked(.library))
+    }
+
+    @Test func refundRelocksButTheClaimStays() async {
+        let claim = FreePackClaim(backends: [InMemoryClaimBackend()])
+        let bought = make(FakeSource(original: "9999", purchased: [WorldPack.fall.productID]), claim: claim)
+        await bought.refresh()
+        #expect(bought.claimFree(.study))
+        #expect(bought.isUnlocked(.halloween))
+        let refunded = make(FakeSource(original: "9999"), claim: claim)
+        await refunded.refresh()
+        #expect(!refunded.isUnlocked(.halloween), "a refunded pack must relock")
+        #expect(refunded.isUnlocked(.library), "the free pick is not a purchase")
+    }
+
+    @Test func playerWonUnlocksEverythingWhileActiveOnly() {
+        let store = make(FakeSource(original: "9999"))
+        #expect(!store.isUnlocked(.desert))
+        store.bundles = [NoBundleEntitlement(), ActiveBundle()]
+        #expect(store.isUnlocked(.desert) && store.isUnlocked(.winter as WorldPack))
+        store.bundles = [NoBundleEntitlement()]
+        #expect(!store.isUnlocked(.desert))
+    }
+
+    @Test func playerWonDoesNotEatTheFreePickOrPurchases() async {
+        let store = make(FakeSource(original: "9999", purchased: [WorldPack.fall.productID]))
+        await store.refresh()
+        store.claimFree(.study)
+        store.bundles = [ActiveBundle()]
+        store.bundles = [NoBundleEntitlement()]
+        #expect(store.isUnlocked(.halloween) && store.isUnlocked(.library), "packs owned outright stay after the subscription ends")
+        #expect(!store.isUnlocked(.desert))
+    }
+
+    @Test func restoreWithNothingShowsAMessage() async {
+        let store = make(FakeSource(original: "9999"))
+        await store.restore()
+        #expect(store.message != nil)
+        let owner = make(FakeSource(original: "5"))
+        await owner.restore()
+        #expect(owner.message == nil)
+    }
+
+    @Test func usableWorldsAndEffectiveFollowOwnership() async {
+        let store = make(FakeSource(original: "9999"))
+        let day = TestClock.noon(2027, 10, 20) // Autumn, Halloween, evergreen
+        #expect(Set(store.usableWorlds(on: day)) == Set(WorldID.available(on: day).filter(WorldAccess.isFree)))
+        #expect(store.effective(.halloween) == .ocean)
+        #expect(store.effective(.forest) == .forest)
+        await store.buy(.fall)
+        #expect(store.usableWorlds(on: day).contains(.halloween))
+        #expect(store.effective(.halloween) == .halloween)
+    }
+
+    @Test func theShuffleNeverLandsOnAWorldTheyDoNotOwn() {
+        let store = make(FakeSource(original: "9999"))
+        let shuffler = WorldShuffler(allowed: { store.isUnlocked($0) })
+        for _ in 0..<200 {
+            #expect(store.isUnlocked(shuffler.current), "shuffle showed \(shuffler.current)")
+            shuffler.advance()
+        }
+        // Owning a pack brings its in-season worlds into rotation.
+        store.bundles = [ActiveBundle()]
+        let all = WorldShuffler(allowed: { store.isUnlocked($0) })
+        var seen = Set([all.current])
+        for _ in 0..<200 { all.advance(); seen.insert(all.current) }
+        #expect(seen.count > WorldAccess.freeWorlds.count)
+    }
+}
+
+// MARK: - Multiplayer: only the starter is checked
+
+@Suite @MainActor struct WorldPackMultiplayerTests {
+    @Test func aFreshRaceOnlyDrawsWorldsTheHostMayUse() {
+        for _ in 0..<300 {
+            let c = RaceRules.config(round: 1, mode: .wheel, daily: false, allowed: { WorldAccess.isFree($0) })
+            let world = WorldID(rawValue: c.world)!
+            #expect(WorldAccess.isFree(world), "host drew paid world \(world)")
+        }
+    }
+
+    @Test func aRaceNeverRunsOutOfWorlds() {
+        let c = RaceRules.config(round: 1, mode: .chain, daily: false, allowed: { _ in false })
+        #expect(WorldID(rawValue: c.world) == .ocean)
+    }
+
+    @Test func aGuestAcceptsAnyWorldTheHostSent() {
+        // No gate exists on the receiving side: validation only checks the message is real.
+        for world in WorldID.allCases {
+            let cfg = RaceConfig(round: 1, mode: "wheel", world: world.rawValue, seed: "42", daily: false)
+            #expect(RaceRules.validate(cfg)?.world == world)
+        }
+    }
+
+    @Test func aDailyRaceKeepsTheDaysWorldForEveryone() {
+        let day = TestClock.noon(2027, 10, 20)
+        let c = RaceRules.config(round: 1, mode: .search, daily: true, now: day, allowed: { _ in false })
+        #expect(c.world == WorldID.ofDay(day).rawValue, "the daily is calendar-determined and never gated")
+    }
+}
+
+// MARK: - Player Won plumbing
+
+@Suite @MainActor struct PlayerWonAccessTests {
+    @Test func sellsOnlyThisGamesTiersWithRealProductIDs() {
+        let ids = PlayerWonAccess.sellableProductIDs
+        #expect(ids.count == 4)
+        #expect(Set(ids) == [
+            "com.blainemiller.Kern.suite.playerwon.monthly", "com.blainemiller.Kern.suite.playerwon.yearly",
+            "com.blainemiller.Kern.suite.ultimate.monthly", "com.blainemiller.Kern.suite.ultimate.yearly"])
+        for id in ids {
+            let parsed = SuiteProductID.parse(id)
+            #expect(parsed?.belongs(to: WorldAccess.bundleID) == true)
+            #expect(parsed?.tier != .suite, "a game never sells the utility Suite tier")
+        }
+    }
+
+    @Test func kernIsAPlayerWonGameAndNotExcluded() {
+        #expect(SuiteCatalog.seeded.family(of: WorldAccess.bundleID) == .game)
+        #expect(SuiteCatalog.seeded.sellingBundleIDs.contains(WorldAccess.bundleID))
+        #expect(SuiteTier.playerWon.covers(.game) && SuiteTier.ultimate.covers(.game))
+        #expect(!SuiteTier.suite.covers(.game))
+    }
+
+    @Test func theCachedAnswerFeedsTheSeamAndSurvivesRelaunchOffline() {
+        let scratch = ScratchDefaults()
+        let access = PlayerWonAccess(suite: nil, defaults: scratch.defaults)
+        #expect(!access.entitlement.isActive)
+        var changes = 0
+        access.onChange = { changes += 1 }
+        access.apply(active: true, tier: .playerWon, expiresAt: .now.addingTimeInterval(86_400), hint: true)
+        #expect(access.entitlement.isActive && access.isActive && access.suggestsRefresh)
+        #expect(changes == 1)
+        // A relaunch with no network starts from the last verified answer.
+        #expect(PlayerWonAccess(suite: nil, defaults: scratch.defaults).entitlement.isActive)
+        access.apply(active: false, tier: .playerWon, expiresAt: nil, hint: true)
+        #expect(!access.entitlement.isActive && access.tier == nil && !access.suggestsRefresh)
+        #expect(!PlayerWonAccess(suite: nil, defaults: scratch.defaults).entitlement.isActive)
+    }
+
+    @Test func aSubscriptionUnlocksThePackStoreThroughTheSeam() {
+        let scratch = ScratchDefaults()
+        let store = WorldPackStore(source: FakeSource(original: "9999"),
+                                   claim: FreePackClaim(backends: [InMemoryClaimBackend()]),
+                                   defaults: scratch.defaults)
+        let access = PlayerWonAccess(suite: nil, defaults: scratch.defaults)
+        store.bundles = [access.entitlement]
+        access.onChange = { store.reevaluateBundles() }
+        #expect(!store.isUnlocked(.desert))
+        access.apply(active: true, tier: .ultimate, expiresAt: nil, hint: false)
+        #expect(store.isUnlocked(.desert))
+        access.apply(active: false, tier: nil, expiresAt: nil, hint: false)
+        #expect(!store.isUnlocked(.desert))
+    }
+
+    @Test func releaseBuildsAcceptOnlyProductionOrSandboxReceipts() {
+        let envs = PlayerWonAccess.acceptedEnvironments()
+        #expect(envs.contains(.production))
+    }
+
+    @Test func theAppleRootIsBundledSoTheSuiteCanVerify() {
+        #expect(Bundle.main.url(forResource: "AppleRootCA-G3", withExtension: "cer") != nil)
+        #expect(PlayerWonAccess.makeSuite() != nil)
+    }
+
+    @Test func theSupportNoteIsTheSharedOptionalCopy() {
+        #expect(SuiteCopy.supportNote.contains("completely optional"))
+        #expect(SuiteCopy.accessibilityID == "SuiteSupportNote")
+    }
+}

@@ -32,6 +32,9 @@ packages:
   # Cross-play lobbies over the free Tether relay (open source; local checkout).
   TetherKit:
     path: ../Tether/swift/TetherKit
+  # Player Won: shared cross-app subscription entitlement (verification, sharing).
+  MillerSuite:
+    path: ../_shared/MillerSuite
   # Shared feedback / rating / "other apps" kit.
   MillerKit:
     url: https://github.com/blaineam/MillerKit
@@ -49,6 +52,7 @@ targets:
       - package: KernCore
         product: KernCore
       - package: TetherKit
+      - package: MillerSuite
       - package: MillerKit
     settings:
       base:
@@ -111,6 +115,7 @@ schemes:
         Kern: all
     run:
       config: Debug
+      storeKitConfiguration: Kern.storekit
     test:
       config: Debug
       targets:

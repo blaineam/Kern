@@ -69,6 +69,14 @@ def main():
                 rel = os.path.relpath(path, ROOT)
                 problems.append(f"not in catalog ({rel}): {key!r}")
 
+    # The shared paywall lines (MillerSuite SuiteCopy) are looked up by their English text at
+    # runtime, so each must be a catalog key. Skipped where the shared package is not checked out.
+    copy = os.path.join(ROOT, "..", "_shared/MillerSuite/Sources/MillerSuite/Copy.swift")
+    if os.path.exists(copy):
+        for name in ("supportNote", "subscriptionOnly"):
+            m = re.search(r'static let ' + name + r' = "((?:[^"\\]|\\.)*)"', open(copy, encoding="utf-8").read())
+            if m and m.group(1) not in strings:
+                problems.append(f"SuiteCopy.{name} is not a catalog key (rerun scripts/add_pack_strings.py): {m.group(1)[:50]!r}")
     if problems:
         print(f"xcstrings: {len(problems)} problem(s)")
         for p in problems:

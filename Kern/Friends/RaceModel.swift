@@ -143,7 +143,8 @@ final class RaceModel {
     /// Host picks the puzzle and everybody (including the host) starts it.
     func startRound(mode: GameMode, daily: Bool) {
         guard isHost, phase != .menu else { return }
-        let cfg = RaceRules.config(round: round + 1, mode: mode, daily: daily)
+        let cfg = RaceRules.config(round: round + 1, mode: mode, daily: daily,
+                                   allowed: { WorldPackStore.shared.isUnlocked($0) })
         send(.start(cfg))
         begin(cfg)
     }
