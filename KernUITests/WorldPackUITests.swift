@@ -29,7 +29,8 @@ final class WorldPackUITests: KernUITestCase {
 
     func testTheFreePickUnlocksOnePackAndTheWorldsInIt() {
         launch(extra: ["-KernUITestFree", "1"])
-        button("home.worldpacks").tap()
+        // A locked world opens the sheet (the capsule can sit off screen in the picker row).
+        button("home.world.desert").tap()
         XCTAssertTrue(text("packs.title").waitForExistence(timeout: 5))
         button("packs.claim.openair").tap()
         XCTAssertTrue(element("packs.claimed.openair").waitForExistence(timeout: 5))
