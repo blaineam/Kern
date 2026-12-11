@@ -363,3 +363,67 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
         #expect(SuiteCopy.accessibilityID == "SuiteSupportNote")
     }
 }
+
+// MARK: - The real backends and screens (no App Store account in the test host)
+
+@Suite @MainActor struct WorldPackIntegrationTests {
+    @Test func theKeychainBackendRoundTripsAndNeverChanges() {
+        let backend = KeychainClaimBackend(service: "com.blainemiller.Kern.tests.\(UUID().uuidString)")
+        #expect(backend.read() == nil)
+        let claim = FreePackClaim(backends: [backend])
+        #expect(claim.claim(.study))
+        #expect(backend.read() == "study")
+        #expect(!claim.claim(.fall))
+        backend.write("openair") // an overwrite path (update, not add)
+        #expect(backend.read() == "openair")
+    }
+
+    @Test func theCloudBackendIsInertWithoutItsEntitlement() {
+        // Test hosts are not signed with iCloud; the backend must neither crash nor claim anything.
+        let backend = UbiquitousClaimBackend(key: "kern.tests.\(UUID().uuidString)")
+        backend.write("fall")
+        if !RuntimeEntitlements.hasKeyValueStore { #expect(backend.read() == nil) }
+        _ = RuntimeEntitlements.hasCloudKit
+        _ = RuntimeEntitlements.hasSuiteKeychainGroup
+        #expect(RuntimeEntitlements.value(for: "kern.no.such.entitlement") == nil)
+    }
+
+    @Test func storeKitSourceAnswersWithoutAnAccount() async {
+        let source = StoreKitWorldPackSource()
+        _ = await source.originalAppVersion()
+        #expect(await source.purchasedProductIDs().isEmpty)
+        #expect(await source.prices().isEmpty)   // products are not registered with a test host
+        #expect(await (try? source.purchase(.fall)) != true)
+    }
+
+    @Test func playerWonRefreshesAndLoadsProductsWithoutCrashing() async {
+        let scratch = ScratchDefaults()
+        let access = PlayerWonAccess(suite: PlayerWonAccess.makeSuite(), defaults: scratch.defaults)
+        await access.refresh()
+        #expect(!access.isActive, "no subscription exists in a test host")
+        await access.loadProducts()
+        #expect(access.products.isEmpty)
+    }
+
+    @Test func theStoresStartAndStop() async {
+        let scratch = ScratchDefaults()
+        let store = WorldPackStore(source: FakeSource(original: "9999"),
+                                   claim: FreePackClaim(backends: [InMemoryClaimBackend()]), defaults: scratch.defaults)
+        store.start()
+        store.start() // idempotent
+        await store.refresh()
+        #expect(!store.isUnlocked(.desert))
+    }
+
+    @Test func theSheetAndTheHomePickerRender() {
+        for canvas in [Canvas.all[0], Canvas.all[3], Canvas.all[2]] {
+            let hosted = HostedView(WorldPacksSheet(isPresented: .constant(true)), size: canvas.size)
+            hosted.layout()
+            #expect(hosted.fitting(canvas.size).width > 0, canvas.name)
+            hosted.tearDown()
+        }
+        let root = HostedView(RootView(), size: CGSize(width: 390, height: 844))
+        root.layout()
+        root.tearDown()
+    }
+}
