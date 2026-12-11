@@ -57,9 +57,13 @@ struct KeychainClaimBackend: ClaimBackend {
 struct UbiquitousClaimBackend: ClaimBackend {
     var key = "kern.freepack.claim"
 
-    func read() -> String? { NSUbiquitousKeyValueStore.default.string(forKey: key) }
+    func read() -> String? {
+        guard RuntimeEntitlements.hasKeyValueStore else { return nil }
+        return NSUbiquitousKeyValueStore.default.string(forKey: key)
+    }
 
     func write(_ slug: String) {
+        guard RuntimeEntitlements.hasKeyValueStore else { return }
         NSUbiquitousKeyValueStore.default.set(slug, forKey: key)
         NSUbiquitousKeyValueStore.default.synchronize()
     }

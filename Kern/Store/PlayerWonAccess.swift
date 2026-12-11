@@ -71,10 +71,14 @@ final class PlayerWonAccess {
             allowedBundleIDs: SuiteCatalog.seeded.sellingBundleIDs,
             acceptedEnvironments: acceptedEnvironments())
         let teamPrefix = Bundle.main.object(forInfoDictionaryKey: "AppIdentifierPrefix") as? String
-        let group = teamPrefix.map { "\($0)com.blainemiller.suite" }
+        let group = RuntimeEntitlements.hasSuiteKeychainGroup ? teamPrefix.map { "\($0)com.blainemiller.suite" } : nil
+        // Cross-app sharing needs the entitlements; without them (simulator
+        // hosts, unsigned builds) Kern still verifies its own purchases.
+        var stores: [any SuiteEntitlementStore] = [KeychainEntitlementStore(accessGroup: group)]
+        if RuntimeEntitlements.hasCloudKit { stores.append(CloudKitEntitlementStore()) }
         return SuiteAccess(
             verifier: verifier,
-            stores: [KeychainEntitlementStore(accessGroup: group), CloudKitEntitlementStore()],
+            stores: stores,
             own: StoreKitSuiteSource(bundleID: WorldAccess.bundleID),
             catalog: .seeded)
     }
