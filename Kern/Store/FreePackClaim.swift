@@ -69,6 +69,15 @@ struct UbiquitousClaimBackend: ClaimBackend {
     }
 }
 
+/// A local copy, so a pick still holds on a build where the keychain or iCloud
+/// are unavailable (unsigned test hosts). It does not survive a reinstall.
+struct DefaultsClaimBackend: ClaimBackend, @unchecked Sendable {
+    var defaults: UserDefaults = .standard
+    var key = "kern.freepack.claim"
+    func read() -> String? { defaults.string(forKey: key) }
+    func write(_ slug: String) { defaults.set(slug, forKey: key) }
+}
+
 /// The claim, reconciled across backends. Backends are listed in priority
 /// order: the first one that holds a claim wins, and is copied into the rest,
 /// so a reinstall (keychain survives) or a new device (iCloud) both resolve to
@@ -76,7 +85,7 @@ struct UbiquitousClaimBackend: ClaimBackend {
 struct FreePackClaim: Sendable {
     private let backends: [any ClaimBackend]
 
-    init(backends: [any ClaimBackend] = [KeychainClaimBackend(), UbiquitousClaimBackend()]) {
+    init(backends: [any ClaimBackend] = [KeychainClaimBackend(), UbiquitousClaimBackend(), DefaultsClaimBackend()]) {
         self.backends = backends
     }
 
