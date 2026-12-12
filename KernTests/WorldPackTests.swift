@@ -310,9 +310,11 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
         }
     }
 
-    @Test func kernIsAPlayerWonGameAndNotExcluded() {
-        #expect(SuiteCatalog.seeded.family(of: WorldAccess.bundleID) == .game)
-        #expect(SuiteCatalog.seeded.sellingBundleIDs.contains(WorldAccess.bundleID))
+    @Test func kernIsAPlayerWonGameAndNotExcluded() throws {
+        let json = Data(#"{"games":["\#(WorldAccess.bundleID)"],"utilities":[]}"#.utf8)
+        let catalog = try SuiteCatalog(registryJSON: json)
+        #expect(catalog.family(of: WorldAccess.bundleID) == .game)
+        #expect(catalog.sellingBundleIDs.contains(WorldAccess.bundleID))
         #expect(SuiteTier.playerWon.covers(.game) && SuiteTier.ultimate.covers(.game))
         #expect(!SuiteTier.suite.covers(.game))
     }

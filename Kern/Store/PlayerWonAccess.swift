@@ -61,26 +61,38 @@ final class PlayerWonAccess {
         entitlement.set(cached)
     }
 
+    nonisolated static let suiteKeychainService = "com.blainemiller.suite.entitlement"
+    nonisolated static let suiteContainerID = "iCloud.com.blainemiller.suite"
+
+    /// The app list is private: the owner's registry file is bundled at build
+    /// time (never committed). Without it Player Won is simply unavailable.
+    nonisolated static func loadCatalog() -> SuiteCatalog? {
+        guard let url = Bundle.main.url(forResource: "miller-suite-registry", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return nil }
+        return try? SuiteCatalog(registryJSON: data)
+    }
+
     /// The suite wiring: Apple trust anchor bundled in the app, the shared
     /// keychain group and CloudKit container, and StoreKit as the own source.
     nonisolated static func makeSuite() -> SuiteAccess? {
         guard let url = Bundle.main.url(forResource: "AppleRootCA-G3", withExtension: "cer"),
-              let der = try? Data(contentsOf: url) else { return nil }
+              let der = try? Data(contentsOf: url),
+              let catalog = loadCatalog() else { return nil }
         let verifier = SuiteVerifier(
             trust: AppleChainTrust(rootCertificateDER: der),
-            allowedBundleIDs: SuiteCatalog.seeded.sellingBundleIDs,
+            allowedBundleIDs: catalog.sellingBundleIDs,
             acceptedEnvironments: acceptedEnvironments())
         let teamPrefix = Bundle.main.object(forInfoDictionaryKey: "AppIdentifierPrefix") as? String
         let group = RuntimeEntitlements.hasSuiteKeychainGroup ? teamPrefix.map { "\($0)com.blainemiller.suite" } : nil
         // Cross-app sharing needs the entitlements; without them (simulator
         // hosts, unsigned builds) Kern still verifies its own purchases.
-        var stores: [any SuiteEntitlementStore] = [KeychainEntitlementStore(accessGroup: group)]
-        if RuntimeEntitlements.hasCloudKit { stores.append(CloudKitEntitlementStore()) }
+        var stores: [any SuiteEntitlementStore] = [KeychainEntitlementStore(accessGroup: group, service: suiteKeychainService)]
+        if RuntimeEntitlements.hasCloudKit { stores.append(CloudKitEntitlementStore(containerID: suiteContainerID)) }
         return SuiteAccess(
             verifier: verifier,
             stores: stores,
             own: StoreKitSuiteSource(bundleID: WorldAccess.bundleID),
-            catalog: .seeded)
+            catalog: catalog)
     }
 
     /// Production receipts always count. Debug and Xcode builds also accept
