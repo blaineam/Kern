@@ -1,0 +1,183 @@
+{
+  "identifier": "K3RN0001",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "1.99",
+      "familyShareable": true,
+      "internalID": "KERN_PACK_OPENAIR",
+      "localizations": [
+        {
+          "description": "Worlds: Desert, River and Park",
+          "displayName": "Kern Open Air Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Kern.pack.openair",
+      "referenceName": "Kern Open Air Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": true,
+      "internalID": "KERN_PACK_STUDY",
+      "localizations": [
+        {
+          "description": "Worlds: Library and Print Shop",
+          "displayName": "Kern The Study Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Kern.pack.study",
+      "referenceName": "Kern The Study Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": true,
+      "internalID": "KERN_PACK_FALL",
+      "localizations": [
+        {
+          "description": "Worlds: Autumn, Halloween and Harvest",
+          "displayName": "Kern Fall Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Kern.pack.fall",
+      "referenceName": "Kern Fall Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": true,
+      "internalID": "KERN_PACK_WINTER",
+      "localizations": [
+        {
+          "description": "Worlds: Snowfall, Winter and Midnight",
+          "displayName": "Kern Winter Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Kern.pack.winter",
+      "referenceName": "Kern Winter Pack",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "1.99",
+      "familyShareable": true,
+      "internalID": "KERN_PACK_BRIGHTDAYS",
+      "localizations": [
+        {
+          "description": "Worlds: Spring, Easter, Summer and Fourth of July",
+          "displayName": "Kern Bright Days Pack",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Kern.pack.brightdays",
+      "referenceName": "Kern Bright Days Pack",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {},
+  "subscriptionGroups": [
+    {
+      "id": "A1B2C3D4",
+      "localizations": [],
+      "name": "Player Won",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "4.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "KERN_SUITE_PLAYERWON_MONTHLY",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Unlocks every Player Won game",
+              "displayName": "Player Won monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Kern.suite.playerwon.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "playerwon monthly",
+          "subscriptionGroupID": "A1B2C3D4",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "KERN_SUITE_PLAYERWON_YEARLY",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Unlocks every Player Won game",
+              "displayName": "Player Won yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Kern.suite.playerwon.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "playerwon yearly",
+          "subscriptionGroupID": "A1B2C3D4",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "9.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "KERN_SUITE_ULTIMATE_MONTHLY",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Unlocks every Player Won game",
+              "displayName": "Ultimate monthly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Kern.suite.ultimate.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "ultimate monthly",
+          "subscriptionGroupID": "A1B2C3D4",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "79.99",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "KERN_SUITE_ULTIMATE_YEARLY",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "Unlocks every Player Won game",
+              "displayName": "Ultimate yearly",
+              "locale": "en_US"
+            }
+          ],
+          "productID": "com.blainemiller.Kern.suite.ultimate.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "ultimate yearly",
+          "subscriptionGroupID": "A1B2C3D4",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

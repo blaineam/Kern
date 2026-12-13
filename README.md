@@ -62,6 +62,10 @@ build phase handles the rest).
 - State never signals by color alone (colorblind-safe by construction).
 - $4.99 flat. No IAP, no ads, no subscriptions.
 
+## World packs
+
+Three worlds free, fifteen in five optional $1.99 packs, one free pick, Player Won unlocks all; see [docs/WORLD-PACKS.md](docs/WORLD-PACKS.md).
+
 ## Play with friends (cross-play)
 
 Host a lobby, share the link or QR, and everyone — iPhone, or any phone's browser, Android

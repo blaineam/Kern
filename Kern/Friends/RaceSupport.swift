@@ -36,14 +36,17 @@ enum RaceRules {
     /// same board and no one needs the same calendar day.
     static func config(round: Int, mode: GameMode, daily: Bool, now: Date = .now,
                        calendar: Calendar = .current, randomSeed: UInt64 = .random(in: .min ... .max),
-                       randomWorld: WorldID? = nil) -> RaceConfig {
+                       randomWorld: WorldID? = nil,
+                       allowed: (WorldID) -> Bool = { _ in true }) -> RaceConfig {
         if daily {
             return RaceConfig(
                 round: round, mode: mode.rawValue,
                 world: WorldID.ofDay(now, calendar: calendar).rawValue,
                 seed: String(DailySeed.seed(mode: mode, day: now, calendar: calendar)), daily: true)
         }
-        let world = randomWorld ?? freshWorlds.randomElement()!
+        // Only the host's pack ownership is checked, and only here, when the
+        // game is created. Guests play whatever world the host sent.
+        let world = randomWorld ?? freshWorlds.filter(allowed).randomElement() ?? .ocean
         return RaceConfig(round: round, mode: mode.rawValue, world: world.rawValue,
                           seed: String(randomSeed), daily: false)
     }

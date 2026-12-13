@@ -6,5 +6,22 @@
 	     handler silently never prompts the user. -->
 	<key>com.apple.developer.game-center</key>
 	<true/>
+	<!-- Player Won (MillerSuite): the entitlement is shared with the owner's
+	     other apps through this keychain group and CloudKit container. -->
+	<key>keychain-access-groups</key>
+	<array>
+		<string>$(AppIdentifierPrefix)com.blainemiller.suite</string>
+	</array>
+	<key>com.apple.developer.icloud-container-identifiers</key>
+	<array>
+		<string>iCloud.com.blainemiller.suite</string>
+	</array>
+	<key>com.apple.developer.icloud-services</key>
+	<array>
+		<string>CloudKit</string>
+	</array>
+	<!-- The one free world pack follows the player across devices. -->
+	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
+	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>
 </dict>
 </plist>

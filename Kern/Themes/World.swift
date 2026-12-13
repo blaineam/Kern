@@ -205,16 +205,23 @@ enum WorldCatalog {
 @MainActor
 @Observable
 final class WorldShuffler {
-    static let shared = WorldShuffler()
+    static let shared = WorldShuffler(allowed: { WorldPackStore.shared.isUnlocked($0) })
 
     private var bag: [WorldID] = []
     private(set) var current: WorldID = .ocean
+    /// Which worlds the player may be shown (the packs they own). The shuffle
+    /// never lands on a world they would have to buy.
+    private let allowed: @MainActor (WorldID) -> Bool
 
-    init() { advance() }
+    init(allowed: @escaping @MainActor (WorldID) -> Bool = { _ in true }) {
+        self.allowed = allowed
+        advance()
+    }
 
     func advance() {
         if bag.isEmpty {
-            var pool = WorldID.available(on: .now).shuffled()
+            var pool = WorldID.available(on: .now).filter { allowed($0) }.shuffled()
+            if pool.isEmpty { pool = WorldAccess.freeWorlds.shuffled() }
             if pool.first == current, pool.count > 1 {
                 pool.swapAt(0, 1)
             }

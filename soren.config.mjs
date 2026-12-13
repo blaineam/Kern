@@ -38,7 +38,7 @@ export default {
       derivedDataPath: dd('ios'),
       // MillerKit is a vendored package; the figure is Kern.app's own code. Ratchet up, never down;
       // measured 61.7% 2026-10-13 (177 tests).
-      coverageExclude: ['MillerKit'],
+      coverageExclude: ['MillerKit', 'TetherKit'], // TetherKit is the vendored cross-play package
       coverageFloor: 61,
       description: 'App target + KernTests on simulator: GameSession submit/hints/finish per mode, '
         + 'daily snapshot restore, record book + Game Center mirror, drag model, shuffler, FX/SFX',
