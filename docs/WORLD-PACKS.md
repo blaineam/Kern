@@ -36,8 +36,8 @@ UI tests run hermetic and unlocked (no App Store); `-KernUITestFree 1` shows the
 
 ## Release checklist (owner-gated, not done)
 
-1. Set `WorldAccess.firstPaidBuild` to the highest Kern build in App Store Connect + 1.
+1. Done: `WorldAccess.firstPaidBuild` is 100 and the packs release is 1.2.0 (100). Earlier builds (30-35, then 1-3) were not monotonic, so every later build must stay at or above 100.
 2. Capabilities on the App ID: iCloud (CloudKit container `iCloud.com.blainemiller.suite`, and key-value storage) and the keychain group `com.blainemiller.suite`.
 3. Xcode Cloud must resolve the local packages `../_shared/MillerSuite` and `../Tether/swift/TetherKit` (they live outside this repo).
-4. Create the five pack IAPs and the Player Won / Ultimate subscriptions in ASC; store copy labels paid features (guideline 2.3.2).
+4. Done 2026-12-12 with `scripts/asc-packs.mjs` (five packs at $1.99, Player Won and Ultimate subscriptions, review screenshot, notes, localizations; the review screenshot comes from `KERN_SCENE_SET=review Tools/capture_screenshots_hank.sh`). Still to do: store copy labels paid features (guideline 2.3.2).
 5. Submit the freemium build, then flip the price to free only with that submission.

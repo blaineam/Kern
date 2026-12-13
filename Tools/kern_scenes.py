@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Writes the Hank scenes file for Kern's store screenshots (the same six scenes, devices and
 locales as capture_screenshots.sh). Usage: kern_scenes.py <out.json> <device:UDID>... [--locales big8|"de-DE fr-FR"]"""
-import json, sys
+import json, os, sys
 
 BUNDLE = "com.blainemiller.Kern"
 SCENES = [
@@ -12,6 +12,11 @@ SCENES = [
     ("complete-printshop", "-KernLaunchRoute chain -KernWorld printshop -KernDemoSolve 999"),
     ("home-midnight", "-KernLaunchRoute home -KernWorld midnight"),
 ]
+# App Review screenshots for the in-app purchases (not part of the store set):
+# KERN_SCENE_SET=review selects them instead of the six store scenes.
+REVIEW_SCENES = [("packs-sheet", "-KernLaunchRoute packs -KernWorld ocean")]
+if os.environ.get("KERN_SCENE_SET") == "review":
+    SCENES = REVIEW_SCENES
 BIG8 = "de-DE fr-FR es-ES it ja ko pt-BR zh-Hans".split()
 # the iPad nav bar sits inside the default OCR strip, so scan a shallower band there
 STRIP = {"iphone-6.9": 0.06, "ipad-13": 0.032}

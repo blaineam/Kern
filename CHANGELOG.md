@@ -2,6 +2,17 @@
 
 All notable changes to Kern are documented here.
 
+## [1.2.0]
+
+### Added
+- **World packs, optional.** Ocean, Sunset and Forest stay free forever. The other fifteen worlds come in
+  five themed packs ($1.99 each, bought once, yours on every device): Open Air, The Study, Fall, Winter
+  and Bright Days. Worlds are scenery and music only: every mode, every puzzle, the daily leaderboard,
+  streaks, achievements and Play with friends are free in every world. Everyone also gets one pack free,
+  of their choice, to keep. Anyone who bought Kern before this update keeps every world. The Player Won
+  subscription unlocks every pack while you subscribe. In Play with friends only the host needs a world;
+  guests join and see it free. Localized in all nine languages.
+
 ## [1.1.4] — 2026-12-09
 
 ### Security
@@ -17,13 +28,6 @@ All notable changes to Kern are documented here.
 ## [1.1.3]
 
 ### Added
-- **World packs, optional.** Ocean, Sunset and Forest stay free forever. The other fifteen worlds come in
-  five themed packs ($1.99 each, bought once, yours on every device): Open Air, The Study, Fall, Winter
-  and Bright Days. Worlds are scenery and music only: every mode, every puzzle, the daily leaderboard,
-  streaks, achievements and Play with friends are free in every world. Everyone also gets one pack free,
-  of their choice, to keep. Anyone who bought Kern before this update keeps every world. The Player Won
-  subscription unlocks every pack while you subscribe. In Play with friends only the host needs a world;
-  guests join and see it free. Localized in all nine languages.
 - **Play with friends.** Host a lobby from the menu, share the link or QR code, and race the
   same puzzle — Wheel, Search or Chain, a fresh board or today's daily — with friends on
   iPhone or in any phone's browser, Android included. Everyone sees the same board and the

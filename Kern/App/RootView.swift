@@ -422,6 +422,7 @@ struct RootView: View {
         case "search": path = [.daily(.search)]
         case "chain": path = [.daily(.chain)]
         case "settings": showSettings = true
+        case "packs": showPacks = true
         default: break
         }
     }

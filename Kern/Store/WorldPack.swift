@@ -74,9 +74,11 @@ enum WorldAccess {
 
     /// The first build that sells world packs. Anyone whose original install
     /// was an earlier build paid up front and keeps every world. Set to the
-    /// highest build already in App Store Connect + 1 (builds are the Xcode
-    /// Cloud run number) BEFORE releasing; see docs/WORLD-PACKS.md.
-    static let firstPaidBuild = 1000
+    /// highest build already in App Store Connect + 1. Build numbers here are
+    /// set by hand in project.yml and were not monotonic (30-35, then 1-3), so
+    /// the packs release jumps to 100, above every paid-era build, and every
+    /// later build must stay at or above it.
+    static let firstPaidBuild = 100
 
     /// Free forever: one calm, one warm, one green, so each mode has a home.
     static let freeWorlds: [WorldID] = [.ocean, .sunset, .forest]
