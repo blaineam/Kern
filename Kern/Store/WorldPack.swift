@@ -73,12 +73,12 @@ enum WorldAccess {
     static let bundleID = "com.blainemiller.Kern"
 
     /// The first build that sells world packs. Anyone whose original install
-    /// was an earlier build paid up front and keeps every world. Set to the
-    /// highest build already in App Store Connect + 1. Build numbers here are
-    /// set by hand in project.yml and were not monotonic (30-35, then 1-3), so
-    /// the packs release jumps to 100, above every paid-era build, and every
-    /// later build must stay at or above it.
-    static let firstPaidBuild = 100
+    /// was an earlier build paid up front and keeps every world. Every build
+    /// shipped before packs is numbered 35 or lower (30-35, then 1-3). Xcode
+    /// Cloud overrides the build number with its own run counter, which had
+    /// reached 42 when the packs release was first archived, so 42 sits above
+    /// every paid-era build and at or below every build from then on.
+    static let firstPaidBuild = 42
 
     /// Free forever: one calm, one warm, one green, so each mode has a home.
     static let freeWorlds: [WorldID] = [.ocean, .sunset, .forest]
