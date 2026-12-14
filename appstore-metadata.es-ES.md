@@ -51,7 +51,7 @@ Trata tus letras con cariño.
 palabras,puzle,sopa de letras,crucigrama,diario,clasificación,offline,relajante,cerebro,letras
 
 ## promotional_text
-Tres juegos de palabras con una puntuación justa, en mundos vivos que reaccionan a lo que formas. Novedad: packs de mundos opcionales, con un pack gratis para todos. Puzles diarios, Game Center, totalmente sin conexión. Sin anuncios.
+Tres juegos de palabras, una puntuación justa, mundos vivos. Novedad: packs de mundos opcionales, uno gratis para todos. Puzles diarios, Game Center, sin conexión.
 
 ## whats_new
 Novedad: packs de mundos opcionales. Océano, Atardecer y Bosque siguen gratis; los demás mundos vienen en cinco packs de 1,99 $ y todos eligen un pack gratis. Quien ya compró Kern conserva todos los mundos. Además, una tienda de packs rediseñada con vista previa de cada mundo y el opcional Player Won para todos los packs.

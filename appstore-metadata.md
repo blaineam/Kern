@@ -49,7 +49,7 @@ Handle your letters with care.
 word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,letters,game
 
 ## promotional_text
-Three word games with one fair score, inside living worlds that react to what you spell. New: optional world packs, with one pack free for everyone. Daily puzzles, Game Center, fully offline. No ads, ever.
+Three word games, one fair score, in living worlds. New: optional world packs, one free for everyone. Daily puzzles, Game Center, fully offline. No ads.
 
 ## whats_new
 New: optional world packs. Ocean, Sunset and Forest stay free; the other worlds come in five $1.99 packs, and everyone picks one pack free. Everyone who bought Kern before keeps every world. Plus a redesigned pack store with previews of every world, and optional Player Won for all packs.

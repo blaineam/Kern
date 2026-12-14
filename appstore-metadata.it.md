@@ -51,7 +51,7 @@ Tratta le tue lettere con cura.
 parole,puzzle,cruciverba,ricerca,giornaliero,classifica,offline,rilassante,cervello,lettere
 
 ## promotional_text
-Tre giochi di parole, un punteggio equo, in mondi vivi che reagiscono alle tue parole. Novità: pacchetti di mondi opzionali, con un pacchetto gratis per tutti. Puzzle giornalieri, Game Center, completamente offline. Niente pubblicità.
+Tre giochi di parole, un punteggio equo, mondi vivi. Novità: pacchetti di mondi opzionali, uno gratis per tutti. Puzzle giornalieri, Game Center, offline.
 
 ## whats_new
 Novità: pacchetti di mondi opzionali. Oceano, Tramonto e Foresta restano gratuiti; gli altri mondi sono in cinque pacchetti da 1,99 $ e tutti scelgono un pacchetto gratis. Chi aveva già acquistato Kern mantiene tutti i mondi. In più, un negozio di pacchetti ridisegnato con anteprima di ogni mondo e Player Won opzionale per tutti i pacchetti.

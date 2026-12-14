@@ -51,7 +51,7 @@ Geh achtsam mit deinen Buchstaben um.
 wort,rätsel,puzzle,wortsuche,kreuzworträtsel,täglich,rangliste,offline,entspannung,buchstaben
 
 ## promotional_text
-Drei Wortspiele, ein fairer Score – in lebendigen Welten, die auf deine Wörter reagieren. Neu: optionale Weltenpakete, ein Paket gratis für alle. Tägliche Rätsel, Game Center, komplett offline. Ohne Werbung.
+Drei Wortspiele, ein fairer Score, lebendige Welten. Neu: optionale Weltenpakete, eines gratis für alle. Tägliche Rätsel, Game Center, offline. Ohne Werbung.
 
 ## whats_new
 Neu: optionale Weltenpakete. Ozean, Sonnenuntergang und Wald bleiben kostenlos; die anderen Welten gibt es in fünf Paketen für je 1,99 $, und alle wählen ein Paket gratis. Wer Kern schon gekauft hat, behält alle Welten. Dazu ein neu gestalteter Paket-Shop mit Vorschau jeder Welt und das optionale Player Won für alle Pakete.

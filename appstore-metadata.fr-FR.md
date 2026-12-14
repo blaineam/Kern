@@ -51,7 +51,7 @@ Maniez vos lettres avec soin.
 mots,puzzle,mots mêlés,mots croisés,quotidien,classement,hors ligne,détente,cerveau,lettres
 
 ## promotional_text
-Trois jeux de mots, un score équitable, dans des mondes vivants qui réagissent à vos mots. Nouveau : packs de mondes facultatifs, avec un pack offert à chacun. Puzzles quotidiens, Game Center, entièrement hors ligne. Sans publicité.
+Trois jeux de mots, un score équitable, des mondes vivants. Nouveau : packs de mondes facultatifs, un offert à chacun. Puzzles quotidiens, Game Center, hors ligne.
 
 ## whats_new
 Nouveau : packs de mondes facultatifs. Océan, Crépuscule et Forêt restent gratuits ; les autres mondes se répartissent en cinq packs à 1,99 $, et chacun choisit un pack offert. Ceux qui avaient déjà acheté Kern gardent tous les mondes. Et une boutique de packs repensée, avec aperçu de chaque monde, ainsi que Player Won facultatif pour tous les packs.
