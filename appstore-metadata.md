@@ -11,7 +11,7 @@ Three games. One fair score.
 ## description
 Kern is a word game about handling letters with care. Three ways to play, one fair leaderboard, and living worlds that react to the words you find.
 
-No ads, ever. No subscriptions, no accounts, no tracking — one price, the whole game.
+No ads, ever. No accounts, no tracking. Every mode, puzzle and the daily leaderboard are included with the app.
 
 Three modes, one score:
 
@@ -33,20 +33,26 @@ The Daily Kern:
 
 One seeded puzzle per mode per day — the same boards for everyone on Earth, computed on your device. Compare fairly on Game Center daily leaderboards, or play endless free puzzles in any world.
 
+Optional world packs:
+
+Ocean, Sunset and Forest are always free. The other worlds come in five themed packs — Open Air, The Study, Fall, Winter and Bright Days — each a one-time optional in-app purchase of $1.99 (price may vary by country), yours on every device. Everyone also picks one pack free. Worlds are scenery and music only: no mode, puzzle, score or leaderboard is ever locked, and anyone who bought Kern before world packs keeps every world. In Play with friends only the host needs a world; guests join free.
+
+Optional Player Won subscription (monthly or yearly) unlocks every pack while subscribed and is shared across the apps in the Miller Suite. Payment is charged to your Apple Account, and subscriptions renew automatically unless cancelled at least 24 hours before the period ends; manage or cancel in Settings. Purchases are optional: they help fund new features and fixes for new OS and device releases, and one person maintains 24+ apps.
+
 Built the quiet way:
 
-No accounts. No ads. No subscriptions. No data collection — nothing leaves your device except the Game Center scores you choose to post. Works fully offline, on iPhone and iPad, in any window size. Music is generated on device, so no two sessions sound the same.
+No accounts. No ads. No data collection — nothing leaves your device except the Game Center scores you choose to post. Works fully offline, on iPhone and iPad, in any window size. Music is generated on device, so no two sessions sound the same.
 
-One price, the whole game. Handle your letters with care.
+Handle your letters with care.
 
 ## keywords
 word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,letters,game
 
 ## promotional_text
-Three word games with one fair score, inside living worlds that react to what you spell. Daily puzzles, Game Center, fully offline. No ads, ever.
+Three word games with one fair score, inside living worlds that react to what you spell. New: optional world packs, with one pack free for everyone. Daily puzzles, Game Center, fully offline. No ads, ever.
 
 ## whats_new
-Security and stability: Play with friends now cleans other players’ names and ignores impossible or forged progress and round numbers, so another player can no longer crash your race or change your score.
+New: optional world packs. Ocean, Sunset and Forest stay free; the other worlds come in five $1.99 packs, and everyone picks one pack free. Everyone who bought Kern before keeps every world. Plus a redesigned pack store with previews of every world, and optional Player Won for all packs.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
@@ -57,7 +63,7 @@ Quick tour for review: the home screen offers the three modes (Wheel, Search, Ch
 
 Ten seasonal worlds (Winter, Spring, Easter, Summer, Fourth of July, Autumn, Halloween, Harvest, Snowfall, Midnight) appear in the world strip only during their calendar windows — worlds absent on the review date are intentionally out of season, not missing.
 
-One-time paid app: no in-app purchases, no subscriptions, no ads, and no data collection of any kind.
+Kern is a paid app with optional in-app purchases: five non-consumable world packs ($1.99 each) and the optional Player Won / Ultimate auto-renewing subscriptions. Everything is reachable from the pack store: tap any locked world (for example Desert on the home screen) to open it. Worlds are scenery and music only; no mode or puzzle is gated, and one pack can be claimed free. Anyone who owned the app before version 1.2.0 (build 100) has every world automatically. No ads and no data collection.
 
 ## marketing_url
 https://wemiller.com/apps/kern/
