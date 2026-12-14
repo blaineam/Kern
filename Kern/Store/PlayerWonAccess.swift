@@ -102,7 +102,8 @@ final class PlayerWonAccess {
         #if DEBUG
         return [.production, .sandbox, .xcode]
         #else
-        let sandbox = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        // KVC: the typed property is deprecated in iOS 18 and warnings are errors.
+        let sandbox = (Bundle.main.value(forKey: "appStoreReceiptURL") as? URL)?.lastPathComponent == "sandboxReceipt"
         return sandbox ? [.production, .sandbox] : [.production]
         #endif
     }
