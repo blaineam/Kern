@@ -89,6 +89,13 @@ S = {
         "구독입니다. Apple 계정 설정에서 언제든지 취소할 수 있으며, 각 앱 안의 일회성 잠금 해제도 계속 이용할 수 있습니다.",
         "Uma assinatura. Cancele quando quiser nos ajustes da sua Conta Apple; o desbloqueio único dentro de cada app continua disponível.",
         "这是订阅服务，可随时在 Apple 账户设置中取消；每个应用内的一次性解锁仍然可用。"],
+    "Monthly": ["Monatlich", "Mensual", "Mensuel", "Mensile", "月額", "월간", "Mensal", "按月"],
+    "Yearly": ["Jährlich", "Anual", "Annuel", "Annuale", "年額", "연간", "Anual", "按年"],
+    "Save %lld%%": ["%lld %% sparen", "Ahorra un %lld %%", "Économisez %lld %%", "Risparmia il %lld%%", "%lld%%お得", "%lld%% 절약", "Economize %lld%%", "省 %lld%%"],
+    "%lld-day free trial": ["%lld Tage gratis testen", "Prueba gratis de %lld días", "Essai gratuit de %lld jours", "Prova gratuita di %lld giorni", "%lld日間の無料トライアル", "%lld일 무료 체험", "Teste grátis por %lld dias", "%lld 天免费试用"],
+    "per month": ["pro Monat", "al mes", "par mois", "al mese", "月", "월", "por mês", "每月"],
+    "per year": ["pro Jahr", "al año", "par an", "all'anno", "年", "년", "por ano", "每年"],
+    "Subscribe": ["Abonnieren", "Suscribirme", "S'abonner", "Abbonati", "登録する", "구독하기", "Assinar", "订阅"],
 }
 
 d = json.load(open(PATH, encoding="utf-8"))

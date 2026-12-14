@@ -14,6 +14,7 @@ const { makeToken, asc, resolveApp } = await import(`${ROCKET}/lib/asc.mjs`);
 const { listProducts, findProductPoint, setProductPrice, pages } = await import(`${ROCKET}/lib/iap-pricing.mjs`);
 
 const APPLY = process.argv.includes('--apply');
+const REPLACE = process.argv.includes('--replace-shot');   // delete an existing review screenshot first
 const shotArg = process.argv.indexOf('--shot');
 const SHOT = shotArg > 0 ? process.argv[shotArg + 1] : null;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,7 +66,11 @@ const shot = SHOT ? readFileSync(SHOT) : null;
 async function uploadShot(kind, ownerRel, ownerType, ownerId, existingPath) {
   if (!shot) { console.log('    (no --shot: review screenshot skipped)'); return; }
   const existing = await a.get(existingPath).catch(() => null);
-  if (existing?.data?.id) { console.log('    = review screenshot present'); return; }
+  if (existing?.data?.id) {
+    if (!REPLACE) { console.log('    = review screenshot present'); return; }
+    if (APPLY) { await a.del(`/v1/${kind}/${existing.data.id}`); console.log('    - old review screenshot removed'); }
+    else { console.log('    ~ would replace the review screenshot'); return; }
+  }
   const res = (await a.post(`/v1/${kind}`, { data: { type: kind, attributes: { fileName: 'kern-world-packs.png', fileSize: shot.length },
     relationships: { [ownerRel]: { data: { type: ownerType, id: ownerId } } } } })).data;
   for (const op of res.attributes.uploadOperations || []) {

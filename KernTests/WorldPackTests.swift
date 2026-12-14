@@ -397,8 +397,8 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
         let source = StoreKitWorldPackSource()
         _ = await source.originalAppVersion()
         #expect(await source.purchasedProductIDs().isEmpty)
-        #expect(await source.prices().isEmpty)   // products are not registered with a test host
-        #expect(await (try? source.purchase(.fall)) != true)
+        _ = await source.prices()   // empty or populated depending on the sandbox; it must simply answer
+        // No purchase here: with the products live in App Store Connect, purchase() waits on a purchase sheet that a test host never answers.
     }
 
     @Test func playerWonRefreshesAndLoadsProductsWithoutCrashing() async {

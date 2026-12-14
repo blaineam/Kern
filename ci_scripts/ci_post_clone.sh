@@ -21,5 +21,24 @@ if [ -n "$__CHANGED" ]; then
   fi
 fi
 
+# project.yml consumes two local path packages that live in sibling public repos
+# (../Tether/swift/TetherKit and ../_shared/MillerSuite). A clean Xcode Cloud clone has
+# neither, so fetch them next to the checkout, pinned for reproducible builds.
+TETHER_REF="aed5599feb1ecf245f0068e6895514286bcea0d4"
+ARK_REF="b6173937e465727ecb4b59e66a88b1eeea8d0b12"   # blaineam/ark main with MillerSuite (public package; the app registry ships in-app)
+__SIBLINGS="$(cd "$CI_PRIMARY_REPOSITORY_PATH/.." && pwd)"
+fetch_sibling() { # <dir> <url> <ref>
+  rm -rf "$__SIBLINGS/$1"
+  git clone --quiet "$2" "$__SIBLINGS/$1"
+  git -C "$__SIBLINGS/$1" checkout --quiet "$3"
+}
+fetch_sibling Tether https://github.com/blaineam/Tether.git "$TETHER_REF"
+fetch_sibling _shared https://github.com/blaineam/ark.git "$ARK_REF"
+test -f "$__SIBLINGS/_shared/MillerSuite/Package.swift" || { echo "MillerSuite missing from Ark@$ARK_REF"; exit 1; }
+test -f "$__SIBLINGS/Tether/swift/TetherKit/Package.swift" || { echo "TetherKit missing from Tether@$TETHER_REF"; exit 1; }
+
+# The private suite registry: the MILLER_SUITE_REGISTRY_B64 Xcode Cloud secret, else the committed copy.
+bash "$CI_PRIMARY_REPOSITORY_PATH/scripts/sync-suite-registry.sh" || true
+
 brew install xcodegen
 xcodegen generate

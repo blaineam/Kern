@@ -5,6 +5,10 @@ All notable changes to Kern are documented here.
 ## [1.2.0]
 
 ### Added
+- **A pack store that shows you the worlds.** Every pack previews each of its worlds with the game's own scenery,
+  locked worlds included, on letter tiles in Kern's look. Player Won plan cards show the yearly saving worked
+  out from the real App Store prices. It has an iPad layout, supports Dynamic Type and VoiceOver, and its motion
+  stops under Reduce Motion.
 - **World packs, optional.** Ocean, Sunset and Forest stay free forever. The other fifteen worlds come in
   five themed packs ($1.99 each, bought once, yours on every device): Open Air, The Study, Fall, Winter
   and Bright Days. Worlds are scenery and music only: every mode, every puzzle, the daily leaderboard,

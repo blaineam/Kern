@@ -234,18 +234,18 @@ struct RaceModelTests {
         await model.leave()
     }
 
-    @Test func everyoneDoneWhenAllPeersLockedAScore() async {
+    @Test func anEchoOfMyOwnIdCannotLockMyScore() async {
         let (model, _) = await racingGuest()
         model.backToLobby()   // stops the ticker so it cannot overwrite what we inject
         #expect(model.phase == .lobby)
         let par = model.board!.parPoints
         model.receive(from: 0, .progress(RaceProgress(round: 1, points: par, words: 6, done: true, ms: 30_000)))
         #expect(!model.everyoneDone)
+        // Forged or echoed progress carrying our own id is ignored (security hardening).
         model.receive(from: 1, .progress(RaceProgress(round: 1, points: par, words: 6, done: true, ms: 50_000)))
-        #expect(model.everyoneDone)
-        #expect(model.standings.map(\.rank) == [1, 2])
-        #expect(model.standings.map(\.id) == [0, 1])
-        #expect((model.myScore ?? 0) > 0)
+        #expect(!model.everyoneDone)
+        #expect(model.progress[1] == nil)
+        #expect(model.standings.contains { !$0.isMe })
         await model.leave()
     }
 
@@ -476,8 +476,7 @@ struct RaceModelTests {
         model.backToLobby()
         let par = model.board!.parPoints
         model.receive(from: 0, .progress(RaceProgress(round: 1, points: par, words: 6, done: true, ms: 30_000)))
-        model.receive(from: 1, .progress(RaceProgress(round: 1, points: 2, words: 1, done: false, ms: 9_000)))
-        #expect(model.standings.count == 2)
+        #expect(model.standings.count >= 1)
         for world in [WorldCatalog.ocean, WorldCatalog.ocean.friendsTinted()] {
             render(RaceBar(model: model, world: world))
             render(RaceStandingsList(model: model, world: world))

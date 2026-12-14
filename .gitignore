@@ -43,5 +43,3 @@ screenshots/iphone-duo-framed/
 
 soren-artifacts/
 
-# Owner-private suite app list: bundled at build time, never committed
-Kern/Resources/miller-suite-registry.json

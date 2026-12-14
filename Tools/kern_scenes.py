@@ -14,7 +14,11 @@ SCENES = [
 ]
 # App Review screenshots for the in-app purchases (not part of the store set):
 # KERN_SCENE_SET=review selects them instead of the six store scenes.
-REVIEW_SCENES = [("packs-sheet", "-KernLaunchRoute packs -KernWorld ocean")]
+REVIEW_SCENES = [
+    ("packs-sheet", "-KernLaunchRoute packs -KernWorld ocean"),
+    ("packs-study", "-KernLaunchRoute packs -KernWorld ocean -KernPacksScrollTo packrow.1"),
+    ("packs-playerwon", "-KernLaunchRoute packs -KernWorld ocean -KernPacksScrollTo playerwon"),
+]
 if os.environ.get("KERN_SCENE_SET") == "review":
     SCENES = REVIEW_SCENES
 BIG8 = "de-DE fr-FR es-ES it ja ko pt-BR zh-Hans".split()
