@@ -13,7 +13,7 @@ Drei Spiele. Ein fairer Score.
 ## description
 Kern ist ein Wortspiel über den achtsamen Umgang mit Buchstaben. Drei Spielarten, eine faire Rangliste – und lebendige Welten, die auf deine Wörter reagieren.
 
-Keine Werbung, niemals. Keine Abos, keine Konten, kein Tracking – ein Preis, das ganze Spiel.
+Keine Werbung, niemals. Keine Konten, kein Tracking. Alle Modi, Rätsel und die tägliche Rangliste sind in der App enthalten.
 
 Drei Modi, ein Score:
 
@@ -35,20 +35,26 @@ Der tägliche Kern:
 
 Ein Rätsel pro Modus und Tag – dieselben Bretter für alle, berechnet auf deinem Gerät. Vergleiche dich fair über Game-Center-Ranglisten oder spiele endlos freie Rätsel in jeder Welt.
 
+Optionale Weltenpakete:
+
+Ozean, Sonnenuntergang und Wald sind immer kostenlos. Die übrigen Welten gibt es in fünf thematischen Paketen – Open Air, Das Studierzimmer, Herbst, Winter und Sonnentage – jeweils als einmaliger, optionaler In-App-Kauf für 1,99 $ (Preis kann je nach Land abweichen), auf all deinen Geräten nutzbar. Außerdem wählst du ein Paket gratis. Welten sind nur Kulisse und Musik: Kein Modus, Rätsel, Score oder keine Rangliste ist je gesperrt, und wer Kern vor den Weltenpaketen gekauft hat, behält alle Welten. Bei „Mit Freunden spielen“ braucht nur der Gastgeber eine Welt; Mitspieler treten kostenlos bei.
+
+Das optionale Player-Won-Abo (monatlich oder jährlich) schaltet alle Pakete frei, solange es läuft, und gilt für alle Apps der Miller Suite. Die Zahlung wird deiner Apple-Account belastet; Abos verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Periodenende gekündigt werden – verwalten oder kündigen in den Einstellungen. Käufe sind freiwillig: Sie helfen, neue Funktionen und Anpassungen an neue Betriebssysteme und Geräte zu finanzieren, und eine einzelne Person betreut über 24 Apps.
+
 Leise gebaut:
 
-Keine Konten. Keine Werbung. Keine Abos. Keine Datensammlung – nichts verlässt dein Gerät außer den Game-Center-Scores, die du selbst postest. Funktioniert komplett offline, auf iPhone und iPad, in jeder Fenstergröße.
+Keine Konten. Keine Werbung. Keine Datensammlung – nichts verlässt dein Gerät außer den Game-Center-Scores, die du selbst postest. Funktioniert komplett offline, auf iPhone und iPad, in jeder Fenstergröße.
 
-Ein Preis, das ganze Spiel. Geh achtsam mit deinen Buchstaben um.
+Geh achtsam mit deinen Buchstaben um.
 
 ## keywords
 wort,rätsel,puzzle,wortsuche,kreuzworträtsel,täglich,rangliste,offline,entspannung,buchstaben
 
 ## promotional_text
-Drei Wortspiele, ein fairer Score – in lebendigen Welten, die auf deine Wörter reagieren. Tägliche Rätsel, Game Center, komplett offline. Ohne Werbung.
+Drei Wortspiele, ein fairer Score – in lebendigen Welten, die auf deine Wörter reagieren. Neu: optionale Weltenpakete, ein Paket gratis für alle. Tägliche Rätsel, Game Center, komplett offline. Ohne Werbung.
 
 ## whats_new
-Sicherheit und Stabilität: „Mit Freunden spielen“ bereinigt die Namen anderer Spieler jetzt und ignoriert unmögliche oder gefälschte Fortschritts- und Rundenwerte, sodass ein anderer Spieler dein Rennen nicht mehr zum Absturz bringen oder deinen Punktestand ändern kann.
+Neu: optionale Weltenpakete. Ozean, Sonnenuntergang und Wald bleiben kostenlos; die anderen Welten gibt es in fünf Paketen für je 1,99 $, und alle wählen ein Paket gratis. Wer Kern schon gekauft hat, behält alle Welten. Dazu ein neu gestalteter Paket-Shop mit Vorschau jeder Welt und das optionale Player Won für alle Pakete.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

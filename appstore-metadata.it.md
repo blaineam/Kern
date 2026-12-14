@@ -13,7 +13,7 @@ Tre giochi. Un punteggio equo.
 ## description
 Kern è un gioco di parole sul trattare le lettere con cura. Tre modi di giocare, una classifica equa e mondi vivi che reagiscono alle parole che trovi.
 
-Niente pubblicità, mai. Niente abbonamenti, account o tracciamento — un prezzo, il gioco completo.
+Niente pubblicità, mai. Niente account o tracciamento. Tutte le modalità, i puzzle e la classifica giornaliera sono inclusi nell'app.
 
 Tre modalità, un punteggio:
 
@@ -35,20 +35,26 @@ Il Kern quotidiano:
 
 Un puzzle per modalità al giorno — le stesse griglie per tutti, calcolate sul tuo dispositivo. Confrontati in modo equo nelle classifiche giornaliere di Game Center, o gioca puzzle liberi senza fine in qualsiasi mondo.
 
+Pacchetti di mondi opzionali:
+
+Oceano, Tramonto e Foresta sono sempre gratuiti. Gli altri mondi sono in cinque pacchetti a tema — Aria aperta, Lo Studio, Autunno, Inverno e Giorni di sole — ciascuno un acquisto in-app opzionale una tantum da 1,99 $ (il prezzo può variare per paese), tuo su tutti i dispositivi. Inoltre tutti scelgono un pacchetto gratis. I mondi sono solo scenografia e musica: nessuna modalità, puzzle, punteggio o classifica è mai bloccato, e chi ha acquistato Kern prima dei pacchetti mantiene tutti i mondi. In Gioca con gli amici serve un mondo solo all'host; gli ospiti entrano gratis.
+
+L'abbonamento opzionale Player Won (mensile o annuale) sblocca tutti i pacchetti finché è attivo ed è condiviso tra le app di Miller Suite. Il pagamento viene addebitato sul tuo Apple Account; gli abbonamenti si rinnovano automaticamente se non annullati almeno 24 ore prima della fine del periodo; gestiscili o annullali in Impostazioni. Gli acquisti sono opzionali: aiutano a finanziare nuove funzioni e correzioni per i nuovi sistemi e dispositivi, e una sola persona mantiene più di 24 app.
+
 Costruito in silenzio:
 
-Niente account. Niente pubblicità. Niente abbonamenti. Nessuna raccolta dati — nulla lascia il tuo dispositivo, tranne i punteggi Game Center che scegli di pubblicare. Funziona completamente offline, su iPhone e iPad, in ogni dimensione di finestra.
+Niente account. Niente pubblicità. Nessuna raccolta dati — nulla lascia il tuo dispositivo, tranne i punteggi Game Center che scegli di pubblicare. Funziona completamente offline, su iPhone e iPad, in ogni dimensione di finestra.
 
-Un prezzo, il gioco completo. Tratta le tue lettere con cura.
+Tratta le tue lettere con cura.
 
 ## keywords
 parole,puzzle,cruciverba,ricerca,giornaliero,classifica,offline,rilassante,cervello,lettere
 
 ## promotional_text
-Tre giochi di parole, un punteggio equo, in mondi vivi che reagiscono alle tue parole. Puzzle giornalieri, Game Center, offline. Senza pubblicità.
+Tre giochi di parole, un punteggio equo, in mondi vivi che reagiscono alle tue parole. Novità: pacchetti di mondi opzionali, con un pacchetto gratis per tutti. Puzzle giornalieri, Game Center, completamente offline. Niente pubblicità.
 
 ## whats_new
-Sicurezza e stabilità: Gioca con gli amici ora ripulisce i nomi degli altri giocatori e ignora progressi e numeri di round impossibili o falsificati, così un altro giocatore non può più bloccare la tua gara né modificare il tuo punteggio.
+Novità: pacchetti di mondi opzionali. Oceano, Tramonto e Foresta restano gratuiti; gli altri mondi sono in cinque pacchetti da 1,99 $ e tutti scelgono un pacchetto gratis. Chi aveva già acquistato Kern mantiene tutti i mondi. In più, un negozio di pacchetti ridisegnato con anteprima di ogni mondo e Player Won opzionale per tutti i pacchetti.
 
 ## marketing_url
 https://wemiller.com/apps/kern/
