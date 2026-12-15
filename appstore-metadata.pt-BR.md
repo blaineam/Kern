@@ -41,6 +41,9 @@ Oceano, Pôr do Sol e Floresta são sempre grátis. Os outros mundos vêm em cin
 
 A assinatura opcional Player Won (mensal ou anual) libera todos os pacotes enquanto estiver ativa e é compartilhada entre os apps da Miller Suite. O pagamento é cobrado na sua conta Apple; as assinaturas renovam automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período; gerencie ou cancele em Ajustes. As compras são opcionais: ajudam a financiar novos recursos e correções para novos sistemas e aparelhos, e uma única pessoa mantém mais de 24 apps.
 
+Política de Privacidade: https://wemiller.com/privacy/
+Termos de Uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 Feito do jeito quieto:
 
 Sem contas. Sem anúncios. Sem coleta de dados — nada sai do seu aparelho além das pontuações do Game Center que você escolher publicar. Funciona totalmente offline, no iPhone e no iPad, em qualquer tamanho de janela.

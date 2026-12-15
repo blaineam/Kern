@@ -41,6 +41,9 @@ Océan, Crépuscule et Forêt sont toujours gratuits. Les autres mondes sont pro
 
 L'abonnement facultatif Player Won (mensuel ou annuel) débloque tous les packs tant qu'il est actif et se partage entre les apps de Miller Suite. Le paiement est débité de votre compte Apple ; les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période ; gérez-les ou résiliez-les dans Réglages. Les achats sont facultatifs : ils aident à financer de nouvelles fonctions et des correctifs pour les nouveaux systèmes et appareils, et une seule personne maintient plus de 24 apps.
 
+Politique de confidentialité: https://wemiller.com/privacy/
+Conditions d’utilisation (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 Construit en silence :
 
 Pas de compte. Pas de publicité. Aucune collecte de données — rien ne quitte votre appareil, hormis les scores Game Center que vous choisissez de publier. Fonctionne entièrement hors ligne, sur iPhone et iPad, dans toutes les tailles de fenêtre.

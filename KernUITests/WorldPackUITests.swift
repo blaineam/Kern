@@ -21,6 +21,8 @@ final class WorldPackUITests: KernUITestCase {
         XCTAssertTrue(app.staticTexts["SuiteSupportNote"].exists || element("SuiteSupportNote").exists,
                       "every paywall carries the optional-support note")
         XCTAssertTrue(button("packs.restore").exists)
+        XCTAssertTrue(element("packs.terms").exists && element("packs.privacy").exists,
+                      "subscriptions require Terms of Use and Privacy Policy links in the app")
         XCTAssertTrue(button("packs.claim.openair").exists, "the one free pick is offered on every pack")
         button("packs.done").tap()
         XCTAssertFalse(button("home.world.desert").isSelected)

@@ -39,6 +39,9 @@ Ocean, Sunset and Forest are always free. The other worlds come in five themed p
 
 Optional Player Won subscription (monthly or yearly) unlocks every pack while subscribed and is shared across the apps in the Miller Suite. Payment is charged to your Apple Account, and subscriptions renew automatically unless cancelled at least 24 hours before the period ends; manage or cancel in Settings. Purchases are optional: they help fund new features and fixes for new OS and device releases, and one person maintains 24+ apps.
 
+Privacy Policy: https://wemiller.com/privacy/
+Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 Built the quiet way:
 
 No accounts. No ads. No data collection — nothing leaves your device except the Game Center scores you choose to post. Works fully offline, on iPhone and iPad, in any window size. Music is generated on device, so no two sessions sound the same.

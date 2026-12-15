@@ -41,6 +41,9 @@ Océano, Atardecer y Bosque son siempre gratis. Los demás mundos vienen en cinc
 
 La suscripción opcional Player Won (mensual o anual) desbloquea todos los packs mientras dure y se comparte entre las apps de Miller Suite. El pago se carga a tu cuenta de Apple; las suscripciones se renuevan automáticamente salvo que las canceles al menos 24 horas antes de que termine el periodo; gestiónalas o cancélalas en Ajustes. Las compras son opcionales: ayudan a financiar nuevas funciones y arreglos para nuevos sistemas y dispositivos, y una sola persona mantiene más de 24 apps.
 
+Política de privacidad: https://wemiller.com/privacy/
+Términos de uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 Construido en silencio:
 
 Sin cuentas. Sin anuncios. Sin recopilación de datos: nada sale de tu dispositivo salvo las puntuaciones de Game Center que decidas publicar. Funciona totalmente sin conexión, en iPhone y iPad, en cualquier tamaño de ventana.

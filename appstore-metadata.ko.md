@@ -41,6 +41,9 @@ Kern은 글자를 소중히 다루는 것에 관한 단어 게임입니다. 세 
 
 선택형 Player Won 구독(월간 또는 연간)은 구독하는 동안 모든 팩을 열어 주며 Miller Suite의 앱들이 함께 씁니다. 결제는 Apple 계정으로 청구되며, 기간 종료 24시간 전까지 해지하지 않으면 자동 갱신됩니다. 설정에서 관리하거나 해지할 수 있습니다. 구입은 선택 사항이며, 새 기능과 새 OS·기기 대응을 위한 비용에 쓰입니다. 한 사람이 24개 이상의 앱을 관리합니다.
 
+개인정보 처리방침: https://wemiller.com/privacy/
+이용 약관 (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 조용하게 만든 게임:
 
 계정 없음. 광고 없음. 데이터 수집 없음 — 당신이 올리기로 한 Game Center 점수 외에는 아무것도 기기를 떠나지 않습니다. iPhone과 iPad에서, 어떤 창 크기로든, 완전히 오프라인으로 동작합니다.

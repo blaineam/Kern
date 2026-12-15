@@ -41,6 +41,9 @@ Kern 是一款关于「以匠心待字母」的文字游戏。三种玩法，一
 
 可选的 Player Won 订阅（按月或按年）在订阅期间解锁所有包，并在 Miller Suite 的各款应用间共享。费用将计入你的 Apple 账户；除非在当前周期结束前至少 24 小时取消，订阅会自动续订；可在“设置”中管理或取消。购买完全可选，用于资助新功能以及对新系统和新设备的适配，而且是一个人在维护 24 款以上的应用。
 
+隐私政策: https://wemiller.com/privacy/
+使用条款 (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 安静的做法：
 
 没有账号。没有广告。不收集数据——除了你主动发布的 Game Center 分数，任何东西都不会离开你的设备。iPhone 与 iPad 全面支持，任意窗口大小，完全离线。

@@ -390,6 +390,18 @@ struct WorldPacksSheet: View {
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.7))
                 .accessibilityIdentifier(SuiteCopy.accessibilityID)
+            // Apple 3.1.2: subscriptions need Terms of Use (EULA) and Privacy Policy links in the app.
+            HStack(spacing: 16) {
+                Link("Terms of Use", destination: Self.termsURL)
+                    .accessibilityIdentifier("packs.terms")
+                Link("Privacy Policy", destination: Self.privacyURL)
+                    .accessibilityIdentifier("packs.privacy")
+            }
+            .font(.footnote.weight(.semibold))
+            .frame(maxWidth: .infinity)
         }
     }
+
+    private static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    private static let privacyURL = URL(string: "https://wemiller.com/privacy/")!
 }

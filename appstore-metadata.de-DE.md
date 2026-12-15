@@ -41,6 +41,9 @@ Ozean, Sonnenuntergang und Wald sind immer kostenlos. Die übrigen Welten gibt e
 
 Das optionale Player-Won-Abo (monatlich oder jährlich) schaltet alle Pakete frei, solange es läuft, und gilt für alle Apps der Miller Suite. Die Zahlung wird deiner Apple-Account belastet; Abos verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Periodenende gekündigt werden – verwalten oder kündigen in den Einstellungen. Käufe sind freiwillig: Sie helfen, neue Funktionen und Anpassungen an neue Betriebssysteme und Geräte zu finanzieren, und eine einzelne Person betreut über 24 Apps.
 
+Datenschutzerklärung: https://wemiller.com/privacy/
+Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 Leise gebaut:
 
 Keine Konten. Keine Werbung. Keine Datensammlung – nichts verlässt dein Gerät außer den Game-Center-Scores, die du selbst postest. Funktioniert komplett offline, auf iPhone und iPad, in jeder Fenstergröße.

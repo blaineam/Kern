@@ -41,6 +41,9 @@ Oceano, Tramonto e Foresta sono sempre gratuiti. Gli altri mondi sono in cinque 
 
 L'abbonamento opzionale Player Won (mensile o annuale) sblocca tutti i pacchetti finché è attivo ed è condiviso tra le app di Miller Suite. Il pagamento viene addebitato sul tuo Apple Account; gli abbonamenti si rinnovano automaticamente se non annullati almeno 24 ore prima della fine del periodo; gestiscili o annullali in Impostazioni. Gli acquisti sono opzionali: aiutano a finanziare nuove funzioni e correzioni per i nuovi sistemi e dispositivi, e una sola persona mantiene più di 24 app.
 
+Informativa sulla privacy: https://wemiller.com/privacy/
+Termini di utilizzo (EULA): https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+
 Costruito in silenzio:
 
 Niente account. Niente pubblicità. Nessuna raccolta dati — nulla lascia il tuo dispositivo, tranne i punteggi Game Center che scegli di pubblicare. Funziona completamente offline, su iPhone e iPad, in ogni dimensione di finestra.
