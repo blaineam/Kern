@@ -57,7 +57,7 @@ wort,rätsel,puzzle,wortsuche,kreuzworträtsel,täglich,rangliste,offline,entspa
 Drei Wortspiele, ein fairer Score, lebendige Welten. Neu: optionale Weltenpakete, eines gratis für alle. Tägliche Rätsel, Game Center, offline. Ohne Werbung.
 
 ## whats_new
-Neu: optionale Weltenpakete. Ozean, Sonnenuntergang und Wald bleiben kostenlos; die anderen Welten gibt es in fünf Paketen für je 1,99 $, und alle wählen ein Paket gratis. Wer Kern schon gekauft hat, behält alle Welten. Dazu ein neu gestalteter Paket-Shop mit Vorschau jeder Welt und das optionale Player Won für alle Pakete.
+Der Paketshop nennt jetzt vor dem Abonnieren die Dauer der kostenlosen Testphase, den danach berechneten Preis und die automatische Verlängerung und verlinkt die Nutzungsbedingungen und die Datenschutzerklärung.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

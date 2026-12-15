@@ -57,7 +57,7 @@ parole,puzzle,cruciverba,ricerca,giornaliero,classifica,offline,rilassante,cerve
 Tre giochi di parole, un punteggio equo, mondi vivi. Novità: pacchetti di mondi opzionali, uno gratis per tutti. Puzzle giornalieri, Game Center, offline.
 
 ## whats_new
-Novità: pacchetti di mondi opzionali. Oceano, Tramonto e Foresta restano gratuiti; gli altri mondi sono in cinque pacchetti da 1,99 $ e tutti scelgono un pacchetto gratis. Chi aveva già acquistato Kern mantiene tutti i mondi. In più, un negozio di pacchetti ridisegnato con anteprima di ogni mondo e Player Won opzionale per tutti i pacchetti.
+Il negozio dei pack ora indica la durata della prova gratuita, il prezzo addebitato dopo e il rinnovo automatico prima di abbonarti, con i link ai Termini di utilizzo e all’Informativa sulla privacy.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

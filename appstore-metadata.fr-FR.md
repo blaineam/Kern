@@ -57,7 +57,7 @@ mots,puzzle,mots mêlés,mots croisés,quotidien,classement,hors ligne,détente,
 Trois jeux de mots, un score équitable, des mondes vivants. Nouveau : packs de mondes facultatifs, un offert à chacun. Puzzles quotidiens, Game Center, hors ligne.
 
 ## whats_new
-Nouveau : packs de mondes facultatifs. Océan, Crépuscule et Forêt restent gratuits ; les autres mondes se répartissent en cinq packs à 1,99 $, et chacun choisit un pack offert. Ceux qui avaient déjà acheté Kern gardent tous les mondes. Et une boutique de packs repensée, avec aperçu de chaque monde, ainsi que Player Won facultatif pour tous les packs.
+La boutique de packs indique désormais la durée de l’essai gratuit, le prix facturé ensuite et le renouvellement automatique avant l’abonnement, avec des liens vers les Conditions d’utilisation et la Politique de confidentialité.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

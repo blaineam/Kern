@@ -55,7 +55,7 @@ word,puzzle,search,crossword,daily,leaderboard,offline,relaxing,spelling,brain,l
 Three word games, one fair score, in living worlds. New: optional world packs, one free for everyone. Daily puzzles, Game Center, fully offline. No ads.
 
 ## whats_new
-New: optional world packs. Ocean, Sunset and Forest stay free; the other worlds come in five $1.99 packs, and everyone picks one pack free. Everyone who bought Kern before keeps every world. Plus a redesigned pack store with previews of every world, and optional Player Won for all packs.
+The pack store now states the free-trial length, the price billed afterward and automatic renewal before you subscribe, and links the Terms of Use and Privacy Policy.
 
 ## review_notes
 Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.

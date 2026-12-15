@@ -57,7 +57,7 @@ palavras,quebra-cabeça,caça-palavras,cruzadas,diário,ranking,offline,relaxant
 Três jogos de palavras, uma pontuação justa, mundos vivos. Novo: pacotes de mundos opcionais, um grátis para todos. Puzzles diários, Game Center, offline.
 
 ## whats_new
-Novo: pacotes de mundos opcionais. Oceano, Pôr do Sol e Floresta continuam grátis; os outros mundos vêm em cinco pacotes de US$ 1,99 e todos escolhem um pacote grátis. Quem já comprou o Kern mantém todos os mundos. Além disso, uma loja de pacotes redesenhada com prévia de cada mundo e o opcional Player Won para todos os pacotes.
+A loja de pacotes agora informa a duração do teste grátis, o valor cobrado depois e a renovação automática antes de você assinar, com links para os Termos de Uso e a Política de Privacidade.
 
 ## marketing_url
 https://wemiller.com/apps/kern/
