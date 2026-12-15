@@ -318,6 +318,14 @@ struct WorldPacksSheet: View {
         }
     }
 
+    private func billingDisclosure(_ product: Product) -> String {
+        let per = product.subscription?.subscriptionPeriod.unit == .year ? String(localized: "per year") : String(localized: "per month")
+        if let days = trialDays(product) {
+            return String(localized: "\(days)-day free trial, then \(product.displayPrice) \(per). Renews automatically until you cancel in your Apple Account settings.")
+        }
+        return String(localized: "\(product.displayPrice) \(per). Renews automatically until you cancel in your Apple Account settings.")
+    }
+
     @ViewBuilder
     private func planCard(_ tier: SuiteTier) -> some View {
         if let product = product(tier, period) {
@@ -356,6 +364,11 @@ struct WorldPacksSheet: View {
                 .disabled(playerWon.isWorking)
                 .accessibilityIdentifier("packs.sub.\(product.id)")
                 .accessibilityLabel(productTitle(product))
+                // App Review 3.1.2(c): trial length, the price billed after it and automatic renewal, beside the button.
+                Text(billingDisclosure(product))
+                    .font(.footnote).foregroundStyle(.white.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityIdentifier("packs.billing.\(product.id)")
             }
             .padding(16)
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.black.opacity(0.28)))
