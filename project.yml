@@ -134,8 +134,10 @@ schemes:
         Kern: all
     run:
       config: Debug
+      storeKitConfiguration: Kern.storekit
     test:
       config: Debug
+      storeKitConfiguration: Kern.storekit
       gatherCoverageData: true
       coverageTargets:
         - Kern

@@ -66,6 +66,17 @@ export default {
     // Create them once (iOS 27.0 runtime):
     //   xcrun simctl create "Kern UI iPhone 17 Pro" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro com.apple.CoreSimulator.SimRuntime.iOS-27-0
     //   xcrun simctl create "Kern UI iPad Pro 13-inch (M5)" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB com.apple.CoreSimulator.SimRuntime.iOS-27-0
+    'review-shot': {
+      type: 'xcodebuild-test',
+      project: 'Kern.xcodeproj', scheme: 'KernUI',
+      destination: 'platform=iOS Simulator,name=Kern UI iPhone 17 Pro,OS=27.0',
+      shutdownSimulator: true,
+      extraArgs: ['-collect-test-diagnostics', 'never', '-only-testing:KernUITests/ReviewShotUITests'],
+      xcodegen: true,
+      derivedDataPath: dd('review-shot'),
+      description: 'App Review screenshot of the Ultimate Lifetime purchase, from the StoreKit configuration',
+      tags: ['review'],
+    },
     'ui-iphone': {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'KernUI',

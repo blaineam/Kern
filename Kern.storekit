@@ -76,6 +76,21 @@
       "productID": "com.blainemiller.Kern.pack.brightdays",
       "referenceName": "Kern Bright Days Pack",
       "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "499.99",
+      "familyShareable": false,
+      "internalID": "KERN_SUITE_ULTIMATE_LIFETIME",
+      "localizations": [
+        {
+          "description": "Unlocks every app and game for good",
+          "displayName": "Ultimate Lifetime",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.blainemiller.Kern.suite.ultimate.lifetime",
+      "referenceName": "Ultimate Lifetime",
+      "type": "NonConsumable"
     }
   ],
   "settings": {},
