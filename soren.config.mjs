@@ -29,6 +29,18 @@ export default {
       description: 'Engine: dictionary, generators, solvers, scoring, worlds',
       tags: ['regression'],
     },
+    // Ultimate Lifetime + Redeem offer code: ids that must match App Store Connect, Ultimate-only, the card hidden until the
+    // store returns the product, and the nine-language copy. Fast; also part of `ios`.
+    lifetime: {
+      type: 'xcodebuild-test',
+      project: 'Kern.xcodeproj', scheme: 'Kern',
+      destination: 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0',
+      xcodegen: true,
+      derivedDataPath: dd('ios'),
+      extraArgs: ['-only-testing:KernTests/LifetimeUnlockTests', '-collect-test-diagnostics', 'never'],
+      description: 'Ultimate Lifetime card + offer-code plumbing (LifetimeUnlockTests)',
+      tags: ['regression'],
+    },
     ios: {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'Kern',
@@ -99,5 +111,5 @@ export default {
       tags: ['regression'],
     },
   },
-  release: { requireGreen: ['core', 'ios', 'content-tools', 'core-coverage', 'l10n'] },
+  release: { requireGreen: ['core', 'ios', 'lifetime', 'content-tools', 'core-coverage', 'l10n'] },
 };
