@@ -5,6 +5,7 @@ All notable changes to Kern are documented here.
 ## [1.2.0]
 
 ### Added
+- Ultimate Lifetime and offer codes in the Player Won sheet: when the store returns the one-time Ultimate Lifetime product, a card offers it (one payment, no subscription, unlocks every app and game in the Miller Suite and Player Won), and a Redeem offer code button opens Apple's own sheet so a gifted code can be claimed. Nothing changes for anyone who does not use them; the lifetime card stays hidden until the product exists in the store.
 - **A pack store that shows you the worlds.** Every pack previews each of its worlds with the game's own scenery,
   locked worlds included, on letter tiles in Kern's look. Player Won plan cards show the yearly saving worked
   out from the real App Store prices. It has an iPad layout, supports Dynamic Type and VoiceOver, and its motion

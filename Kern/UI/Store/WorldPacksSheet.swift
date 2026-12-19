@@ -280,6 +280,7 @@ struct WorldPacksSheet: View {
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("packs.period")
                 ForEach(tiers, id: \.self) { tier in planCard(tier) }
+                lifetimeCard
                 Text(LocalizedStringKey(SuiteCopy.subscriptionOnly))
                     .font(.footnote).foregroundStyle(.white.opacity(0.7))
             }
@@ -377,6 +378,35 @@ struct WorldPacksSheet: View {
         }
     }
 
+    /// Ultimate Lifetime: one payment, no subscription. Shown only once the store returns the product.
+    @ViewBuilder
+    private var lifetimeCard: some View {
+        if let product = playerWon.lifetimeProduct {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Ultimate Lifetime").font(.system(.headline, design: .rounded).weight(.bold)).foregroundStyle(.white)
+                Text("One payment. Every app and game, for good.")
+                    .font(.subheadline).foregroundStyle(ocean.accent)
+                Text(LocalizedStringKey(SuiteCopy.lifetimeNote))
+                    .font(.footnote).foregroundStyle(.white.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+                Button {
+                    Task { await playerWon.buy(product) }
+                } label: {
+                    Text("Buy for \(product.displayPrice)").font(.system(.body, design: .rounded).weight(.bold)).frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.borderedProminent)
+                .controlSize(.large)
+                .tint(.white.opacity(0.25))
+                .disabled(playerWon.isWorking)
+                .accessibilityIdentifier("packs.lifetime.\(product.id)")
+            }
+            .padding(16)
+            .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(.black.opacity(0.28)))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(.white.opacity(0.18), lineWidth: 1))
+            .accessibilityElement(children: .contain)
+        }
+    }
+
     private func productTitle(_ product: Product) -> String {
         let tier = SuiteProductID.parse(product.id)?.tier
         let name = tier == .ultimate ? String(localized: "Ultimate") : String(localized: "Player Won")
@@ -396,6 +426,12 @@ struct WorldPacksSheet: View {
             .frame(maxWidth: .infinity)
             .disabled(store.isWorking || playerWon.isWorking)
             .accessibilityIdentifier("packs.restore")
+            if SuiteOfferCode.isSupported {
+                // Apple's own sheet: how a gifted offer code is claimed.
+                Button { Task { await SuiteOfferCode.present() } } label: { Label("Redeem offer code", systemImage: "gift") }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityIdentifier("packs.redeem")
+            }
             if let message = store.message ?? playerWon.message {
                 Text(message).font(.footnote).foregroundStyle(.white.opacity(0.7))
             }

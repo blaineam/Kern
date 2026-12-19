@@ -147,6 +147,11 @@ final class PlayerWonAccess {
         products = found.sorted { $0.price < $1.price }
     }
 
+    /// The one-time Ultimate Lifetime product, once the store returns it.
+    var lifetimeProduct: Product? {
+        products.first { SuiteProductID.parse($0.id)?.period == .lifetime }
+    }
+
     func buy(_ product: Product) async {
         isWorking = true
         defer { isWorking = false }
