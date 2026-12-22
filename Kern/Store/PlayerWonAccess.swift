@@ -179,7 +179,9 @@ final class PlayerWonAccess {
 /// A solved board is the win; coming home is the calm moment, so it can never land on a board or its result.
 @MainActor
 enum PlansOffer {
-    static let center: SuiteOfferCenter = {
+    static let center = makeCenter()
+
+    private static func makeCenter() -> SuiteOfferCenter {
         let center = SuiteOfferCenter(
             policy: SuiteOfferPolicy(appID: WorldAccess.bundleID, rules: .game),
             productIDs: PlayerWonAccess.sellableProductIDs + WorldPack.allCases.map(\.productID),
@@ -190,5 +192,5 @@ enum PlansOffer {
             })
         center.isEnabled = !UITestMode.isActive && !ScreenshotMode.isActive
         return center
-    }()
+    }
 }
