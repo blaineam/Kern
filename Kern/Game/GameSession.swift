@@ -1,5 +1,6 @@
 import Foundation
 import KernCore
+import MillerSuite
 import SwiftUI
 
 /// The one authority on play state and scoring. Mode UIs translate gestures
@@ -323,6 +324,7 @@ final class GameSession {
             progress.recordCompletion(
                 mode: mode, world: world, score: score, quality: quality,
                 elapsed: elapsed, isDaily: isDaily)
+            PlansOffer.center.finishedSomething()
         }
         saveSnapshot()
     }
