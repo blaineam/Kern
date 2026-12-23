@@ -9,7 +9,7 @@ import os
 PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Kern/Resources/Localizable.xcstrings")
 L = ["de", "es", "fr", "it", "ja", "ko", "pt-BR", "zh-Hans"]
 # The two shared paywall lines (MillerSuite SuiteCopy); the English must match them exactly.
-NOTE = "Paid features are completely optional. This is one of more than 24 apps maintained by one person in his spare time, and they don't earn enough to live on. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the free app stays free either way."
+NOTE = "Paid features are completely optional. This is one of more than 24 apps maintained by one person in spare time, and they don't earn enough to live on. Your support funds new features and the fixes each new device and software update requires. If you find it useful, it is appreciated, and the free app stays free either way."
 SUBONLY = "A subscription. Cancel any time in your Apple Account settings; a one-time unlock inside each app remains available."
 
 S = {

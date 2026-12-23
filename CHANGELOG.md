@@ -2,6 +2,11 @@
 
 All notable changes to Kern are documented here.
 
+## Unreleased
+
+### Fixed
+- Paywall support note no longer says "in his spare time" (matches the shared wording); the sellable-product test counts the Ultimate Lifetime id.
+
 ## [1.2.0]
 
 ### Added
