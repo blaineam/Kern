@@ -190,7 +190,11 @@ enum PlansOffer {
                 await PlayerWonAccess.shared.refresh()
                 return await .check(alreadyPaid: WorldPackStore.shared.everythingUnlocked)
             })
+        #if DEBUG
         center.isEnabled = !UITestMode.isActive && !ScreenshotMode.isActive
+        #else
+        center.isEnabled = !ScreenshotMode.isActive
+        #endif
         return center
     }
 }
