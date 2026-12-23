@@ -299,10 +299,11 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
 @Suite @MainActor struct PlayerWonAccessTests {
     @Test func sellsOnlyThisGamesTiersWithRealProductIDs() {
         let ids = PlayerWonAccess.sellableProductIDs
-        #expect(ids.count == 4)
+        #expect(ids.count == 5)
         #expect(Set(ids) == [
             "com.blainemiller.Kern.suite.playerwon.monthly", "com.blainemiller.Kern.suite.playerwon.yearly",
-            "com.blainemiller.Kern.suite.ultimate.monthly", "com.blainemiller.Kern.suite.ultimate.yearly"])
+            "com.blainemiller.Kern.suite.ultimate.monthly", "com.blainemiller.Kern.suite.ultimate.yearly",
+            "com.blainemiller.Kern.suite.ultimate.lifetime"])
         for id in ids {
             let parsed = SuiteProductID.parse(id)
             #expect(parsed?.belongs(to: WorldAccess.bundleID) == true)
