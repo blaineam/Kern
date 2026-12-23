@@ -1,12 +1,12 @@
 #!/usr/bin/env swift
-// Generates the app icon: a tightly-kerned serif "Kn" pair on printshop ink,
+// Generates the flat picture of the app icon (the app itself ships Kern/Resources/AppIcon.icon): a tightly-kerned serif "Kn" pair on printshop ink,
 // with a red kerning-gap mark at the pair's meeting point — the name,
 // practiced. Idempotent output:
-//   Kern/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png
+//   Tools/icon/icon-1024.png
 import AppKit
 
 let size = CGFloat(1024)
-let out = "Kern/Resources/Assets.xcassets/AppIcon.appiconset/icon-1024.png"
+let out = "Tools/icon/icon-1024.png"
 
 guard let rep = NSBitmapImageRep(
     bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size),
