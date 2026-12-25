@@ -3,6 +3,11 @@
 # NOTE: exiting non-zero is the ONLY way to stop an Xcode Cloud run early. A
 # run that ends with the banner below is a DELIBERATE SKIP, not a broken build.
 set -euo pipefail
+# Stop at once when this version is already on sale (shared guard, pinned). Goes on if it can't be fetched.
+if guard=$(curl -fsSL --max-time 20 https://raw.githubusercontent.com/blaineam/ark/269cfb610acf7041a0ebe5f9124fed78f88bf99e/ci/xcc-version-guard.sh); then
+  bash -c "$guard" xcc-version-guard "${CI_PRIMARY_REPOSITORY_PATH:-.}" || exit 1
+fi
+
 cd "$CI_PRIMARY_REPOSITORY_PATH"
 
 if [ -n "${CI_COMMIT:-}" ] && git rev-parse "${CI_COMMIT}^2" >/dev/null 2>&1; then
