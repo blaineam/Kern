@@ -26,6 +26,10 @@ struct WorldPacksSheet: View {
     private let ocean = WorldCatalog.ocean
 
     var body: some View {
+        page.onAppear { PlansOffer.center.plansOpened() }
+    }
+
+    private var page: some View {
         NavigationStack {
             ZStack {
                 backdrop

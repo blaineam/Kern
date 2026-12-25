@@ -1,5 +1,6 @@
 import KernCore
 import MillerKit
+import MillerSuite
 import SwiftUI
 
 /// Gated screenshot-capture flow. The capture pipeline launches the app with
@@ -104,7 +105,9 @@ struct RootView: View {
             // Coming home from a daily that committed to its own world:
             // hand the music back to the picked world.
             if path.isEmpty { MusicEngine.shared.start(world: world) }
+            if path.isEmpty { PlansOffer.center.calmMoment() } else { PlansOffer.center.startedSomething() }
         }
+        .suiteOffer(PlansOffer.center) { WorldPacksSheet(isPresented: PlansOffer.center.presentation) }
         .task(id: "\(path.isEmpty)-\(isShuffling)") {
             // The shuffle drifts while you're home: a new world every little
             // while, each transition riding a musical bar boundary.
@@ -462,7 +465,7 @@ struct SettingsSheet: View {
                     Button {
                         showPacks = true
                     } label: {
-                        Text("World Packs")
+                        Text("Packs and plans")
                     }
                     .accessibilityIdentifier("settings.worldPacks")
                 } header: {

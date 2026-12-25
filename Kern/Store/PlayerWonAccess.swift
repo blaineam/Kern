@@ -172,3 +172,29 @@ final class PlayerWonAccess {
         await refresh()
     }
 }
+
+// MARK: - Offering the plans
+
+/// Shows the packs and plans on its own, rarely, to someone who keeps playing and has bought nothing (the shared rule: MillerSuite, SuiteOffer.swift).
+/// A solved board is the win; coming home is the calm moment, so it can never land on a board or its result.
+@MainActor
+enum PlansOffer {
+    static let center = makeCenter()
+
+    private static func makeCenter() -> SuiteOfferCenter {
+        let center = SuiteOfferCenter(
+            policy: SuiteOfferPolicy(appID: WorldAccess.bundleID, rules: .game),
+            productIDs: PlayerWonAccess.sellableProductIDs + WorldPack.allCases.map(\.productID),
+            ownership: {
+                await WorldPackStore.shared.refresh()
+                await PlayerWonAccess.shared.refresh()
+                return await .check(alreadyPaid: WorldPackStore.shared.everythingUnlocked)
+            })
+        #if DEBUG
+        center.isEnabled = !UITestMode.isActive && !ScreenshotMode.isActive
+        #else
+        center.isEnabled = !ScreenshotMode.isActive
+        #endif
+        return center
+    }
+}
