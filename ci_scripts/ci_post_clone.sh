@@ -25,7 +25,7 @@ fi
 # (../Tether/swift/TetherKit and ../_shared/MillerSuite). A clean Xcode Cloud clone has
 # neither, so fetch them next to the checkout, pinned for reproducible builds.
 TETHER_REF="aed5599feb1ecf245f0068e6895514286bcea0d4"
-ARK_REF="b6173937e465727ecb4b59e66a88b1eeea8d0b12"   # blaineam/ark main with MillerSuite (public package; the app registry ships in-app)
+ARK_REF="0576fb10c97c43a2666caa8d6e42d9bb5069d70d"   # blaineam/ark main with MillerSuite (public package; the app registry ships in-app)
 __SIBLINGS="$(cd "$CI_PRIMARY_REPOSITORY_PATH/.." && pwd)"
 fetch_sibling() { # <dir> <url> <ref>
   rm -rf "$__SIBLINGS/$1"
