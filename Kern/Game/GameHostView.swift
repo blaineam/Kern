@@ -1,4 +1,5 @@
 import KernCore
+import MillerKit
 import SwiftUI
 
 /// Hosts today's board for a mode: generates the daily puzzle off-main, owns
@@ -190,6 +191,10 @@ struct GameHostView: View {
         // Walking back to the menu is leaving the board too. The session lives
         // on in SessionStore, so its clock has to stop with it.
         .onDisappear { session?.setAway(true) }
+        // A quiet week around the plans, in either direction (PlansOffer).
+        .requestReviewAfterSuccess(
+            ReviewAsk.rating,
+            when: session?.finishedNow == true && PlansOffer.center.policy.mayAskForReview)
     }
 
     /// `.inactive` counts as away, not only `.background`, and that is

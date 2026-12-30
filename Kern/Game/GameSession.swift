@@ -1,5 +1,6 @@
 import Foundation
 import KernCore
+import MillerKit
 import MillerSuite
 import SwiftUI
 
@@ -53,6 +54,8 @@ final class GameSession {
     /// Wheel: indexes into `board.wheel!.placements` already filled.
     private(set) var filledPlacements = Set<Int>()
     private(set) var finalScore: Int?
+    /// Solved while the player was here, not a finished daily read back from disk. Never set by capture runs.
+    private(set) var finishedNow = false
     private(set) var elapsedAtFinish: TimeInterval?
     private(set) var hintsRemaining = 3
     /// How many hints this session has spent — the wheel walks its unfilled slots with it.
@@ -325,6 +328,8 @@ final class GameSession {
                 mode: mode, world: world, score: score, quality: quality,
                 elapsed: elapsed, isDaily: isDaily)
             PlansOffer.center.finishedSomething()
+            ReviewAsk.rating.recordSignificantAction()
+            finishedNow = true
         }
         saveSnapshot()
     }
