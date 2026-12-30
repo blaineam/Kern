@@ -477,6 +477,8 @@ struct SettingsSheet: View {
                 }
                 LoveThisAppSection(app: .kern)
                 AboutSection(app: .kern)
+                // A row of its own, last: always here, for anyone, and well away from the rating row.
+                Section { SupportDisclosure(app: .kern, surface: .feedback).accessibilityIdentifier("settings.reportProblem") }
             }
             .sheet(isPresented: $showPacks) { WorldPacksSheet(isPresented: $showPacks) }
             .navigationTitle(Text("Settings"))
