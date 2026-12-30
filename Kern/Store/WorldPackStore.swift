@@ -106,7 +106,7 @@ final class WorldPackStore {
         let claimed = claim.current()
         self.claimedPack = claimed
         self.ownedPacks = cached.union(claimed.map { [$0] } ?? [])
-        self.everythingUnlocked = grandfathered
+        self.everythingUnlocked = defaults.bool(forKey: Self.grandfatheredKey)
         #if DEBUG
         if Self.hermeticUnlocked { grandfathered = true; everythingUnlocked = true }
         #endif
