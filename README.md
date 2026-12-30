@@ -84,3 +84,10 @@ touches the daily leaderboard, streaks or achievements.
   e.g. a local `wrangler dev --port 8799`).
 - Xcode Cloud cannot resolve the `../Tether` path dependency; publish/vendor TetherKit or
   clone Tether in `ci_post_clone.sh` before cutting CI builds.
+
+## License
+
+Kern is free software under the [GNU AGPL, version 3 or later](LICENSE). Copyright (C) Blaine Miller.
+The name, icon and artwork are not part of that license: see [TRADEMARKS.md](TRADEMARKS.md).
+Third-party parts keep their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Outside contributions need the [contributor agreement](CLA.md).
