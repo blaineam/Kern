@@ -16,8 +16,8 @@ SCENES = [
 # KERN_SCENE_SET=review selects them instead of the six store scenes.
 REVIEW_SCENES = [
     ("packs-sheet", "-KernLaunchRoute packs -KernWorld ocean"),
-    ("packs-study", "-KernLaunchRoute packs -KernWorld ocean -KernPacksScrollTo packrow.1"),
-    ("packs-playerwon", "-KernLaunchRoute packs -KernWorld ocean -KernPacksScrollTo playerwon"),
+    ("packs-study", "-KernLaunchRoute packs -KernWorld ocean -PaywallFocus com.blainemiller.Kern.pack.study"),
+    ("packs-playerwon", "-KernLaunchRoute packs -KernWorld ocean -PaywallFocus com.blainemiller.Kern.suite.playerwon.yearly"),
 ]
 if os.environ.get("KERN_SCENE_SET") == "review":
     SCENES = REVIEW_SCENES
