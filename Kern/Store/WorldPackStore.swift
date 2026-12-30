@@ -84,7 +84,7 @@ final class WorldPackStore {
     }
 
     @ObservationIgnored private var purchased: Set<WorldPack>
-    @ObservationIgnored private var grandfathered: Bool
+    private var grandfathered: Bool
     @ObservationIgnored private let source: WorldPackEntitlementSource
     @ObservationIgnored private let claimStore: FreePackClaim
     @ObservationIgnored private let defaults: UserDefaults
@@ -142,6 +142,9 @@ final class WorldPackStore {
     }
 
     var hasClaimedFreePack: Bool { claimedPack != nil }
+
+    /// Bought Kern while it had a price, so every world is theirs.
+    var isPaidBuyer: Bool { grandfathered }
 
     // MARK: Lifecycle
 

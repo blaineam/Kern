@@ -1,17 +1,38 @@
 import XCTest
 
-/// App Review screenshot of the Ultimate Lifetime purchase (attached to the in-app purchase in App Store Connect).
-/// Runs against the local StoreKit configuration (`Kern.storekit`), which is what the KernUI scheme loads.
+/// App Review screenshots of every purchase Kern sells, taken on the real paywall with the local StoreKit configuration
+/// (Kern.storekit). Each one is opened with `-PaywallFocus <product id>`, so that purchase is the one selected, and the
+/// attachment is named after the product id.
 final class ReviewShotUITests: KernUITestCase {
-    func testLifetimeReviewScreenshot() {
-        launch(extra: ["-KernUITestFree", "1"])
-        button("home.world.desert").tap()
-        XCTAssertTrue(text("packs.title").waitForExistence(timeout: 10))
-        let card = element("packs.lifetime.com.blainemiller.Kern.suite.ultimate.lifetime")
-        for _ in 0..<8 where !(card.exists && card.isHittable) { app.swipeUp() }
-        XCTAssertTrue(card.waitForExistence(timeout: 20), "the lifetime card must load from the StoreKit configuration")
-        XCTAssertTrue(button("packs.redeem").exists || element("packs.redeem").exists)
-        let a = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
-        a.name = "review-lifetime"; a.lifetime = .keepAlways; add(a)
+    private let products = [
+        "com.blainemiller.Kern.pack.openair",
+        "com.blainemiller.Kern.pack.study",
+        "com.blainemiller.Kern.pack.fall",
+        "com.blainemiller.Kern.pack.winter",
+        "com.blainemiller.Kern.pack.brightdays",
+        "com.blainemiller.Kern.suite.playerwon.monthly",
+        "com.blainemiller.Kern.suite.playerwon.yearly",
+        "com.blainemiller.Kern.suite.ultimate.monthly",
+        "com.blainemiller.Kern.suite.ultimate.yearly",
+        "com.blainemiller.Kern.suite.ultimate.lifetime",
+    ]
+
+    func testPurchaseReviewScreenshots() {
+        for id in products {
+            launch(extra: ["-KernUITestFree", "1", "-PaywallFocus", id])
+            button("home.world.desert").tap()
+            let tile = app.descendants(matching: .any)["SuiteOffer.\(id)"]
+            XCTAssertTrue(tile.waitForExistence(timeout: 40), "\(id) must be on the paywall, loaded from the StoreKit configuration")
+            // The shared screen moves a bundle back to its yearly plan when offers update, so a plan is tapped, as a person would.
+            if id.contains(".suite.") { tile.tap() }
+            XCTAssertTrue(tile.isSelected, "\(id) must be the selected purchase")
+            // App Review 3.1.2(c): what is billed, and whether it renews, stays beside the button.
+            XCTAssertTrue(app.descendants(matching: .any)["SuiteRenewalLine"].exists, "\(id) has no terms line")
+            Thread.sleep(forTimeInterval: 2) // the sheet and its pictures settle
+            let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+            shot.name = "review-\(id)"; shot.lifetime = .keepAlways; add(shot)
+            if id.hasSuffix(".lifetime") { XCTAssertTrue(element("SuiteRedeemOfferCode").exists, "offer codes can be redeemed") }
+            app.terminate()
+        }
     }
 }

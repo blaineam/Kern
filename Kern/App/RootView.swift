@@ -52,7 +52,7 @@ struct RootView: View {
     @AppStorage("kern.world.selection") private var storedSelection = "shuffle"
     @State private var shuffler = WorldShuffler.shared
     @State private var packs = WorldPackStore.shared
-    @State private var showPacks = false
+    @State private var packRequest: WorldPacksRequest?
     @State private var path = [Route]()
     @State private var showSettings = false
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -95,7 +95,9 @@ struct RootView: View {
         }
         .tint(world.accent)
         .sheet(isPresented: $showSettings) { SettingsSheet() }
-        .sheet(isPresented: $showPacks) { WorldPacksSheet(isPresented: $showPacks) }
+        .sheet(item: $packRequest) { asked in
+            WorldPacksSheet(isPresented: Binding(get: { packRequest != nil }, set: { if !$0 { packRequest = nil } }), focus: asked.focus)
+        }
         .onAppear(perform: applyLaunchRouteIfPresent)
         .task { MusicEngine.shared.start(world: world) }
         .onChange(of: world.id) {
@@ -377,7 +379,7 @@ struct RootView: View {
                     let isCurrent = !isShuffling && candidate.id.rawValue == storedSelection
                     let locked = !packs.isUnlocked(candidate.id)
                     Button {
-                        if locked { showPacks = true } else { storedSelection = candidate.id.rawValue }
+                        if locked { packRequest = WorldPacksRequest(focus: WorldPack.pack(containing: candidate.id)) } else { storedSelection = candidate.id.rawValue }
                     } label: {
                         HStack(spacing: 5) {
                             if locked {
@@ -400,7 +402,7 @@ struct RootView: View {
                     .accessibilityHint(locked ? Text("Opens the world packs.") : Text(verbatim: ""))
                     .accessibilityIdentifier("home.world.\(candidate.id.rawValue)")
                 }
-                Button { showPacks = true } label: {
+                Button { packRequest = WorldPacksRequest() } label: {
                     HStack(spacing: 5) {
                         Image(systemName: "sparkles").font(.caption2.weight(.bold))
                         Text("World Packs")
@@ -425,7 +427,7 @@ struct RootView: View {
         case "search": path = [.daily(.search)]
         case "chain": path = [.daily(.chain)]
         case "settings": showSettings = true
-        case "packs": showPacks = true
+        case "packs": packRequest = WorldPacksRequest()
         default: break
         }
     }

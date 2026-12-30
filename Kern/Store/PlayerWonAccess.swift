@@ -36,6 +36,8 @@ final class PlayerWonAccess {
 
     private(set) var isActive = false
     private(set) var tier: SuiteTier?
+    /// Ultimate Lifetime is owned: there is no plan left to sell this person.
+    private(set) var ownsForGood = false
     private(set) var expiresAt: Date?
     private(set) var suggestsRefresh = false
     private(set) var products: [Product] = []
@@ -129,6 +131,7 @@ final class PlayerWonAccess {
         let current = await suite.current
         let hint = await suite.shouldSuggestRefresh()
         apply(active: covered, tier: current?.tier, expiresAt: current?.expiresAt, hint: hint)
+        ownsForGood = covered && current?.isLifetime == true
         if products.isEmpty { await loadProducts() }
     }
 
@@ -183,7 +186,7 @@ enum PlansOffer {
 
     private static func makeCenter() -> SuiteOfferCenter {
         let center = SuiteOfferCenter(
-            policy: SuiteOfferPolicy(appID: WorldAccess.bundleID, rules: .game),
+            policy: SuiteOfferPolicy(appID: WorldAccess.bundleID, rules: SuiteOfferRules(daysOfUse: 1, wins: 1, repeats: [.init(days: 30, wins: 20), .init(days: 90, wins: 20)])),
             productIDs: PlayerWonAccess.sellableProductIDs + WorldPack.allCases.map(\.productID),
             ownership: {
                 await WorldPackStore.shared.refresh()

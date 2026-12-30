@@ -3,11 +3,21 @@ import XCTest
 /// World packs. UI-test mode has no App Store, so it runs fully unlocked; the
 /// free-app tests pass `-KernUITestFree 1` to see what a new download sees.
 final class WorldPackUITests: KernUITestCase {
+    private func pack(_ name: String) -> String { "com.blainemiller.Kern.pack.\(name)" }
+
+    /// Scrolls the paywall until the element sits clear of the buy panel.
+    private func reveal(_ e: XCUIElement) {
+        for _ in 0..<14 {
+            if e.exists && e.isHittable { return }
+            element("SuiteShowcasePage").swipeUp(velocity: .slow)
+        }
+    }
+
     func testUnlockedAppPicksAnyWorldWithoutThePaywall() {
         launch()
         button("home.world.desert").tap()
         XCTAssertTrue(button("home.world.desert").isSelected)
-        XCTAssertFalse(text("packs.title").exists)
+        XCTAssertFalse(element("SuiteShowcaseHeadline").exists)
     }
 
     func testFreeAppSendsALockedWorldToThePackSheet() {
@@ -15,16 +25,24 @@ final class WorldPackUITests: KernUITestCase {
         // The free three pick normally.
         button("home.world.forest").tap()
         XCTAssertTrue(button("home.world.forest").isSelected)
-        // A paid world opens the sheet instead of selecting.
+        // A paid world opens the sheet, on its own pack, instead of selecting.
         button("home.world.desert").tap()
-        XCTAssertTrue(text("packs.title").waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["SuiteSupportNote"].exists || element("SuiteSupportNote").exists,
-                      "every paywall carries the optional-support note")
-        XCTAssertTrue(button("packs.restore").exists)
-        XCTAssertTrue(element("packs.terms").exists && element("packs.privacy").exists,
+        XCTAssertTrue(element("SuiteShowcaseHeadline").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("SuiteOffer.\(pack("openair"))").waitForExistence(timeout: 10))
+        XCTAssertTrue(element("SuiteOffer.\(pack("openair"))").isSelected)
+        XCTAssertTrue(element("SuiteShowcaseRestore").exists)
+        XCTAssertTrue(element("SuiteShowcaseTerms").exists && element("SuiteShowcasePrivacy").exists,
                       "subscriptions require Terms of Use and Privacy Policy links in the app")
-        XCTAssertTrue(button("packs.claim.openair").exists, "the one free pick is offered on every pack")
-        button("packs.done").tap()
+        XCTAssertTrue(element("SuiteShowcaseFreePick").exists, "the one free pick is offered")
+        // It is offered on whichever pack is selected.
+        let study = element("SuitePack.\(pack("study"))")
+        reveal(study)
+        study.tap()
+        XCTAssertTrue(element("SuiteOffer.\(pack("study"))").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("SuiteShowcaseFreePick").exists)
+        reveal(element("SuiteSupportNote"))
+        XCTAssertTrue(element("SuiteSupportNote").exists, "every paywall carries the optional-support note")
+        button("SuiteShowcaseClose").tap()
         XCTAssertFalse(button("home.world.desert").isSelected)
         XCTAssertTrue(button("home.world.forest").isSelected, "the free pick of world must stay put")
     }
@@ -33,14 +51,21 @@ final class WorldPackUITests: KernUITestCase {
         launch(extra: ["-KernUITestFree", "1"])
         // A locked world opens the sheet (the capsule can sit off screen in the picker row).
         button("home.world.desert").tap()
-        XCTAssertTrue(text("packs.title").waitForExistence(timeout: 5))
-        button("packs.claim.openair").tap()
-        XCTAssertTrue(element("packs.claimed.openair").waitForExistence(timeout: 5))
-        XCTAssertFalse(button("packs.claim.study").exists, "the free pick is spent")
-        button("packs.done").tap()
+        XCTAssertTrue(element("SuiteShowcaseHeadline").waitForExistence(timeout: 5))
+        XCTAssertTrue(element("SuiteShowcaseFreePick").waitForExistence(timeout: 10))
+        element("SuiteShowcaseFreePick").tap()
+        XCTAssertTrue(button("SuiteShowcaseFreePickConfirm").waitForExistence(timeout: 5))
+        button("SuiteShowcaseFreePickConfirm").tap()
+        waitGone(element("SuiteShowcaseFreePickNote"))
+        let openAir = element("SuitePack.\(pack("openair"))")
+        reveal(openAir)
+        XCTAssertTrue(openAir.label.contains("Yours"), openAir.label)
+        XCTAssertFalse(openAir.isEnabled)
+        XCTAssertFalse(element("SuiteShowcaseFreePick").exists, "the free pick is spent")
+        button("SuiteShowcaseClose").tap()
         // Desert is in the claimed pack, so it selects instead of opening the sheet.
         button("home.world.desert").tap()
         XCTAssertTrue(button("home.world.desert").isSelected, "a world in the claimed pack plays")
-        XCTAssertFalse(text("packs.title").exists)
+        XCTAssertFalse(element("SuiteShowcaseHeadline").exists)
     }
 }
