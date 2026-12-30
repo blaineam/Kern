@@ -9,6 +9,7 @@ All notable changes to Kern are documented here.
 - A verified buyer is never locked again by an offline, failed or TestFlight answer from the App Store.
 
 ### Fixed
+- The App Store review request can now appear. Launches were counted but a solved board never was, and nothing asked.
 - Paywall support note no longer says "in his spare time" (matches the shared wording); the sellable-product test counts the Ultimate Lifetime id.
 
 ## [1.2.0]

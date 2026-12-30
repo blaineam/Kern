@@ -3,8 +3,7 @@ import SwiftUI
 
 @main
 struct KernApp: App {
-    // .game gates are looser than .utility (5 launches / 2 days / 5 wins).
-    @StateObject private var rating = RatingManager(gates: .game)
+    @StateObject private var rating = ReviewAsk.rating
     @Environment(\.scenePhase) private var scenePhase
 
     #if DEBUG
@@ -44,4 +43,12 @@ struct KernApp: App {
         store.start()
         playerWon.start()
     }
+}
+
+/// The App Store review request. A solved board is the finished thing; GameHostView asks once its result is up.
+/// Everyone who keeps playing is asked the same way.
+@MainActor
+enum ReviewAsk {
+    // .game gates are looser than .utility (5 launches / 2 days / 5 wins).
+    static let rating = RatingManager(gates: .game)
 }
