@@ -5,6 +5,7 @@ All notable changes to Kern are documented here.
 ## Unreleased
 
 ### Fixed
+- Settings has a Feedback & Support row for reporting a problem, separate from the rating row.
 - The App Store review request can now appear. Launches were counted but a solved board never was, and nothing asked.
 - Paywall support note no longer says "in his spare time" (matches the shared wording); the sellable-product test counts the Ultimate Lifetime id.
 
