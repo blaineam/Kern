@@ -37,7 +37,7 @@ Un puzzle per modalità al giorno — le stesse griglie per tutti, calcolate sul
 
 Pacchetti di mondi opzionali:
 
-Oceano, Tramonto e Foresta sono sempre gratuiti. Gli altri mondi sono in cinque pacchetti a tema — Aria aperta, Lo Studio, Autunno, Inverno e Giorni di sole — ciascuno un acquisto in-app opzionale una tantum da 1,99 $ (il prezzo può variare per paese), tuo su tutti i dispositivi. Inoltre tutti scelgono un pacchetto gratis. I mondi sono solo scenografia e musica: nessuna modalità, puzzle, punteggio o classifica è mai bloccato, e chi ha acquistato Kern prima dei pacchetti mantiene tutti i mondi. In Gioca con gli amici serve un mondo solo all'host; gli ospiti entrano gratis.
+Oceano, Tramonto e Foresta sono sempre gratuiti. Gli altri mondi sono in cinque pacchetti a tema — Aria aperta, Lo Studio, Autunno, Inverno e Giorni di sole — ciascuno un acquisto in-app opzionale una tantum da 1,99 $ (il prezzo può variare per paese), tuo su tutti i dispositivi. Inoltre tutti scelgono un pacchetto gratis. I mondi sono solo scenografia e musica: nessuna modalità, puzzle, punteggio o classifica è mai bloccato, e chi ha acquistato Kern quando era a pagamento ha tutti i mondi sbloccati. In Gioca con gli amici serve un mondo solo all'host; gli ospiti entrano gratis.
 
 L'abbonamento opzionale Player Won (mensile o annuale) sblocca tutti i pacchetti finché è attivo ed è condiviso tra le app di Miller Suite. Il pagamento viene addebitato sul tuo Apple Account; gli abbonamenti si rinnovano automaticamente se non annullati almeno 24 ore prima della fine del periodo; gestiscili o annullali in Impostazioni. Gli acquisti sono opzionali: aiutano a finanziare nuove funzioni e correzioni per i nuovi sistemi e dispositivi, e una sola persona mantiene più di 24 app.
 
@@ -57,7 +57,7 @@ parole,puzzle,cruciverba,ricerca,giornaliero,classifica,offline,rilassante,cerve
 Tre giochi di parole, un punteggio equo, mondi vivi. Novità: pacchetti di mondi opzionali, uno gratis per tutti. Puzzle giornalieri, Game Center, offline.
 
 ## whats_new
-Il negozio dei pack ora indica la durata della prova gratuita, il prezzo addebitato dopo e il rinnovo automatico prima di abbonarti, con i link ai Termini di utilizzo e all’Informativa sulla privacy.
+Kern ora si scarica gratis. Se lo avevi acquistato, grazie: tutti i mondi sono sbloccati automaticamente.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

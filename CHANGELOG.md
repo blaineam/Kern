@@ -2,7 +2,11 @@
 
 All notable changes to Kern are documented here.
 
-## Unreleased
+## [1.3.0]
+
+### Changed
+- **Kern is free to download.** Everyone who bought it, on any version, has every world unlocked automatically. The packs and Player Won stay optional; new players still pick one pack free. (Builds 1.2.0 to 1.2.3 had locked packs for people who had paid for the app after 1.2.0; they get everything too.)
+- A verified buyer is never locked again by an offline, failed or TestFlight answer from the App Store.
 
 ### Fixed
 - Paywall support note no longer says "in his spare time" (matches the shared wording); the sellable-product test counts the Ultimate Lifetime id.

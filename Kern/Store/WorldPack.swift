@@ -10,9 +10,9 @@
 //  choice, once. The Player Won subscription unlocks all of them while it
 //  lasts.
 //
-//  Owner rule (2026-12-10): anyone who PAID for the app up front ($4.99)
-//  keeps every world that is live today; only genuinely new things cost money.
-//  Paid buyers are recognised by the build they first installed.
+//  Owner rule (2026-12-30): the app is free; anyone who PAID for it up front
+//  ($4.99), on any build, gets every world unlocked automatically. Paid buyers
+//  are recognised by the version of the app they first downloaded.
 //
 
 import Foundation
@@ -69,28 +69,44 @@ enum WorldPack: String, CaseIterable, Identifiable, Sendable, Codable {
 
 // MARK: - Pure rules (unit-tested)
 
+/// What the App Store says about the first download of the app.
+struct OriginalInstall: Sendable, Equatable {
+    var version: String
+    var isProduction: Bool
+}
+
 enum WorldAccess {
     static let bundleID = "com.blainemiller.Kern"
 
-    /// The first build that sells world packs. Anyone whose original install
-    /// was an earlier build paid up front and keeps every world. Every build
-    /// shipped before packs is numbered 35 or lower (30-35, then 1-3). Xcode
-    /// Cloud overrides the build number with its own run counter, which had
-    /// reached 42 when the packs release was first archived, so 42 sits above
-    /// every paid-era build and at or below every build from then on.
-    static let firstPaidBuild = 42
+    /// The first build downloadable for free (1.3.0). Every build sold while
+    /// Kern cost $4.99 is below it: 1...50 (Xcode Cloud's run counter restarted
+    /// once, so numbers are 18...35, then 1...3, then 42...50). If another
+    /// build is ever released while the app is still paid, raise this above it.
+    /// `ci_scripts/ci_pre_xcodebuild.sh` refuses a lower cloud build number.
+    static let firstFreeBuild = 51
+
+    /// The same cutoff as a marketing version, for a first download on a Mac.
+    static let firstFreeVersion = "1.3.0"
 
     /// Free forever: one calm, one warm, one green, so each mode has a home.
     static let freeWorlds: [WorldID] = [.ocean, .sunset, .forest]
 
     static func isFree(_ world: WorldID) -> Bool { freeWorlds.contains(world) }
 
-    /// `AppTransaction.originalAppVersion` is the CFBundleVersion of the first
-    /// install on iOS. Unknown or unparsable means not grandfathered.
-    static func isGrandfathered(originalAppVersion: String?, firstPaidBuild: Int = firstPaidBuild) -> Bool {
-        guard let raw = originalAppVersion,
-              let build = Int(raw.trimmingCharacters(in: .whitespaces)) else { return false }
-        return build < firstPaidBuild
+    /// `originalAppVersion` is the CFBundleVersion of the first download on
+    /// iOS and the CFBundleShortVersionString on macOS (this iPad app can be
+    /// bought on a Mac), so a dotted value is read as a version and a bare
+    /// number as a build. Sandbox, TestFlight and App Review report the
+    /// placeholder "1.0", so only a production answer counts. Unknown or
+    /// unparsable means not grandfathered.
+    static func isGrandfathered(_ install: OriginalInstall?) -> Bool {
+        guard let install, install.isProduction else { return false }
+        let raw = install.version.trimmingCharacters(in: .whitespaces)
+        let parts = raw.split(separator: ".", omittingEmptySubsequences: false).map { Int($0) }
+        guard parts.allSatisfy({ $0 != nil }) else { return false }
+        let numbers = parts.compactMap { $0 }
+        if numbers.count == 1 { return numbers[0] < firstFreeBuild }
+        return numbers.lexicographicallyPrecedes(firstFreeVersion.split(separator: ".").compactMap { Int($0) })
     }
 
     /// `everything`: grandfathered, or covered by Player Won. `packs`: bought or claimed.

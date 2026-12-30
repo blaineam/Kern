@@ -37,7 +37,7 @@ Ein Rätsel pro Modus und Tag – dieselben Bretter für alle, berechnet auf dei
 
 Optionale Weltenpakete:
 
-Ozean, Sonnenuntergang und Wald sind immer kostenlos. Die übrigen Welten gibt es in fünf thematischen Paketen – Open Air, Das Studierzimmer, Herbst, Winter und Sonnentage – jeweils als einmaliger, optionaler In-App-Kauf für 1,99 $ (Preis kann je nach Land abweichen), auf all deinen Geräten nutzbar. Außerdem wählst du ein Paket gratis. Welten sind nur Kulisse und Musik: Kein Modus, Rätsel, Score oder keine Rangliste ist je gesperrt, und wer Kern vor den Weltenpaketen gekauft hat, behält alle Welten. Bei „Mit Freunden spielen“ braucht nur der Gastgeber eine Welt; Mitspieler treten kostenlos bei.
+Ozean, Sonnenuntergang und Wald sind immer kostenlos. Die übrigen Welten gibt es in fünf thematischen Paketen – Open Air, Das Studierzimmer, Herbst, Winter und Sonnentage – jeweils als einmaliger, optionaler In-App-Kauf für 1,99 $ (Preis kann je nach Land abweichen), auf all deinen Geräten nutzbar. Außerdem wählst du ein Paket gratis. Welten sind nur Kulisse und Musik: Kein Modus, Rätsel, Score oder keine Rangliste ist je gesperrt, und wer Kern gekauft hat, als die App noch kostenpflichtig war, hat alle Welten freigeschaltet. Bei „Mit Freunden spielen“ braucht nur der Gastgeber eine Welt; Mitspieler treten kostenlos bei.
 
 Das optionale Player-Won-Abo (monatlich oder jährlich) schaltet alle Pakete frei, solange es läuft, und gilt für alle Apps der Miller Suite. Die Zahlung wird deiner Apple-Account belastet; Abos verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Periodenende gekündigt werden – verwalten oder kündigen in den Einstellungen. Käufe sind freiwillig: Sie helfen, neue Funktionen und Anpassungen an neue Betriebssysteme und Geräte zu finanzieren, und eine einzelne Person betreut über 24 Apps.
 
@@ -57,7 +57,7 @@ wort,rätsel,puzzle,wortsuche,kreuzworträtsel,täglich,rangliste,offline,entspa
 Drei Wortspiele, ein fairer Score, lebendige Welten. Neu: optionale Weltenpakete, eines gratis für alle. Tägliche Rätsel, Game Center, offline. Ohne Werbung.
 
 ## whats_new
-Der Paketshop nennt jetzt vor dem Abonnieren die Dauer der kostenlosen Testphase, den danach berechneten Preis und die automatische Verlängerung und verlinkt die Nutzungsbedingungen und die Datenschutzerklärung.
+Kern kann jetzt kostenlos geladen werden. Du hast die App gekauft? Danke: Alle Welten sind für dich automatisch freigeschaltet.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

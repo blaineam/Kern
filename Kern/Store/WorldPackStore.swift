@@ -16,7 +16,8 @@ import StoreKit
 // MARK: - Where entitlement facts come from (tests drive a fake)
 
 protocol WorldPackEntitlementSource: Sendable {
-    func originalAppVersion() async -> String?
+    /// Nil when there is no verified answer.
+    func originalInstall() async -> OriginalInstall?
     /// Product ids with a verified, unrevoked purchase.
     func purchasedProductIDs() async -> Set<String>
     /// Localised prices by pack.
@@ -26,9 +27,9 @@ protocol WorldPackEntitlementSource: Sendable {
 }
 
 struct StoreKitWorldPackSource: WorldPackEntitlementSource {
-    func originalAppVersion() async -> String? {
+    func originalInstall() async -> OriginalInstall? {
         guard case .verified(let tx)? = try? await AppTransaction.shared else { return nil }
-        return tx.originalAppVersion
+        return OriginalInstall(version: tx.originalAppVersion, isProduction: tx.environment == .production)
     }
 
     func purchasedProductIDs() async -> Set<String> {
@@ -159,9 +160,11 @@ final class WorldPackStore {
         #if DEBUG
         if Self.hermeticUnlocked { return }
         #endif
-        let isGrandfathered = WorldAccess.isGrandfathered(originalAppVersion: await source.originalAppVersion())
+        // Once verified, a paid buyer stays one: an offline, failed or
+        // TestFlight answer must never lock their worlds again.
+        let isPaidBuyer = WorldAccess.isGrandfathered(await source.originalInstall())
         let ids = await source.purchasedProductIDs()
-        setPurchased(Set(ids.compactMap(WorldPack.pack(forProductID:))), grandfathered: isGrandfathered)
+        setPurchased(Set(ids.compactMap(WorldPack.pack(forProductID:))), grandfathered: grandfathered || isPaidBuyer)
         if prices.isEmpty { prices = await source.prices() }
     }
 

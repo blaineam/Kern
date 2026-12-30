@@ -37,7 +37,7 @@ Un puzzle par mode et par jour — les mêmes grilles pour tout le monde, calcul
 
 Packs de mondes facultatifs :
 
-Océan, Crépuscule et Forêt sont toujours gratuits. Les autres mondes sont proposés en cinq packs thématiques — Grand air, Le Cabinet d'étude, Automne, Hiver et Beaux jours — chacun étant un achat intégré facultatif et unique de 1,99 $ (prix variable selon le pays), valable sur tous vos appareils. Chacun choisit aussi un pack gratuit. Les mondes ne sont que décor et musique : aucun mode, puzzle, score ni classement n'est jamais verrouillé, et ceux qui avaient acheté Kern avant les packs gardent tous les mondes. Dans Jouer entre amis, seul l'hôte a besoin d'un monde ; les invités rejoignent gratuitement.
+Océan, Crépuscule et Forêt sont toujours gratuits. Les autres mondes sont proposés en cinq packs thématiques — Grand air, Le Cabinet d'étude, Automne, Hiver et Beaux jours — chacun étant un achat intégré facultatif et unique de 1,99 $ (prix variable selon le pays), valable sur tous vos appareils. Chacun choisit aussi un pack gratuit. Les mondes ne sont que décor et musique : aucun mode, puzzle, score ni classement n'est jamais verrouillé, et ceux qui ont acheté Kern quand l'app était payante ont tous les mondes débloqués. Dans Jouer entre amis, seul l'hôte a besoin d'un monde ; les invités rejoignent gratuitement.
 
 L'abonnement facultatif Player Won (mensuel ou annuel) débloque tous les packs tant qu'il est actif et se partage entre les apps de Miller Suite. Le paiement est débité de votre compte Apple ; les abonnements se renouvellent automatiquement sauf résiliation au moins 24 heures avant la fin de la période ; gérez-les ou résiliez-les dans Réglages. Les achats sont facultatifs : ils aident à financer de nouvelles fonctions et des correctifs pour les nouveaux systèmes et appareils, et une seule personne maintient plus de 24 apps.
 
@@ -57,7 +57,7 @@ mots,puzzle,mots mêlés,mots croisés,quotidien,classement,hors ligne,détente,
 Trois jeux de mots, un score équitable, des mondes vivants. Nouveau : packs de mondes facultatifs, un offert à chacun. Puzzles quotidiens, Game Center, hors ligne.
 
 ## whats_new
-La boutique de packs indique désormais la durée de l’essai gratuit, le prix facturé ensuite et le renouvellement automatique avant l’abonnement, avec des liens vers les Conditions d’utilisation et la Politique de confidentialité.
+Kern est désormais gratuit à télécharger. Si vous l'avez acheté, merci : tous les mondes sont débloqués automatiquement.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

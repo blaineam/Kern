@@ -37,7 +37,7 @@ Um quebra-cabeça por modo por dia — os mesmos tabuleiros para todo mundo, cal
 
 Pacotes de mundos opcionais:
 
-Oceano, Pôr do Sol e Floresta são sempre grátis. Os outros mundos vêm em cinco pacotes temáticos — Ar Livre, O Estúdio, Outono, Inverno e Dias Claros —, cada um uma compra dentro do app opcional e única de US$ 1,99 (o preço pode variar por país), sua em todos os aparelhos. Além disso, todos escolhem um pacote grátis. Os mundos são só cenário e música: nenhum modo, puzzle, pontuação ou ranking é bloqueado, e quem comprou o Kern antes dos pacotes mantém todos os mundos. Em Jogar com amigos só o anfitrião precisa de um mundo; os convidados entram de graça.
+Oceano, Pôr do Sol e Floresta são sempre grátis. Os outros mundos vêm em cinco pacotes temáticos — Ar Livre, O Estúdio, Outono, Inverno e Dias Claros —, cada um uma compra dentro do app opcional e única de US$ 1,99 (o preço pode variar por país), sua em todos os aparelhos. Além disso, todos escolhem um pacote grátis. Os mundos são só cenário e música: nenhum modo, puzzle, pontuação ou ranking é bloqueado, e quem comprou o Kern quando ele era pago tem todos os mundos liberados. Em Jogar com amigos só o anfitrião precisa de um mundo; os convidados entram de graça.
 
 A assinatura opcional Player Won (mensal ou anual) libera todos os pacotes enquanto estiver ativa e é compartilhada entre os apps da Miller Suite. O pagamento é cobrado na sua conta Apple; as assinaturas renovam automaticamente, a menos que sejam canceladas pelo menos 24 horas antes do fim do período; gerencie ou cancele em Ajustes. As compras são opcionais: ajudam a financiar novos recursos e correções para novos sistemas e aparelhos, e uma única pessoa mantém mais de 24 apps.
 
@@ -57,7 +57,7 @@ palavras,quebra-cabeça,caça-palavras,cruzadas,diário,ranking,offline,relaxant
 Três jogos de palavras, uma pontuação justa, mundos vivos. Novo: pacotes de mundos opcionais, um grátis para todos. Puzzles diários, Game Center, offline.
 
 ## whats_new
-A loja de pacotes agora informa a duração do teste grátis, o valor cobrado depois e a renovação automática antes de você assinar, com links para os Termos de Uso e a Política de Privacidade.
+Agora o Kern é grátis para baixar. Se você já comprou, obrigado: todos os mundos ficam liberados automaticamente.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

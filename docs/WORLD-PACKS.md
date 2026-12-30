@@ -1,6 +1,6 @@
 # World packs, free pick and Player Won
 
-Status: built on branch `game-packs`, not released. The release steps at the end are owner-gated.
+Status: packs released in 1.2.0; free app in 1.3.0 (not yet released). The release steps at the end are owner-gated.
 
 ## Model
 
@@ -18,7 +18,7 @@ Status: built on branch `game-packs`, not released. The release steps at the end
 
 - **One free pack of the player's choice**, claimed once and never changed (`FreePackClaim`): kept in the keychain (survives reinstall) and iCloud key-value storage (follows the player). No StoreKit product behind it. If either place holds a claim, the other is filled in from it and a second claim is refused.
 - **Player Won** (subscription only) unlocks every pack while subscribed, through the shared `_shared/MillerSuite` package (`SuiteAccess`, Apple-signed receipts verified against the bundled Apple Root CA G3, shared with the owner's other apps by keychain group and CloudKit). Packs bought or claimed outright stay when it lapses. Kern sells Player Won and Ultimate (`SuiteProductID.sellable(in: .game)`): `com.blainemiller.Kern.suite.<tier>.<period>`.
-- **Who keeps what:** Kern was $4.99 up front. Anyone whose `AppTransaction.originalAppVersion` is below `WorldAccess.firstPaidBuild` keeps every world that exists today. Everything new costs money for everyone.
+- **Who keeps what** (owner, 2026-12-30): Kern was $4.99 up front and is free from 1.3.0. Anyone who first downloaded it before build `WorldAccess.firstFreeBuild` (51), or on a Mac before version `firstFreeVersion` (1.3.0), gets every world. Only production app transactions count (sandbox and TestFlight report "1.0"), and a verified answer is cached for good.
 - **Seasonal worlds** still follow the calendar, for owners only: shuffle and the picker offer an owned seasonal world in its window. The world of the day (`WorldID.ofDay`) is calendar-only and is not touched, so every player's daily board and par-normalised score stay identical.
 
 ## Behaviour details
@@ -36,8 +36,8 @@ UI tests run hermetic and unlocked (no App Store); `-KernUITestFree 1` shows the
 
 ## Release checklist (owner-gated, not done)
 
-1. Done: `WorldAccess.firstPaidBuild` is 42. Paid-era builds were 30-35, then 1-3. Xcode Cloud overrides the build number with its run counter (run 42 produced build 42), so every build from the packs release on is 42 or higher.
+1. Cutoff: `WorldAccess.firstFreeBuild` is 51, the first build after 1.2.3 (50). Builds sold at $4.99: 18, 34, 35 (1.0.0-1.1.1), 1, 2, 3 (1.1.2-1.1.4), 46, 48, 49, 50 (1.2.0-1.2.3). If anything else ships while the app is still paid, raise the cutoff and the check in `ci_scripts/ci_pre_xcodebuild.sh`.
 2. Capabilities on the App ID: iCloud (CloudKit container `iCloud.com.blainemiller.suite`, and key-value storage) and the keychain group `com.blainemiller.suite`.
 3. Xcode Cloud must resolve the local packages `../_shared/MillerSuite` and `../Tether/swift/TetherKit` (they live outside this repo).
 4. Done 2026-12-12 with `scripts/asc-packs.mjs` (five packs at $1.99, Player Won and Ultimate subscriptions, review screenshot, notes, localizations; the review screenshot comes from `KERN_SCENE_SET=review Tools/capture_screenshots_hank.sh`). Still to do: store copy labels paid features (guideline 2.3.2).
-5. Submit the freemium build, then flip the price to free only with that submission.
+5. Free release (1.3.0): submit with **manual release**, check the attached build is 51 or higher, and after approval set the price to free first, then release at once. In the other order, someone paying $4.99 for 1.3.0 would not be recognised.

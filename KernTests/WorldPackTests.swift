@@ -39,15 +39,46 @@ import Testing
         #expect(WorldPack.pack(containing: .halloween) == .fall)
     }
 
-    @Test func grandfatheringUsesTheFirstInstalledBuild() {
-        let first = WorldAccess.firstPaidBuild
-        #expect(WorldAccess.isGrandfathered(originalAppVersion: "1"))
-        #expect(WorldAccess.isGrandfathered(originalAppVersion: String(first - 1)))
-        #expect(!WorldAccess.isGrandfathered(originalAppVersion: String(first)))
-        #expect(!WorldAccess.isGrandfathered(originalAppVersion: nil))
-        #expect(!WorldAccess.isGrandfathered(originalAppVersion: "1.0"), "an unparsable version must never unlock")
-        #expect(!WorldAccess.isGrandfathered(originalAppVersion: ""))
-        #expect(WorldAccess.isGrandfathered(originalAppVersion: " 7 ", firstPaidBuild: 8))
+    private func paid(_ version: String, production: Bool = true) -> Bool {
+        WorldAccess.isGrandfathered(OriginalInstall(version: version, isProduction: production))
+    }
+
+    @Test func everyBuildSoldWhileThePriceWasUpFrontIsGrandfathered() {
+        // One per App Store release: 1.0.0, 1.1.0 ... 1.2.2, and 1.2.3 in review.
+        for build in ["18", "34", "35", "1", "2", "3", "46", "48", "49", "50"] {
+            #expect(paid(build), "build \(build)")
+        }
+        #expect(paid(" 7 "))
+    }
+
+    @Test func freeDownloadsAreNotGrandfathered() {
+        #expect(!paid(String(WorldAccess.firstFreeBuild)))
+        #expect(!paid("60"))
+        #expect(!paid(WorldAccess.firstFreeVersion))
+        #expect(!paid("1.3.1"))
+        #expect(!paid("1.10.0"))
+        #expect(!paid("2.0"))
+    }
+
+    @Test func aMacPurchaseIsReadAsAMarketingVersion() {
+        for version in ["1.0.0", "1.1.4", "1.2.3"] { #expect(paid(version), "\(version)") }
+    }
+
+    @Test func sandboxAndUnreadableAnswersNeverUnlock() {
+        #expect(!paid("1.0", production: false), "TestFlight and App Review report 1.0")
+        #expect(!paid("5", production: false))
+        #expect(!paid(""))
+        #expect(!paid("1.x"))
+        #expect(!paid("1."))
+        #expect(!WorldAccess.isGrandfathered(nil))
+    }
+
+    @Test func thisBuildIsOnTheFreeSideOfTheCutoff() throws {
+        // A free download of this very build must not read as a purchase.
+        let build = try #require(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
+        let version = try #require(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+        #expect(!paid(build))
+        #expect(!paid(version))
     }
 
     @Test func unlockRules() {
@@ -114,9 +145,12 @@ import Testing
 
 private struct FakeSource: WorldPackEntitlementSource {
     var original: String?
+    var production = true
     var purchased: Set<String> = []
     var buyResult = true
-    func originalAppVersion() async -> String? { original }
+    func originalInstall() async -> OriginalInstall? {
+        original.map { OriginalInstall(version: $0, isProduction: production) }
+    }
     func purchasedProductIDs() async -> Set<String> { purchased }
     func prices() async -> [WorldPack: String] { Dictionary(uniqueKeysWithValues: WorldPack.allCases.map { ($0, "$1.99") }) }
     func purchase(_ pack: WorldPack) async throws -> Bool { buyResult }
@@ -135,7 +169,7 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
     }
 
     @Test func newInstallGetsOnlyTheFreeWorlds() async {
-        let store = make(FakeSource(original: String(WorldAccess.firstPaidBuild)))
+        let store = make(FakeSource(original: String(WorldAccess.firstFreeBuild)))
         await store.refresh()
         for world in WorldID.allCases {
             #expect(store.isUnlocked(world) == WorldAccess.isFree(world), "\(world)")
@@ -149,6 +183,26 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
         await store.refresh()
         #expect(WorldID.allCases.allSatisfy { store.isUnlocked($0) })
         #expect(WorldPack.allCases.allSatisfy { store.isUnlocked($0) })
+    }
+
+    @Test func aBuyerOfThePacksEraKeepsEveryWorldToo() async {
+        // 1.2.x cost $4.99 and shipped with locked packs.
+        let store = make(FakeSource(original: "49"))
+        await store.refresh()
+        #expect(store.everythingUnlocked)
+        #expect(WorldID.allCases.allSatisfy { store.isUnlocked($0) })
+    }
+
+    @Test func aVerifiedBuyerIsNeverRelocked() async {
+        let store = make(FakeSource(original: "3"))
+        await store.refresh()
+        // Offline, then a TestFlight build over the App Store one.
+        for source in [FakeSource(original: nil), FakeSource(original: "1.0", production: false)] {
+            let later = make(source)
+            #expect(later.everythingUnlocked)
+            await later.refresh()
+            #expect(later.everythingUnlocked)
+        }
     }
 
     @Test func buyingOnePackUnlocksOnlyThatPack() async {
@@ -396,7 +450,7 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
 
     @Test func storeKitSourceAnswersWithoutAnAccount() async {
         let source = StoreKitWorldPackSource()
-        _ = await source.originalAppVersion()
+        _ = await source.originalInstall()
         #expect(await source.purchasedProductIDs().isEmpty)
         _ = await source.prices()   // empty or populated depending on the sandbox; it must simply answer
         // No purchase here: with the products live in App Store Connect, purchase() waits on a purchase sheet that a test host never answers.

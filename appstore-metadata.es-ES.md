@@ -37,7 +37,7 @@ Un puzle por modo y día, con los mismos tableros para todo el mundo, calculados
 
 Packs de mundos opcionales:
 
-Océano, Atardecer y Bosque son siempre gratis. Los demás mundos vienen en cinco packs temáticos —Aire libre, El estudio, Otoño, Invierno y Días soleados—, cada uno una compra integrada opcional de pago único de 1,99 $ (el precio puede variar según el país), tuyo en todos tus dispositivos. Además, todos eligen un pack gratis. Los mundos son solo decorado y música: ningún modo, puzle, puntuación ni clasificación está bloqueado, y quien compró Kern antes de los packs conserva todos los mundos. En Jugar con amigos solo el anfitrión necesita un mundo; los invitados se unen gratis.
+Océano, Atardecer y Bosque son siempre gratis. Los demás mundos vienen en cinco packs temáticos —Aire libre, El estudio, Otoño, Invierno y Días soleados—, cada uno una compra integrada opcional de pago único de 1,99 $ (el precio puede variar según el país), tuyo en todos tus dispositivos. Además, todos eligen un pack gratis. Los mundos son solo decorado y música: ningún modo, puzle, puntuación ni clasificación está bloqueado, y quien compró Kern cuando era de pago tiene todos los mundos desbloqueados. En Jugar con amigos solo el anfitrión necesita un mundo; los invitados se unen gratis.
 
 La suscripción opcional Player Won (mensual o anual) desbloquea todos los packs mientras dure y se comparte entre las apps de Miller Suite. El pago se carga a tu cuenta de Apple; las suscripciones se renuevan automáticamente salvo que las canceles al menos 24 horas antes de que termine el periodo; gestiónalas o cancélalas en Ajustes. Las compras son opcionales: ayudan a financiar nuevas funciones y arreglos para nuevos sistemas y dispositivos, y una sola persona mantiene más de 24 apps.
 
@@ -57,7 +57,7 @@ palabras,puzle,sopa de letras,crucigrama,diario,clasificación,offline,relajante
 Tres juegos de palabras, una puntuación justa, mundos vivos. Novedad: packs de mundos opcionales, uno gratis para todos. Puzles diarios, Game Center, sin conexión.
 
 ## whats_new
-La tienda de packs ahora indica la duración de la prueba gratuita, el precio que se cobra después y la renovación automática antes de suscribirte, y enlaza los Términos de uso y la Política de privacidad.
+Kern ahora se descarga gratis. Si lo compraste, gracias: tienes todos los mundos desbloqueados automáticamente.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

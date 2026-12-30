@@ -60,7 +60,7 @@ build phase handles the rest).
   are accepted. The interface (`Kern/Resources/Localizable.xcstrings`) ships in nine languages,
   and the store listings say so rather than implying localized word lists.
 - State never signals by color alone (colorblind-safe by construction).
-- $4.99 flat. No IAP, no ads, no subscriptions.
+- Free, with optional one-time world packs and the Player Won subscription (docs/WORLD-PACKS.md). Earlier $4.99 buyers have every world. No ads.
 
 ## World packs
 
