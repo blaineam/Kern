@@ -82,6 +82,7 @@ touches the daily leaderboard, streaks or achievements.
   `KernTests/FriendsTests.swift`.
 - Relay URL: Info.plist `KernTetherRelayURL` (debug builds also take `-KernRelayURL <url>`,
   e.g. a local `wrangler dev --port 8799`).
+- GitHub runs lint, build, unit, qa and e2e on its Macs (`.github/pipeline.json`); by hand on a Mac: `node ../_shared/ci/pipeline/pipeline.mjs run [stage] [--full | --skip-tests]`.
 - Xcode Cloud cannot resolve the `../Tether` path dependency; publish/vendor TetherKit or
   clone Tether in `ci_post_clone.sh` before cutting CI builds.
 

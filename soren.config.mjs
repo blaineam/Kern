@@ -17,6 +17,8 @@ const dd = (suite) => `${homedir()}/Library/Developer/Xcode/DerivedData/soren-ke
 // `run Kern` executes EVERY declared suite, and captures aren't a release gate.
 export default {
   name: 'Kern',
+  // GitHub's free Macs run the same suites (.github/pipeline.json); `soren pull` brings the results to the QA page.
+  github: { repo: 'blaineam/Kern', workflow: 'pipeline.yml' },
   suites: {
     // Store screenshots through Hank (iPhone, English): Hank boots/queues the simulator, pins the status bar, and rejects
     // leaked status bars, unsettled frames and blank frames. Any failed frame fails the suite.
@@ -36,7 +38,7 @@ export default {
       project: 'Kern.xcodeproj', scheme: 'Kern',
       destination: 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0',
       xcodegen: true,
-      derivedDataPath: dd('ios'),
+      buildGroup: 'app',
       extraArgs: ['-only-testing:KernTests/LifetimeUnlockTests', '-collect-test-diagnostics', 'never'],
       description: 'Ultimate Lifetime card + offer-code plumbing (LifetimeUnlockTests)',
       tags: ['regression'],
@@ -47,7 +49,7 @@ export default {
       // OS pinned: two runtimes can each have a booted "iPhone 17 Pro".
       destination: 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0',
       xcodegen: true,
-      derivedDataPath: dd('ios'),
+      buildGroup: 'app',
       // MillerKit is a vendored package; the figure is Kern.app's own code. Ratchet up, never down;
       // measured 61.7% 2026-10-13 (177 tests).
       coverageExclude: ['MillerKit', 'TetherKit'], // TetherKit is the vendored cross-play package
@@ -85,7 +87,7 @@ export default {
       // A simulator-side crash otherwise stalls the run 10 minutes collecting diagnostics.
       extraArgs: ['-collect-test-diagnostics', 'never'],
       xcodegen: true,
-      derivedDataPath: dd('ui-iphone'),
+      buildGroup: 'ui',
       description: 'XCUITest on iPhone: home + world picker, settings, tutorials, pause, '
         + 'Wheel/Search/Chain play (real Search + Chain drags), completion card, '
         + 'definitions, endless play, relaunch persistence',
@@ -99,7 +101,7 @@ export default {
       // A simulator-side crash otherwise stalls the run 10 minutes collecting diagnostics.
       extraArgs: ['-collect-test-diagnostics', 'never'],
       xcodegen: true,
-      derivedDataPath: dd('ui-ipad'),
+      buildGroup: 'ui',
       description: 'XCUITest on iPad (the same binary the Mac runs as Designed for iPad): '
         + 'the iPhone flows plus landscape layout',
       tags: ['regression', 'ui'],

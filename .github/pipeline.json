@@ -1,0 +1,33 @@
+{
+  "app": "Kern",
+  "xcodegen": true,
+  "siblings": [
+    { "repo": "blaineam/Tether", "ref": "aed5599feb1ecf245f0068e6895514286bcea0d4", "path": "Tether" },
+    { "repo": "blaineam/ark", "ref": "8c3a9e041f8a1995e2ce4170df8eb086270ab933", "path": "_shared/MillerSuite", "from": "MillerSuite" }
+  ],
+  "simulators": [
+    { "os": "iOS", "type": "com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro", "name": "Kern UI iPhone 17 Pro" },
+    { "os": "iOS", "type": "com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB", "name": "Kern UI iPad Pro 13-inch (M5)" }
+  ],
+  "builds": { "app": { "suite": "ios" }, "ui": { "suite": "ui-iphone" } },
+  "lint": [
+    { "name": "strings", "suites": ["l10n"], "on": "linux", "timeout": 10 },
+    { "name": "words", "suites": ["content-tools"], "on": "linux", "timeout": 10 }
+  ],
+  "unit": [
+    { "name": "engine", "suites": ["core", "core-coverage"], "timeout": 45 },
+    { "name": "app", "suites": ["ios"], "build": "app" }
+  ],
+  "qa": [{ "name": "purchases", "suites": ["lifetime"], "build": "app" }],
+  "e2e": [
+    { "name": "iphone", "suites": ["ui-iphone"], "build": "ui" },
+    { "name": "ipad", "suites": ["ui-ipad"], "build": "ui" }
+  ],
+  "cross-device": "not yet: a race between two devices comes with the shared multi-device test. Its rules are in the unit stage",
+  "changes": [
+    { "paths": ["*.md", "LICENSE", "docs/**", "screenshots/**", "appstore-creative/**", "AppStore/**", ".local-ci.conf", ".local-screenshots.conf", "knox.config.mjs", ".github/workflows/semgrep.yml"], "jobs": [] },
+    { "paths": ["KernUITests/**"], "jobs": ["e2e/*"] },
+    { "paths": ["KernTests/**"], "jobs": ["unit/app", "qa/purchases"] },
+    { "paths": ["KernCore/Tests/**", "scripts/coverage-check.sh"], "jobs": ["unit/engine"] }
+  ]
+}
