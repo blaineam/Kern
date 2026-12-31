@@ -233,6 +233,8 @@ struct RootView: View {
                 packRequest = WorldPacksRequest()
             }
         }
+        // Without this the toolbar's glass clips the gem's tile and washes the gem out in most themes.
+        .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 showSettings = true
