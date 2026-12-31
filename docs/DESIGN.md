@@ -23,7 +23,7 @@ Kern promises letter-level care, and every type nerd smirks on sight.
 
 1. **Privacy** — zero data collection, fully offline, no third-party SDKs. Nutrition label:
    Data Not Collected. Network touchpoints: Game Center (system-managed) and the opt-in
-   *Play with friends* relay (see README; forwards a chosen display name and scores between
+   *Play with friends* relay (see [How Kern works](HOW-IT-WORKS.md); forwards a chosen display name and scores between
    players in one lobby, stores nothing).
 2. **Fairness** — one normalized score system; no theme, level, or mode choice can buy points.
 3. **Immersion** — themes are *worlds*, not palettes, and the world plays back.
