@@ -147,6 +147,9 @@ final class WorldPackStore {
     /// Bought Kern while it had a price, so every world is theirs.
     var isPaidBuyer: Bool { grandfathered }
 
+    /// Paid for something: a pack, a plan, or the app when it was paid. The free pick alone does not count.
+    var ownsSomething: Bool { everythingUnlocked || !purchased.isEmpty }
+
     // MARK: Lifecycle
 
     func start() {
@@ -164,11 +167,17 @@ final class WorldPackStore {
         #if DEBUG
         if Self.hermeticUnlocked { return }
         #endif
+        // Prices are asked for at once: Apple's install record may not hold them back.
+        async let found: Void = loadMissingPrices()
         // Once verified, a paid buyer stays one: an offline, failed or
         // TestFlight answer must never lock their worlds again.
         let isPaidBuyer = WorldAccess.isGrandfathered(await source.originalInstall())
         let ids = await source.purchasedProductIDs()
         setPurchased(Set(ids.compactMap(WorldPack.pack(forProductID:))), grandfathered: grandfathered || isPaidBuyer)
+        await found
+    }
+
+    private func loadMissingPrices() async {
         if prices.isEmpty { prices = await source.prices() }
     }
 

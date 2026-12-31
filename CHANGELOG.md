@@ -5,6 +5,8 @@ All notable changes to Kern are documented here.
 ## [1.3.0]
 
 ### Changed
+- **Packs and plans is one tap from the main screen.** Once you own something it becomes a small quiet icon in the same place.
+- **The plans screen no longer waits forever** when the App Store does not answer: after a moment it says so and offers **Try again**, Restore stays usable, and prices are asked for before anything else.
 - **A new screen for packs and plans**, drawn with the game's own pictures: the packs, the free pick, and Player Won or Ultimate with the price, terms, Restore and legal links always in view. The plans are offered by themselves after the first solved board, never over a result.
 - **Kern is free to download.** Everyone who bought it, on any version, has every world unlocked automatically. The packs and Player Won stay optional; new players still pick one pack free. (Builds 1.2.0 to 1.2.3 had locked packs for people who had paid for the app after 1.2.0; they get everything too.)
 - A verified buyer is never locked again by an offline, failed or TestFlight answer from the App Store.

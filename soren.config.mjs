@@ -38,6 +38,8 @@ export default {
       extraArgs: ['-only-testing:KernUITests/WorldPackUITests', '-collect-test-diagnostics', 'never'],
       description: 'Paywall on iPad',
     },
+    // The shared plans package has no run of its own, so it is tested here.
+    'suite-package': { type: 'cmd', cmd: 'swift', args: ['test'], cwd: '../_shared/MillerSuite', description: 'MillerSuite package tests' },
     'wave-upgrade': { type: 'cmd', cmd: 'scripts/upgrade-check.sh', description: 'Opens over the data of the build before this change' },
     // Store screenshots through Hank (iPhone, English): Hank boots/queues the simulator, pins the status bar, and rejects
     // leaked status bars, unsettled frames and blank frames. Any failed frame fails the suite.

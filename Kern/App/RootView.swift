@@ -228,6 +228,11 @@ struct RootView: View {
 
     @ToolbarContentBuilder
     private var settingsToolbar: some ToolbarContent {
+        ToolbarItem(placement: .topBarLeading) {
+            SuitePlansButton(owned: packs.ownsSomething, colors: [world.tileFace], onColor: world.tileInk) {
+                packRequest = WorldPacksRequest()
+            }
+        }
         ToolbarItem(placement: .topBarTrailing) {
             Button {
                 showSettings = true
