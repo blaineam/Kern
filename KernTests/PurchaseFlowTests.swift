@@ -3,6 +3,19 @@ import StoreKit
 import StoreKitTest
 @testable import Kern
 
+/// The real StoreKit source, except for the one call a simulator with no Apple Account can't finish: `AppStore.sync()`
+/// waits there for a sign-in that never comes. That restore asks for it is still checked.
+private struct NoAccountSource: WorldPackEntitlementSource {
+    final class Asked: @unchecked Sendable { var sync = false }
+    let real = StoreKitWorldPackSource()
+    let asked = Asked()
+    func originalInstall() async -> OriginalInstall? { await real.originalInstall() }
+    func purchasedProductIDs() async -> Set<String> { await real.purchasedProductIDs() }
+    func prices() async -> [WorldPack: String] { await real.prices() }
+    func purchase(_ pack: WorldPack) async throws -> Bool { try await real.purchase(pack) }
+    func sync() async { asked.sync = true }
+}
+
 /// Every purchase the paywall sells, made for real against Kern.storekit: each pack through the app's own store
 /// (buy, unlock, then restore on a fresh install), and each plan as a StoreKit entitlement. What a plan unlocks needs
 /// an Apple-signed receipt, so that is covered by the entitlement tests with a test trust, not here.
@@ -36,19 +49,23 @@ final class PurchaseFlowTests: XCTestCase {
     func testEveryPackBuysUnlocksAndRestores() async throws {
         let session = try session()
         defer { session.clearTransactions() }
-        let make = { WorldPackStore(source: StoreKitWorldPackSource(),
+        let source = NoAccountSource()
+        let make = { WorldPackStore(source: source,
                                     claim: FreePackClaim(backends: [InMemoryClaimBackend()]), defaults: self.scratch()) }
         let store = make()
         XCTAssertEqual(WorldPack.allCases.count, 5)
         for pack in WorldPack.allCases {
             let before = store.ownedPacks.contains(pack)
             XCTAssertFalse(before, "\(pack.rawValue) starts locked")
+            print("paywall step: buying \(pack)")
             await store.buy(pack)
             XCTAssertNil(store.message)
             XCTAssertTrue(store.ownedPacks.contains(pack), "\(pack.rawValue) unlocks when bought")
         }
         let reinstalled = make()
+        print("paywall step: restoring")
         await reinstalled.restore()
+        XCTAssertTrue(source.asked.sync, "restore asks Apple")
         XCTAssertEqual(reinstalled.ownedPacks, Set(WorldPack.allCases), "every pack comes back")
     }
 
