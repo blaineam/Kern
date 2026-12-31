@@ -1,5 +1,7 @@
 name: Kern
 options:
+  preGenCommand: |
+    if [ -n "${GITHUB_ACTIONS:-}" ] && [ ! -f Kern/Resources/miller-suite-registry.json ]; then echo '{"games":["com.blainemiller.Kern"],"utilities":[]}' > Kern/Resources/miller-suite-registry.json; fi
   bundleIdPrefix: com.blainemiller
   deploymentTarget:
     iOS: "26.0"
