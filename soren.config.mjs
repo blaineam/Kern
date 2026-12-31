@@ -64,6 +64,16 @@ export default {
       description: 'Ultimate Lifetime card + offer-code plumbing (LifetimeUnlockTests)',
       tags: ['regression'],
     },
+    // Run before ios: a new simulator's first StoreKit test process cannot buy. Its own build folder, so the unit
+    // suite's coverage report is not changed by it.
+    'storekit-prime': {
+      type: 'xcodebuild-test', project: 'Kern.xcodeproj', scheme: 'Kern',
+      destination: `platform=iOS Simulator,name=iPhone 17 Pro,OS=${process.env.GITHUB_ACTIONS ? 'latest' : '27.0'}`, xcodegen: true,
+      derivedDataPath: `${process.env.HOME}/Library/Developer/Xcode/DerivedData/soren-kern-prime`,
+      extraArgs: ['-only-testing:KernTests/StoreKitPrimeTests', '-collect-test-diagnostics', 'never'],
+      description: 'Opens the local StoreKit store once on a new simulator',
+    },
+
     ios: {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'Kern',
