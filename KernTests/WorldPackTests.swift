@@ -64,6 +64,15 @@ import Testing
         for version in ["1.0.0", "1.1.4", "1.2.3"] { #expect(paid(version), "\(version)") }
     }
 
+    @Test func aPurchaseBeforeTheFreePriceCountsWhateverTheBuild() {
+        func bought(_ date: Date, production: Bool = true) -> Bool {
+            WorldAccess.isGrandfathered(OriginalInstall(version: "9999", isProduction: production, date: date))
+        }
+        #expect(bought(WorldAccess.freeSince.addingTimeInterval(-1)))
+        #expect(!bought(WorldAccess.freeSince))
+        #expect(!bought(Date(timeIntervalSince1970: 0), production: false), "TestFlight and App Review see the pack store")
+    }
+
     @Test func sandboxAndUnreadableAnswersNeverUnlock() {
         #expect(!paid("1.0", production: false), "TestFlight and App Review report 1.0")
         #expect(!paid("5", production: false))

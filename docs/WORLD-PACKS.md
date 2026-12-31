@@ -36,7 +36,7 @@ UI tests run hermetic and unlocked (no App Store); `-KernUITestFree 1` shows the
 
 ## Release checklist (owner-gated, not done)
 
-1. Cutoff: `WorldAccess.firstFreeBuild` is 51, the first build after 1.2.3 (50). Builds sold at $4.99: 18, 34, 35 (1.0.0-1.1.1), 1, 2, 3 (1.1.2-1.1.4), 46, 48, 49, 50 (1.2.0-1.2.3). If anything else ships while the app is still paid, raise the cutoff and the check in `ci_scripts/ci_pre_xcodebuild.sh`.
+1. Cutoff (decided by `SuiteGrandfather` in MillerSuite: first build or purchase date, `WorldAccess.freeSince`, which is never later than the day the price goes to free): `WorldAccess.firstFreeBuild` is 51, the first build after 1.2.3 (50). Builds sold at $4.99: 18, 34, 35 (1.0.0-1.1.1), 1, 2, 3 (1.1.2-1.1.4), 46, 48, 49, 50 (1.2.0-1.2.3). If anything else ships while the app is still paid, raise the cutoff and the check in `ci_scripts/ci_pre_xcodebuild.sh`.
 2. Capabilities on the App ID: iCloud (CloudKit container `iCloud.com.blainemiller.suite`, and key-value storage) and the keychain group `com.blainemiller.suite`.
 3. Xcode Cloud must resolve the local packages `../_shared/MillerSuite` and `../Tether/swift/TetherKit` (they live outside this repo).
 4. Done 2026-12-12 with `scripts/asc-packs.mjs` (five packs at $1.99, Player Won and Ultimate subscriptions, review screenshot, notes, localizations; the review screenshot comes from `KERN_SCENE_SET=review Tools/capture_screenshots_hank.sh`). Still to do: store copy labels paid features (guideline 2.3.2).

@@ -17,6 +17,7 @@
 
 import Foundation
 import KernCore
+import MillerSuite
 
 enum WorldPack: String, CaseIterable, Identifiable, Sendable, Codable {
     case openAir = "openair"
@@ -73,6 +74,7 @@ enum WorldPack: String, CaseIterable, Identifiable, Sendable, Codable {
 struct OriginalInstall: Sendable, Equatable {
     var version: String
     var isProduction: Bool
+    var date: Date? = nil
 }
 
 enum WorldAccess {
@@ -88,25 +90,23 @@ enum WorldAccess {
     /// The same cutoff as a marketing version, for a first download on a Mac.
     static let firstFreeVersion = "1.3.0"
 
+    /// A purchase before this moment counts too, whatever version it records. Never later than the moment the
+    /// download became free.
+    static let freeSince = Date(timeIntervalSince1970: 1_798_675_200) // 2026-12-31 00:00 UTC
+
+    static let cutoff = SuiteGrandfather.Cutoff(firstFreeBuild: firstFreeBuild, firstFreeMacVersion: firstFreeVersion, freeSince: freeSince)
+
     /// Free forever: one calm, one warm, one green, so each mode has a home.
     static let freeWorlds: [WorldID] = [.ocean, .sunset, .forest]
 
     static func isFree(_ world: WorldID) -> Bool { freeWorlds.contains(world) }
 
-    /// `originalAppVersion` is the CFBundleVersion of the first download on
-    /// iOS and the CFBundleShortVersionString on macOS (this iPad app can be
-    /// bought on a Mac), so a dotted value is read as a version and a bare
-    /// number as a build. Sandbox, TestFlight and App Review report the
-    /// placeholder "1.0", so only a production answer counts. Unknown or
-    /// unparsable means not grandfathered.
+    /// Whether this download was paid for: by its first build (a Mac purchase records the marketing version) or by
+    /// its purchase date. Sandbox, TestFlight and App Review never count, so they see the pack store.
     static func isGrandfathered(_ install: OriginalInstall?) -> Bool {
-        guard let install, install.isProduction else { return false }
-        let raw = install.version.trimmingCharacters(in: .whitespaces)
-        let parts = raw.split(separator: ".", omittingEmptySubsequences: false).map { Int($0) }
-        guard parts.allSatisfy({ $0 != nil }) else { return false }
-        let numbers = parts.compactMap { $0 }
-        if numbers.count == 1 { return numbers[0] < firstFreeBuild }
-        return numbers.lexicographicallyPrecedes(firstFreeVersion.split(separator: ".").compactMap { Int($0) })
+        guard let install else { return false }
+        return SuiteGrandfather.isGrandfathered(originalAppVersion: install.version, originalPurchaseDate: install.date,
+                                                environment: install.isProduction ? .production : .sandbox, cutoff: cutoff)
     }
 
     /// `everything`: grandfathered, or covered by Player Won. `packs`: bought or claimed.

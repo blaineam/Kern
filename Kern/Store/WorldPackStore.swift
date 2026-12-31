@@ -29,7 +29,8 @@ protocol WorldPackEntitlementSource: Sendable {
 struct StoreKitWorldPackSource: WorldPackEntitlementSource {
     func originalInstall() async -> OriginalInstall? {
         guard case .verified(let tx)? = try? await AppTransaction.shared else { return nil }
-        return OriginalInstall(version: tx.originalAppVersion, isProduction: tx.environment == .production)
+        return OriginalInstall(version: tx.originalAppVersion, isProduction: tx.environment == .production,
+                               date: tx.originalPurchaseDate)
     }
 
     func purchasedProductIDs() async -> Set<String> {
