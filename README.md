@@ -1,93 +1,66 @@
-# Kern
+<p align="center">
+  <a href="https://wemiller.com/apps/kern/"><img src="docs/readme/icon.png" width="128" height="128" alt="Kern's app icon"></a>
+</p>
 
-**A word game about handling letters with care.** Three modes — Wheel, Search, Chain — share
-one par-normalized daily leaderboard, inside living worlds that react to the words you find.
+<h1 align="center">Kern</h1>
 
-*Kerning* is the typographer's craft of tightening the space between letter pairs until a word
-sits right; done badly, "kerning" reads as "keming". This game is the joke, taken seriously.
+<p align="center"><b>Handle letters with care.</b></p>
 
-## Shape
+<p align="center">
+  <a href="https://apps.apple.com/app/id6806896106"><img src="docs/readme/app-store.png" height="44" alt="Get Kern on the App Store"></a>&nbsp;
+  <a href="https://wemiller.com/apps/kern/"><img src="docs/readme/website.png" height="44" alt="See more on the website"></a>
+</p>
 
-- `KernCore/` — pure-Swift engine (SPM): DAWG dictionary (119k words, 362 KB — every one of
-  them defined by the dictionary on the player's device), seeded daily generation, per-mode
-  solvers, par + fairness scoring, the play clock, worlds & resonance content. `swift test`
-  runs 61 tests on macOS; `scripts/coverage-check.sh` ratchets ≥85% line coverage. The
-  `kern-variety` target measures how repetitive generated boards are — length mix, most-repeated
-  words, and what a twenty-board sitting feels like (`swift run --package-path KernCore
-  kern-variety`; `--pin` reprints the boards the determinism test pins).
-- `Kern/` — SwiftUI app: worlds (8 evergreen + 10 seasonal, calendar-automatic), gameplay,
-  Game Center, generated music, MillerKit about/rating, and `Kern/Friends/` — cross-play
-  races ("Play with friends") over TetherKit (`../Tether/swift/TetherKit`, local SPM path;
-  see below).
-- `KernUITests/` — XCUITest suite (scheme `KernUI`, Soren suites `ui-iphone` / `ui-ipad`). The
-  app runs in a DEBUG-only `-UITestMode` (`Kern/App/UITestMode.swift`, compiled out of Release):
-  wiped and seeded defaults, daily boards pinned to `-UITestDay`, Game Center stubbed, still
-  scenery, and a submit field for Wheel/Chain words. The tests compute the same boards with
-  KernCore, so they know every word. Each suite runs on its own simulator (`Kern UI …`, see
-  `soren.config.mjs` for the one-time `simctl create`).
-- `Tools/` — dictionary compiler (`build_dictionary.py`), commonness gate (`build_common.py`),
-  device-dictionary audit (`dictionary_audit.swift` — decides what the game may accept at all;
-  see `Resources/Dictionary/PROVENANCE.txt`), resonance validator, icon generator, screenshot
-  capture (`capture_screenshots.sh` — dedicated simulators, simulator language set per locale,
-  `CAP_LOCALES=big8` captures every scene in every listing language).
-- Design: [docs/DESIGN.md](docs/DESIGN.md).
+<p align="center">
+  <img src="docs/readme/hero.webp" width="100%" alt="Four Kern screens on an iPhone: the home screen in the Ocean world, the letter wheel at sunset, a word search in the forest, and a Chain grid in the library">
+</p>
 
-## Build
+Put an r and an n too close together and they turn into an m. That's how "kerning" becomes "keming", and why some people can't look at a restaurant menu in peace. Kerning is the craft of getting that gap exactly right. Kern is a word game that takes the joke completely seriously.
 
-```
+There are three ways to play, one fair score, and a small world around every puzzle that listens to what you spell.
+
+## Read the fine print
+
+- **Three games in one.** Swipe around a letter wheel to fill a tiny crossword, hunt for hidden words, or drag through a grid and build your own.
+- **The Daily Kern.** Everyone on Earth gets the same boards each day. Compare notes on Game Center, or keep going with endless free play.
+- **A fair fight.** Every puzzle knows what a good score looks like on that exact board, so no game and no setting has an advantage.
+- **Worlds that answer back.** Spell CORAL in the Ocean and the sea notices. There are eighteen worlds, and ten of them only turn up in their season.
+- **Races by link.** Send a link or a QR code, and friends race you on the same puzzle from an iPhone or a phone's browser.
+- **Fine on a plane.** Puzzles, music and even definitions work offline. Only races and Game Center need a connection.
+
+The puzzles are in English. The menus and tutorials speak nine languages.
+
+## Get it
+
+[Kern is on the App Store](https://apps.apple.com/app/id6806896106) for iPhone and iPad, with iOS or iPadOS 26 or later.
+
+You buy it once. Every mode, puzzle and leaderboard is included, along with the Ocean, Sunset and Forest worlds. The other fifteen worlds come in five optional packs, and you get to pick one of those for free. A Player Won subscription, also optional, opens every pack while you're subscribed. If you bought Kern before the packs existed, you keep every world. No ads and no accounts.
+
+## Build it yourself
+
+You need a Mac with a current version of Xcode, and [XcodeGen](https://github.com/yonaskolb/XcodeGen) to make the project file. Two more open-source projects sit next to Kern, one of them in a folder called `_shared`:
+
+```sh
+mkdir typecase && cd typecase
+git clone https://github.com/blaineam/Tether.git
+git clone https://github.com/blaineam/ark.git _shared
+git clone https://github.com/blaineam/Kern.git
+cd Kern
 brew install xcodegen
 xcodegen generate
 open Kern.xcodeproj
 ```
 
-Building inside iCloud-synced Documents? Keep DerivedData outside the tree (the strip-xattrs
-build phase handles the rest).
+Choose your own team under Signing, then press Run. [How Kern works](docs/HOW-IT-WORKS.md) covers the dictionary, the races and the house rules, and the [design notes](docs/DESIGN.md) explain why everything is the way it is.
 
-## Rules of the house
+## Mind the gap, and lend a hand
 
-- Zero data collection, offline by default; Game Center is a mirror, never the source of
-  truth. The one other network surface is **Play with friends**: it only connects when you
-  host or join a lobby, through the open-source Tether relay (a free Cloudflare Worker that
-  stores and logs nothing; it forwards a display name and word-count/score numbers between
-  players in the room). Everything else works without it.
-- Fairness is law: nothing cosmetic — worlds, seasons, reactions — may touch scoring.
-- The clock only runs while you are playing. Losing focus and pausing both stop it, the pause
-  screen hides the board so a stopped clock buys nothing, and no pattern of pauses can score
-  what continuous play could not.
-- Every word the game accepts is a word the player can look up. Rarity is fine; a word with
-  no dictionary entry is not, however legal it is in Scrabble.
-- The puzzles are English: every board comes from an English word list and only English words
-  are accepted. The interface (`Kern/Resources/Localizable.xcstrings`) ships in nine languages,
-  and the store listings say so rather than implying localized word lists.
-- State never signals by color alone (colorblind-safe by construction).
-- $4.99 flat. No IAP, no ads, no subscriptions.
-
-## World packs
-
-Three worlds free, fifteen in five optional $1.99 packs, one free pick, Player Won unlocks all; see [docs/WORLD-PACKS.md](docs/WORLD-PACKS.md).
-
-## Play with friends (cross-play)
-
-Host a lobby, share the link or QR, and everyone — iPhone, or any phone's browser, Android
-included — races the SAME puzzle (mode + world + seed picked by the host; a fresh puzzle or
-today's daily) with a live scoreboard of par-normalized scores. Free play only: a race never
-touches the daily leaderboard, streaks or achievements.
-
-- Wire format (shared with `Tether/web/public/kern/net.js`, documented in
-  `Tether/swift/INTEGRATION.md`): `kn-start {round, mode, world, seed:"<u64>", daily}` from the
-  host, `kn-prog {round, pts, n, done, ms}` from everyone. Each client scores
-  `Scoring.score(pts, parPoints, parWords, ms/1000)` itself, so scoreboards agree.
-- `Kern/Friends/`: `RaceMessage` (codec), `RaceSupport` (config, validation, standings),
-  `RaceModel` (lobby + channel + session), `FriendsView` / `RaceViews` (UI). Tests:
-  `KernTests/FriendsTests.swift`.
-- Relay URL: Info.plist `KernTetherRelayURL` (debug builds also take `-KernRelayURL <url>`,
-  e.g. a local `wrangler dev --port 8799`).
-- Xcode Cloud cannot resolve the `../Tether` path dependency; publish/vendor TetherKit or
-  clone Tether in `ci_post_clone.sh` before cutting CI builds.
+Bugs, ideas and pull requests are all welcome. [Open an issue](https://github.com/blaineam/Kern/issues), or read [how to contribute](CONTRIBUTING.md) first. We keep things friendly here, and the [code of conduct](CODE_OF_CONDUCT.md) says how. For a security problem, please use **Report a vulnerability** on the Security tab.
 
 ## License
 
-Kern is free software under the [GNU AGPL, version 3 or later](LICENSE). Copyright (C) Blaine Miller.
-The name, icon and artwork are not part of that license: see [TRADEMARKS.md](TRADEMARKS.md).
-Third-party parts keep their own licenses: see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
-Outside contributions need the [contributor agreement](CLA.md).
+Kern's code is free software under the [GNU AGPL, version 3 or later](LICENSE). Read it, learn from it, change it and share it, as long as you pass the same freedoms on.
+
+The name, icon and artwork stay with Kern, and [TRADEMARKS.md](TRADEMARKS.md) explains what that means for a fork. Parts made by other people keep [their own licenses](THIRD-PARTY-NOTICES.md).
+
+<p align="center"><sub>Made by <a href="https://wemiller.com">Blaine Miller</a>, along with <a href="https://wemiller.com/apps/">a whole family of apps</a>.</sub></p>
