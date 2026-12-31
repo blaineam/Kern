@@ -65,7 +65,8 @@ def main():
             key = m.group(1)
             if "\\(" in key or not re.search(r"[A-Za-z]", key):
                 continue
-            if key not in strings:
+            # The literal is read from source, where a line break is written \n; the catalog holds the break itself.
+            if key.replace("\\n", "\n") not in strings:
                 rel = os.path.relpath(path, ROOT)
                 problems.append(f"not in catalog ({rel}): {key!r}")
 
