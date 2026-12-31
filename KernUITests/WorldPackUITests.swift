@@ -47,6 +47,20 @@ final class WorldPackUITests: KernUITestCase {
         XCTAssertTrue(button("home.world.forest").isSelected, "the free pick of world must stay put")
     }
 
+    func testEveryWorldIsTheFirstCardAndCanBeChosen() {
+        launch(extra: ["-KernUITestFree", "1"])
+        button("home.world.desert").tap()
+        let tile = element("SuiteOffer.com.blainemiller.Kern.allworlds")
+        XCTAssertTrue(tile.waitForExistence(timeout: 10), "the one-time unlock is in the buy panel")
+        XCTAssertTrue(tile.label.contains("5.99"), tile.label)
+        XCTAssertFalse(tile.isSelected, "the pack behind the tapped world is selected first")
+        tile.tap()
+        XCTAssertTrue(tile.isSelected)
+        XCTAssertFalse(element("SuiteShowcaseFreePick").exists, "the free pick is for a pack")
+        XCTAssertTrue(element("SuiteRenewalLine").exists, "the terms stay beside the button")
+        button("SuiteShowcaseClose").tap()
+    }
+
     func testTheFreePickUnlocksOnePackAndTheWorldsInIt() {
         launch(extra: ["-KernUITestFree", "1"])
         // A locked world opens the sheet (the capsule can sit off screen in the picker row).

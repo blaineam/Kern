@@ -16,6 +16,7 @@ SCENES = [
 # KERN_SCENE_SET=review selects them instead of the six store scenes.
 REVIEW_SCENES = [
     ("packs-sheet", "-KernLaunchRoute packs -KernWorld ocean"),
+    ("packs-everyworld", "-KernLaunchRoute packs -KernWorld ocean -PaywallFocus com.blainemiller.Kern.allworlds"),
     ("packs-study", "-KernLaunchRoute packs -KernWorld ocean -PaywallFocus com.blainemiller.Kern.pack.study"),
     ("packs-playerwon", "-KernLaunchRoute packs -KernWorld ocean -PaywallFocus com.blainemiller.Kern.suite.playerwon.yearly"),
 ]

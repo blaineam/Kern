@@ -78,6 +78,21 @@
       "type" : "NonConsumable"
     },
     {
+      "displayPrice" : "5.99",
+      "familyShareable" : true,
+      "internalID" : "KERN_EVERY_WORLD",
+      "localizations" : [
+        {
+          "description" : "Every world, now and later. One payment.",
+          "displayName" : "Every World",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.blainemiller.Kern.allworlds",
+      "referenceName" : "Every World",
+      "type" : "NonConsumable"
+    },
+    {
       "displayPrice" : "499.99",
       "familyShareable" : false,
       "internalID" : "KERN_SUITE_ULTIMATE_LIFETIME",

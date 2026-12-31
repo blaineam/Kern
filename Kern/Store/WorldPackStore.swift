@@ -3,8 +3,8 @@
 //  Kern
 //
 //  Which worlds this player may use: the free three, packs they bought, the
-//  one pack they claimed free, everything for paid-upfront buyers, and
-//  everything while Player Won is active. Only the starter of a multiplayer
+//  one pack they claimed free, everything for paid-upfront buyers and for
+//  owners of Every World, and everything while Player Won is active. Only the starter of a multiplayer
 //  game is ever checked; an invited player joins and plays free.
 //
 
@@ -20,9 +20,9 @@ protocol WorldPackEntitlementSource: Sendable {
     func originalInstall() async -> OriginalInstall?
     /// Product ids with a verified, unrevoked purchase.
     func purchasedProductIDs() async -> Set<String>
-    /// Localised prices by pack.
-    func prices() async -> [WorldPack: String]
-    func purchase(_ pack: WorldPack) async throws -> Bool
+    /// Localised prices by product id, for `WorldAccess.ownProductIDs`.
+    func prices() async -> [String: String]
+    func purchase(_ productID: String) async throws -> Bool
     func sync() async
 }
 
@@ -41,15 +41,13 @@ struct StoreKitWorldPackSource: WorldPackEntitlementSource {
         return ids
     }
 
-    func prices() async -> [WorldPack: String] {
-        let products = (try? await Product.products(for: WorldPack.allCases.map(\.productID))) ?? []
-        var out: [WorldPack: String] = [:]
-        for p in products { if let pack = WorldPack.pack(forProductID: p.id) { out[pack] = p.displayPrice } }
-        return out
+    func prices() async -> [String: String] {
+        let products = (try? await Product.products(for: WorldAccess.ownProductIDs)) ?? []
+        return Dictionary(products.map { ($0.id, $0.displayPrice) }, uniquingKeysWith: { first, _ in first })
     }
 
-    func purchase(_ pack: WorldPack) async throws -> Bool {
-        guard let product = try await Product.products(for: [pack.productID]).first else { return false }
+    func purchase(_ productID: String) async throws -> Bool {
+        guard let product = try await Product.products(for: [productID]).first else { return false }
         switch try await product.purchase() {
         case .success(let result):
             if case .verified(let tx) = result { await tx.finish(); return true }
@@ -73,9 +71,12 @@ final class WorldPackStore {
     private(set) var ownedPacks: Set<WorldPack>
     /// The one free pack, once chosen.
     private(set) var claimedPack: WorldPack?
-    /// Grandfathered, or covered by a bundle (Player Won).
+    /// Every World was bought: every pack, and any world added later.
+    private(set) var ownsEveryWorld: Bool
+    /// Grandfathered, an owner of Every World, or covered by a bundle (Player Won).
     private(set) var everythingUnlocked: Bool
-    private(set) var prices: [WorldPack: String] = [:]
+    /// Localised prices by product id.
+    private(set) var prices: [String: String] = [:]
     private(set) var isWorking = false
     var message: String?
 
@@ -90,6 +91,7 @@ final class WorldPackStore {
     @ObservationIgnored private let claimStore: FreePackClaim
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private static let purchasedKey = "kern.packs.purchased"
+    @ObservationIgnored private static let everyWorldKey = "kern.everyworld.purchased"
     @ObservationIgnored private static let grandfatheredKey = "kern.packs.grandfathered"
     @ObservationIgnored private var updates: Task<Void, Never>?
 
@@ -107,7 +109,8 @@ final class WorldPackStore {
         let claimed = claim.current()
         self.claimedPack = claimed
         self.ownedPacks = cached.union(claimed.map { [$0] } ?? [])
-        self.everythingUnlocked = defaults.bool(forKey: Self.grandfatheredKey)
+        self.ownsEveryWorld = defaults.bool(forKey: Self.everyWorldKey)
+        self.everythingUnlocked = defaults.bool(forKey: Self.grandfatheredKey) || defaults.bool(forKey: Self.everyWorldKey)
         #if DEBUG
         if Self.hermeticUnlocked { grandfathered = true; everythingUnlocked = true }
         #endif
@@ -147,7 +150,10 @@ final class WorldPackStore {
     /// Bought Kern while it had a price, so every world is theirs.
     var isPaidBuyer: Bool { grandfathered }
 
-    /// Paid for something: a pack, a plan, or the app when it was paid. The free pick alone does not count.
+    /// Each pack is already theirs, one by one, so Every World would open nothing today and the screen leaves it out.
+    var hasEveryPackSeparately: Bool { !everythingUnlocked && WorldPack.allCases.allSatisfy(ownedPacks.contains) }
+
+    /// Paid for something: a pack, Every World, a plan, or the app when it was paid. The free pick alone does not count.
     var ownsSomething: Bool { everythingUnlocked || !purchased.isEmpty }
 
     // MARK: Lifecycle
@@ -173,7 +179,8 @@ final class WorldPackStore {
         // TestFlight answer must never lock their worlds again.
         let isPaidBuyer = WorldAccess.isGrandfathered(await source.originalInstall())
         let ids = await source.purchasedProductIDs()
-        setPurchased(Set(ids.compactMap(WorldPack.pack(forProductID:))), grandfathered: grandfathered || isPaidBuyer)
+        setPurchased(Set(ids.compactMap(WorldPack.pack(forProductID:))), everyWorld: ids.contains(WorldAccess.everyWorldProductID),
+                     grandfathered: grandfathered || isPaidBuyer)
         await found
     }
 
@@ -182,12 +189,23 @@ final class WorldPackStore {
     }
 
     func buy(_ pack: WorldPack) async {
+        guard await purchase(pack.productID) else { return }
+        setPurchased(purchased.union([pack]), everyWorld: ownsEveryWorld, grandfathered: grandfathered)
+    }
+
+    func buyEveryWorld() async {
+        guard await purchase(WorldAccess.everyWorldProductID) else { return }
+        setPurchased(purchased, everyWorld: true, grandfathered: grandfathered)
+    }
+
+    private func purchase(_ productID: String) async -> Bool {
         isWorking = true
         defer { isWorking = false }
         do {
-            if try await source.purchase(pack) { setPurchased(purchased.union([pack]), grandfathered: grandfathered) }
+            return try await source.purchase(productID)
         } catch {
             message = error.localizedDescription
+            return false
         }
     }
 
@@ -196,7 +214,7 @@ final class WorldPackStore {
         defer { isWorking = false }
         await source.sync()
         await refresh()
-        if purchased.isEmpty && !grandfathered {
+        if purchased.isEmpty && !ownsEveryWorld && !grandfathered {
             message = String(localized: "No earlier purchase was found for this Apple Account.")
         }
     }
@@ -221,10 +239,12 @@ final class WorldPackStore {
 
     // MARK: Private
 
-    private func setPurchased(_ packs: Set<WorldPack>, grandfathered value: Bool) {
+    private func setPurchased(_ packs: Set<WorldPack>, everyWorld: Bool, grandfathered value: Bool) {
         purchased = packs
+        ownsEveryWorld = everyWorld
         grandfathered = value
         defaults.set(packs.map(\.rawValue).sorted(), forKey: Self.purchasedKey)
+        defaults.set(everyWorld, forKey: Self.everyWorldKey)
         defaults.set(value, forKey: Self.grandfatheredKey)
         applyOwned()
     }
@@ -235,6 +255,6 @@ final class WorldPackStore {
     }
 
     private func applyBundles() {
-        everythingUnlocked = grandfathered || bundles.contains { $0.isActive }
+        everythingUnlocked = grandfathered || ownsEveryWorld || bundles.contains { $0.isActive }
     }
 }

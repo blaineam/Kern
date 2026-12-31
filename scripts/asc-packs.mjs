@@ -1,6 +1,7 @@
 // Sets up Kern's in-app purchases in App Store Connect (idempotent, dry run by default).
-//   node scripts/asc-packs.mjs [--apply] --shot <review screenshot png>
-// Creates the five $1.99 world-pack non-consumables (names + localizations, availability, price, review
+//   node scripts/asc-packs.mjs [--apply] [--only allworlds] --shot <review screenshot png>
+// `--only allworlds` touches Every World and nothing else.
+// Creates Every World ($5.99) and the five $1.99 world-pack non-consumables (names + localizations, availability, price, review
 // note, review screenshot) and finishes the four Player Won / Ultimate subscriptions the suite script
 // created (localizations, review screenshot, 7-day free trial on yearly). Never prints keys.
 import { readFileSync } from 'node:fs';
@@ -28,6 +29,8 @@ const PACKS = [
   { slug: 'brightdays', name: 'Bright Days', worlds: 'spring, Easter, summer, Fourth of July' },
 ];
 const PRICE = '1.99';
+const onlyArg = process.argv.indexOf('--only');
+const ONLY = onlyArg > 0 ? process.argv[onlyArg + 1] : null;
 // ASC locale -> xcstrings locale
 const LOCALES = { 'en-US': 'en', 'de-DE': 'de', 'es-ES': 'es', 'fr-FR': 'fr', it: 'it', ja: 'ja', ko: 'ko', 'pt-BR': 'pt-BR', 'zh-Hans': 'zh-Hans' };
 const BLURB = {
@@ -49,6 +52,18 @@ const SUB_BLURB = {
 const REVIEW_NOTE = 'Optional world pack: scenery and music only. It never changes words, rules, scores or the daily board. '
   + 'Open World Packs from the home screen (the World Packs button) or by tapping a locked world, then Unlock. '
   + 'One pack of the player\'s choice is free to claim. Restore Purchases is on the same screen. '
+  + 'Optional; it helps fund features and OS/device fixes. One person maintains 24+ apps.';
+
+// Every World: one payment for all five packs and any world added later (owner, 2026-12-31). 45 characters at most.
+const ALL_BLURB = {
+  'en-US': 'Every world, now and later. One payment.', 'de-DE': 'Alle Welten, auch künftige. Einmal zahlen.', 'es-ES': 'Todos los mundos y los futuros. Un solo pago.',
+  'fr-FR': 'Tous les mondes, futurs compris. Un paiement.', it: 'Tutti i mondi, anche futuri. Un pagamento.', ja: '今後の追加分も含む全ワールド。お支払いは1回だけ。',
+  ko: '앞으로 나올 월드까지 모두. 한 번만 결제.', 'pt-BR': 'Todos os mundos e os futuros. Pague uma vez.', 'zh-Hans': '所有世界，含日后新增。一次付费。',
+};
+const ALL_REVIEW_NOTE = 'One-time purchase that unlocks every world in Kern: the fifteen worlds in the five packs, and any world added to Kern later. '
+  + 'It is for this app only and is not a subscription. Worlds are scenery and music only; they never change words, rules, scores or the daily board. '
+  + 'To find it: tap a locked world on the home screen (for example Desert), or the gem at the top left. Every World is the first card and the first choice in the panel. '
+  + 'Restore is on the same screen. Someone who already owns every pack is not offered it. '
   + 'Optional; it helps fund features and OS/device fixes. One person maintains 24+ apps.';
 
 const strings = JSON.parse(readFileSync(join(ROOT, 'Kern/Resources/Localizable.xcstrings'), 'utf8')).strings;
@@ -84,15 +99,21 @@ async function uploadShot(kind, ownerRel, ownerType, ownerId, existingPath) {
 
 const have = await listProducts(a, rec.id);
 
-// ---- the five packs
-for (const p of PACKS) {
-  const productId = `${BUNDLE}.pack.${p.slug}`;
+// ---- Every World, then the five packs
+const OWN = [
+  { slug: 'allworlds', productId: `${BUNDLE}.allworlds`, refName: 'Every World', name: 'Every World', price: '5.99', note: ALL_REVIEW_NOTE, blurb: ALL_BLURB },
+  ...PACKS.map((p) => ({ ...p, productId: `${BUNDLE}.pack.${p.slug}`, refName: `${p.name} World Pack`, price: PRICE, note: REVIEW_NOTE, blurb: BLURB })),
+].filter((p) => !ONLY || p.slug === ONLY);
+if (!OWN.length) throw new Error(`--only ${ONLY}: no such product`);
+for (const text of Object.values(ALL_BLURB)) if (text.length > 45) throw new Error(`description over 45 characters: ${text}`);
+for (const p of OWN) {
+  const productId = p.productId;
   let prod = have.find((h) => h.productId === productId);
   console.log(`\n${productId}: ${prod ? `exists [${prod.state}]` : 'to create'}`);
   if (!APPLY) continue;
   if (!prod) {
     const r = (await a.post('/v2/inAppPurchases', { data: { type: 'inAppPurchases',
-      attributes: { name: `${p.name} World Pack`, productId, inAppPurchaseType: 'NON_CONSUMABLE', reviewNote: REVIEW_NOTE, familySharable: false },
+      attributes: { name: p.refName, productId, inAppPurchaseType: 'NON_CONSUMABLE', reviewNote: p.note, familySharable: false },
       relationships: { app: { data: { type: 'apps', id: rec.id } } } } })).data;
     prod = { kind: 'iap', id: r.id, productId };
     console.log('  + created');
@@ -101,7 +122,7 @@ for (const p of PACKS) {
   for (const loc of Object.keys(LOCALES)) {
     if (locs.some((l) => l.attributes.locale === loc)) continue;
     await a.post('/v1/inAppPurchaseLocalizations', { data: { type: 'inAppPurchaseLocalizations',
-      attributes: { locale: loc, name: localizedName(p.name, loc).slice(0, 30), description: BLURB[loc].slice(0, 45) },
+      attributes: { locale: loc, name: localizedName(p.name, loc).slice(0, 30), description: p.blurb[loc].slice(0, 45) },
       relationships: { inAppPurchaseV2: { data: { type: 'inAppPurchases', id: prod.id } } } } });
   }
   try {
@@ -109,8 +130,8 @@ for (const p of PACKS) {
       relationships: { inAppPurchase: { data: { type: 'inAppPurchases', id: prod.id } },
         availableTerritories: { data: territories.map((id) => ({ type: 'territories', id })) } } } });
   } catch (e) { if (!/already|exist/i.test(e.message)) throw e; }
-  const pt = await findProductPoint(a, prod, 'USA', PRICE);
-  if (!pt) throw new Error(`no USA price point at $${PRICE}`);
+  const pt = await findProductPoint(a, prod, 'USA', p.price);
+  if (!pt) throw new Error(`no USA price point at $${p.price}`);
   try { await setProductPrice(a, prod, { territory: 'USA', pricePointId: pt.id }); console.log(`  priced $${pt.customerPrice} (proceeds $${pt.proceeds})`); }
   catch (e) { if (!/already|exist|409/i.test(e.message)) throw e; console.log('  = price already set'); }
   await uploadShot('inAppPurchaseAppStoreReviewScreenshots', 'inAppPurchaseV2', 'inAppPurchases', prod.id,
@@ -119,7 +140,7 @@ for (const p of PACKS) {
 
 // ---- subscriptions: finish metadata
 const TITLES = { playerwon: 'Player Won', ultimate: 'Ultimate' };
-for (const s of have.filter((h) => h.kind === 'sub')) {
+for (const s of have.filter((h) => h.kind === 'sub' && !ONLY)) {
   const m = s.productId.match(/\.suite\.(playerwon|ultimate)\.(monthly|yearly)$/);
   if (!m) continue;
   const [, tier, period] = m;

@@ -13,10 +13,10 @@ private struct NoAccountSource: WorldPackEntitlementSource {
     let asked = Asked()
     func originalInstall() async -> OriginalInstall? { nil }
     func purchasedProductIDs() async -> Set<String> { await real.purchasedProductIDs() }
-    func prices() async -> [WorldPack: String] { await real.prices() }
-    func purchase(_ pack: WorldPack) async throws -> Bool {
-        let bought = try await real.purchase(pack)
-        print("paywall step: bought \(pack.rawValue) \(bought)")
+    func prices() async -> [String: String] { await real.prices() }
+    func purchase(_ productID: String) async throws -> Bool {
+        let bought = try await real.purchase(productID)
+        print("paywall step: bought \(productID) \(bought)")
         return bought
     }
     func sync() async { asked.sync = true }
@@ -73,6 +73,28 @@ final class PurchaseFlowTests: XCTestCase {
         await reinstalled.restore()
         XCTAssertTrue(source.asked.sync, "restore asks Apple")
         XCTAssertEqual(reinstalled.ownedPacks, Set(WorldPack.allCases), "every pack comes back")
+    }
+
+    func testEveryWorldBuysUnlocksAndRestores() async throws {
+        let session = try session()
+        defer { session.clearTransactions() }
+        let source = NoAccountSource()
+        let make = { WorldPackStore(source: source,
+                                    claim: FreePackClaim(backends: [InMemoryClaimBackend()]), defaults: self.scratch()) }
+        let store = make()
+        let prices = await source.prices()
+        XCTAssertEqual(Set(prices.keys), Set(WorldAccess.ownProductIDs), "the unlock and every pack are in the StoreKit configuration")
+        XCTAssertFalse(store.isUnlocked(WorldPack.winter), "starts locked")
+        await store.buyEveryWorld()
+        XCTAssertNil(store.message)
+        XCTAssertTrue(store.ownsEveryWorld)
+        XCTAssertTrue(WorldPack.allCases.allSatisfy { store.isUnlocked($0) }, "one payment opens every pack")
+        let now = await owned()
+        XCTAssertEqual(now, [WorldAccess.everyWorldProductID])
+        let reinstalled = make()
+        await reinstalled.restore()
+        XCTAssertTrue(source.asked.sync, "restore asks Apple")
+        XCTAssertTrue(reinstalled.ownsEveryWorld && reinstalled.everythingUnlocked, "it comes back")
     }
 
     func testEveryPlanCanBeBought() async throws {

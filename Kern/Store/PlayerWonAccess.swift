@@ -187,7 +187,7 @@ enum PlansOffer {
     private static func makeCenter() -> SuiteOfferCenter {
         let center = SuiteOfferCenter(
             policy: SuiteOfferPolicy(appID: WorldAccess.bundleID, rules: SuiteOfferRules(daysOfUse: 1, wins: 1, repeats: [.init(days: 30, wins: 20), .init(days: 90, wins: 20)])),
-            productIDs: PlayerWonAccess.sellableProductIDs + WorldPack.allCases.map(\.productID),
+            productIDs: PlayerWonAccess.sellableProductIDs + WorldAccess.ownProductIDs,
             ownership: {
                 await WorldPackStore.shared.refresh()
                 await PlayerWonAccess.shared.refresh()

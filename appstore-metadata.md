@@ -35,7 +35,7 @@ One seeded puzzle per mode per day — the same boards for everyone on Earth, co
 
 Optional world packs:
 
-Ocean, Sunset and Forest are always free. The other worlds come in five themed packs — Open Air, The Study, Fall, Winter and Bright Days — each a one-time optional in-app purchase of $1.99 (price may vary by country), yours on every device. Everyone also picks one pack free. Worlds are scenery and music only: no mode, puzzle, score or leaderboard is ever locked, and anyone who bought Kern while it was a paid app has every world unlocked. In Play with friends only the host needs a world; guests join free.
+Ocean, Sunset and Forest are always free. The other worlds come in five themed packs — Open Air, The Study, Fall, Winter and Bright Days — each a one-time optional in-app purchase of $1.99 (price may vary by country), yours on every device. Everyone also picks one pack free. Every World is one purchase for all five packs and any world added later. Worlds are scenery and music only: no mode, puzzle, score or leaderboard is ever locked, and anyone who bought Kern while it was a paid app has every world unlocked. In Play with friends only the host needs a world; guests join free.
 
 Optional Player Won subscription (monthly or yearly) unlocks every pack while subscribed and is shared across the apps in the Miller Suite. Payment is charged to your Apple Account, and subscriptions renew automatically unless cancelled at least 24 hours before the period ends; manage or cancel in Settings. Purchases are optional: they help fund new features and fixes for new OS and device releases, and one person maintains 24+ apps.
 
@@ -66,7 +66,7 @@ Quick tour for review: the home screen offers the three modes (Wheel, Search, Ch
 
 Ten seasonal worlds (Winter, Spring, Easter, Summer, Fourth of July, Autumn, Halloween, Harvest, Snowfall, Midnight) appear in the world strip only during their calendar windows — worlds absent on the review date are intentionally out of season, not missing.
 
-Kern is free with optional in-app purchases: five non-consumable world packs ($1.99 each) and the optional Player Won / Ultimate auto-renewing subscriptions. Everything is reachable from the pack store: tap any locked world (for example Desert on the home screen) to open it. Worlds are scenery and music only; no mode or puzzle is gated, and one pack can be claimed free. Anyone who bought the app while it was paid (any build before 1.3.0, build 51) has every world automatically, read from the App Store app transaction; this cannot be seen in review because sandbox reports a placeholder version. No ads and no data collection.
+Kern is free with optional in-app purchases: five non-consumable world packs ($1.99 each), Every World (one non-consumable for all five packs and any world added later, this app only) and the optional Player Won / Ultimate auto-renewing subscriptions. Everything is reachable from the pack store: tap any locked world (for example Desert on the home screen) to open it. Worlds are scenery and music only; no mode or puzzle is gated, and one pack can be claimed free. Anyone who bought the app while it was paid (any build before 1.3.0, build 51) has every world automatically, read from the App Store app transaction; this cannot be seen in review because sandbox reports a placeholder version. No ads and no data collection.
 
 ## marketing_url
 https://wemiller.com/apps/kern/

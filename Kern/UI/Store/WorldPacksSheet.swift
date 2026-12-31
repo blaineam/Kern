@@ -2,7 +2,7 @@
 //  WorldPacksSheet.swift
 //  Kern
 //
-//  The one place Kern asks for money: five world packs, the free pick, Player Won and Ultimate, on the shared showcase
+//  The one place Kern asks for money: Every World, five world packs, the free pick, Player Won and Ultimate, on the shared showcase
 //  paywall (the content is in PaywallContent.swift). Buying stays where it was: packs in `WorldPackStore`, plans in the
 //  shared `SuitePaywallModel`.
 //
@@ -24,8 +24,8 @@ struct WorldPacksSheet: View {
     private let packs = WorldPackStore.shared
 
     var body: some View {
-        SuiteShowcaseView(store: store, content: .kern(thanks: thanks, freePick: freePick), style: .kern, focus: focusID) { bought in
-            // After a pack the screen stays, because the rest is still for sale. A plan opens every pack.
+        SuiteShowcaseView(store: store, content: .kern(thanks: thanks, freePick: freePick, everyWorld: !packs.hasEveryPackSeparately), style: .kern, focus: focusID) { bought in
+            // After a pack the screen stays, because the rest is still for sale. Every World and the plans open every pack.
             if WorldPack.pack(forProductID: bought) == nil { isPresented = false }
         }
         .task {
@@ -76,7 +76,7 @@ final class WorldPackShowcaseStore: SuiteShowcaseStore {
     }
 
     var offers: [SuiteShowcaseOffer] {
-        WorldPack.allCases.compactMap { pack in
+        let each: [SuiteShowcaseOffer] = WorldPack.allCases.compactMap { pack in
             let owned = packs.isUnlocked(pack)
             // No price yet and not theirs: the App Store hasn't answered, so it isn't offered.
             guard let price = price(for: pack) ?? (owned ? "" : nil) else { return nil }
@@ -85,14 +85,26 @@ final class WorldPackShowcaseStore: SuiteShowcaseStore {
                                           : pack.worlds.count == 3 ? String(localized: "3 worlds") : String(localized: "4 worlds"),
                                       displayPrice: price, price: 0, term: .once, owned: owned)
         }
+        return everyWorldOffer + each
     }
 
-    private func price(for pack: WorldPack) -> String? {
+    /// First in the list, and left out for someone who already has each pack on its own.
+    private var everyWorldOffer: [SuiteShowcaseOffer] {
+        let owned = packs.everythingUnlocked
+        guard !packs.hasEveryPackSeparately, let listed = price(WorldAccess.everyWorldProductID, list: "$5.99") ?? (owned ? "" : nil) else { return [] }
+        let count = WorldPack.allCases.reduce(0) { $0 + $1.worlds.count }
+        return [SuiteShowcaseOffer(id: WorldAccess.everyWorldProductID, name: String(localized: "Every World"),
+                                   detail: String(localized: "\(count) worlds, later ones too"), displayPrice: listed, price: 0, term: .once, owned: owned)]
+    }
+
+    private func price(for pack: WorldPack) -> String? { price(pack.productID, list: "$1.99") }
+
+    private func price(_ productID: String, list: String) -> String? {
         #if DEBUG
-        // UI-test mode has no App Store: the free app sells each pack at the list price.
-        if UITestMode.isActive { return "$1.99" }
+        // UI-test mode has no App Store: the free app sells everything at the list price.
+        if UITestMode.isActive { return list }
         #endif
-        return packs.prices[pack]
+        return packs.prices[productID]
     }
 
     var busy: Bool { packs.isWorking }
@@ -102,8 +114,13 @@ final class WorldPackShowcaseStore: SuiteShowcaseStore {
         await PlayerWonAccess.shared.refresh()
     }
     func buy(_ id: String) async -> SuiteShowcaseOutcome {
-        guard let pack = WorldPack.pack(forProductID: id) else { return .failed }
         let before = packs.message
+        if id == WorldAccess.everyWorldProductID {
+            await packs.buyEveryWorld()
+            if packs.ownsEveryWorld { return .bought }
+            return packs.message == before ? .cancelled : .failed
+        }
+        guard let pack = WorldPack.pack(forProductID: id) else { return .failed }
         await packs.buy(pack)
         if packs.ownedPacks.contains(pack) { return .bought }
         return packs.message == before ? .cancelled : .failed

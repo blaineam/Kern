@@ -5,6 +5,7 @@ import XCTest
 /// attachment is named after the product id.
 final class ReviewShotUITests: KernUITestCase {
     private let products = [
+        "com.blainemiller.Kern.allworlds",
         "com.blainemiller.Kern.pack.openair",
         "com.blainemiller.Kern.pack.study",
         "com.blainemiller.Kern.pack.fall",

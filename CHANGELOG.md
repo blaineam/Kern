@@ -4,6 +4,9 @@ All notable changes to Kern are documented here.
 
 ## [1.3.0]
 
+### Added
+- **Every World:** one purchase that unlocks all five packs and every world added later. No subscription.
+
 ### Changed
 - The pictures on the plans screen are no longer cut off at the edges.
 - The gem that opens plans and packs now shows on every screen, and the note about optional paid features is translated again.

@@ -161,8 +161,10 @@ private struct FakeSource: WorldPackEntitlementSource {
         original.map { OriginalInstall(version: $0, isProduction: production) }
     }
     func purchasedProductIDs() async -> Set<String> { purchased }
-    func prices() async -> [WorldPack: String] { Dictionary(uniqueKeysWithValues: WorldPack.allCases.map { ($0, "$1.99") }) }
-    func purchase(_ pack: WorldPack) async throws -> Bool { buyResult }
+    func prices() async -> [String: String] {
+        Dictionary(uniqueKeysWithValues: WorldAccess.ownProductIDs.map { ($0, $0 == WorldAccess.everyWorldProductID ? "$5.99" : "$1.99") })
+    }
+    func purchase(_ productID: String) async throws -> Bool { buyResult }
     func sync() async {}
 }
 
@@ -184,7 +186,8 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
             #expect(store.isUnlocked(world) == WorldAccess.isFree(world), "\(world)")
         }
         #expect(!store.everythingUnlocked)
-        #expect(store.prices[.fall] == "$1.99")
+        #expect(store.prices[WorldPack.fall.productID] == "$1.99")
+        #expect(store.prices[WorldAccess.everyWorldProductID] == "$5.99")
     }
 
     @Test func aPaidUpfrontBuyerKeepsEveryWorld() async {
@@ -223,6 +226,77 @@ private struct ActiveBundle: PackEntitlementSource { var isActive: Bool { true }
         // A fresh store with no network answer still starts unlocked from the cache.
         let offline = make(FakeSource(original: nil))
         #expect(offline.isUnlocked(.halloween))
+    }
+
+    // MARK: Every World
+
+    @Test func everyWorldHasItsOwnProductAndReadsAsNoPackOrPlan() {
+        #expect(WorldAccess.everyWorldProductID == "com.blainemiller.Kern.allworlds")
+        #expect(WorldPack.pack(forProductID: WorldAccess.everyWorldProductID) == nil)
+        #expect(SuiteProductID.parse(WorldAccess.everyWorldProductID) == nil, "it must never read as a plan for other apps")
+        #expect(WorldAccess.ownProductIDs.count == WorldPack.allCases.count + 1)
+    }
+
+    @Test func buyingEveryWorldUnlocksAllOfThemAndHoldsOffline() async {
+        let store = make(FakeSource(original: "9999"))
+        #expect(!store.ownsSomething)
+        await store.buyEveryWorld()
+        #expect(store.ownsEveryWorld && store.everythingUnlocked && store.ownsSomething)
+        #expect(WorldID.allCases.allSatisfy { store.isUnlocked($0) })
+        #expect(WorldPack.allCases.allSatisfy { store.isUnlocked($0) })
+        #expect(!store.isPaidBuyer, "it is a purchase, not the old paid app")
+        // A plan that ends takes nothing away.
+        store.bundles = [ActiveBundle()]
+        store.bundles = [NoBundleEntitlement()]
+        #expect(store.isUnlocked(.desert))
+        // The next start has no network yet.
+        #expect(make(FakeSource(original: nil)).isUnlocked(.desert))
+    }
+
+    @Test func everyWorldIsRestoredAndRelocksAfterARefund() async {
+        let restored = make(FakeSource(original: "9999", purchased: [WorldAccess.everyWorldProductID]))
+        await restored.restore()
+        #expect(restored.message == nil)
+        #expect(restored.ownsEveryWorld && restored.isUnlocked(.midnight))
+        let refunded = make(FakeSource(original: "9999"))
+        await refunded.refresh()
+        #expect(!refunded.ownsEveryWorld && !refunded.isUnlocked(.midnight))
+    }
+
+    @Test func aCancelledEveryWorldPurchaseUnlocksNothing() async {
+        let store = make(FakeSource(original: "9999", buyResult: false))
+        await store.buyEveryWorld()
+        #expect(!store.ownsEveryWorld && !store.isUnlocked(.desert))
+    }
+
+    @Test func thePlansScreenSellsEveryWorldFirstAndNeverTwice() async throws {
+        let id = WorldAccess.everyWorldProductID
+        let store = make(FakeSource(original: "9999"))
+        let screen = WorldPackShowcaseStore(packs: store)
+        #expect(screen.offers.isEmpty, "no price from the App Store yet, so nothing is offered")
+        await store.refresh()
+        #expect(screen.offers.map(\.id) == WorldAccess.ownProductIDs)
+        let offer = try #require(screen.offers.first)
+        #expect(offer.displayPrice == "$5.99" && offer.term == .once && !offer.owned && offer.bundle == nil)
+        #expect(await screen.buy(id) == .bought)
+        #expect(screen.offers.allSatisfy { $0.owned }, "nothing of Kern's own is left to sell")
+        // Someone who already has each pack on its own isn't sold the same worlds again.
+        let collector = make(FakeSource(original: "9999", purchased: Set(WorldPack.allCases.map(\.productID))))
+        await collector.refresh()
+        #expect(collector.hasEveryPackSeparately)
+        #expect(!WorldPackShowcaseStore(packs: collector).offers.contains { $0.id == id })
+        // Earlier buyers see it as theirs.
+        let earlier = make(FakeSource(original: "5"))
+        await earlier.refresh()
+        #expect(WorldPackShowcaseStore(packs: earlier).offers.first { $0.id == id }?.owned == true)
+    }
+
+    @Test func theFreePickStaysInViewBeforeAnythingIsPaid() {
+        let pick = SuiteShowcaseContent.FreePick(productIDs: [WorldPack.winter.productID], note: "", confirmation: "", button: { _ in "" }, claim: { _ in })
+        #expect(SuiteShowcaseContent.kern(freePick: pick).preselected == WorldPack.winter.productID)
+        #expect(SuiteShowcaseContent.kern().preselected == WorldAccess.everyWorldProductID)
+        #expect(SuiteShowcaseContent.kern().featured.first == WorldAccess.everyWorldProductID)
+        #expect(SuiteShowcaseContent.kern(everyWorld: false).preselected == WorldPack.winter.productID)
     }
 
     @Test func aFailedBuyStaysLocked() async {

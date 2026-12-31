@@ -7,8 +7,9 @@
 //  help anyone win. Three evergreen worlds and every game mode stay free;
 //  the other fifteen worlds come in five themed packs ($1.99 each, one-time,
 //  non-consumable). Every player may also claim ONE pack free, of their
-//  choice, once. The Player Won subscription unlocks all of them while it
-//  lasts.
+//  choice, once. "Every World" ($5.99, one-time) unlocks all of them and any
+//  world added later (owner, 2026-12-31). The Player Won subscription unlocks
+//  all of them while it lasts.
 //
 //  Owner rule (2026-12-30): the app is free; anyone who PAID for it up front
 //  ($4.99), on any build, gets every world unlocked automatically. Paid buyers
@@ -80,6 +81,12 @@ struct OriginalInstall: Sendable, Equatable {
 enum WorldAccess {
     static let bundleID = "com.blainemiller.Kern"
 
+    /// "Every World": one non-consumable for every pack and every world added later ($5.99). Kern only.
+    static let everyWorldProductID = "\(bundleID).allworlds"
+
+    /// Everything Kern itself sells: the unlock, then the packs.
+    static let ownProductIDs = [everyWorldProductID] + WorldPack.allCases.map(\.productID)
+
     /// The first build downloadable for free (1.3.0). Every build sold while
     /// Kern cost $4.99 is below it: 1...50 (Xcode Cloud's run counter restarted
     /// once, so numbers are 18...35, then 1...3, then 42...50). If another
@@ -112,7 +119,7 @@ enum WorldAccess {
                                                 environment: install.isProduction ? .production : .sandbox, cutoff: cutoff)
     }
 
-    /// `everything`: grandfathered, or covered by Player Won. `packs`: bought or claimed.
+    /// `everything`: grandfathered, Every World, or covered by Player Won. `packs`: bought or claimed.
     static func isUnlocked(_ world: WorldID, packs: Set<WorldPack>, everything: Bool) -> Bool {
         if everything || isFree(world) { return true }
         guard let pack = WorldPack.pack(containing: world) else { return true }
