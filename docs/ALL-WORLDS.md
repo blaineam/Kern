@@ -53,4 +53,4 @@ Five packs cost $9.95, or $7.96 for the four left after the free pick.
 - `Kern paywall.xcassets`: `Paywall-everyworld` and `Paywall-everyworld-wide`, made from the pack cards' own panels.
 - `Localizable.xcstrings`: three new strings in eight languages, machine-written.
 - `Kern.storekit`, `scripts/asc-packs.mjs`, `Tools/kern_scenes.py` (`packs-everyworld`).
-- Tests: seven new in `WorldPackTests`, one in `PurchaseFlowTests`, one in `WorldPackUITests`.
+- Tests: six new in `WorldPackTests`, one in `PurchaseFlowTests`, one in `WorldPackUITests`.
