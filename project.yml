@@ -102,12 +102,16 @@ targets:
     platform: iOS
     sources:
       - path: KernUITests
+      - path: Kern.storekit
+        buildPhase: resources
     dependencies:
       - target: Kern
       - package: KernCore
         product: KernCore
     settings:
       base:
+        # StoreKitTest's own header uses a deprecated StoreKit type (see the unit tests). Swift warnings are still errors.
+        OTHER_SWIFT_FLAGS: "$(inherited) -Xcc -Wno-error=deprecated-declarations"
         PRODUCT_BUNDLE_IDENTIFIER: com.blainemiller.KernUITests
         GENERATE_INFOPLIST_FILE: YES
         TEST_TARGET_NAME: Kern
@@ -142,7 +146,6 @@ schemes:
       storeKitConfiguration: Kern.storekit
     test:
       config: Debug
-      storeKitConfiguration: Kern.storekit
       gatherCoverageData: true
       coverageTargets:
         - Kern

@@ -1,5 +1,6 @@
 import KernCore
 import XCTest
+import StoreKitTest
 
 /// The day every UI test plays. The app generates its daily boards for this
 /// day under `-UITestDay`, and `Oracle` computes the very same boards here
@@ -52,11 +53,25 @@ enum Oracle {
 /// seeded state (`-UITestMode`), so tests never depend on one another.
 @MainActor
 class KernUITestCase: XCTestCase {
+
+    /// The scheme's StoreKit configuration applies to Run only, so each UI test opens the local store itself.
+    private var store: SKTestSession?
+
+    private func openStore() {
+        do {
+            let session = try SKTestSession(configurationFileNamed: "Kern")
+            session.resetToDefaultState()
+            session.disableDialogs = true
+            session.clearTransactions()
+            store = session
+        } catch { XCTFail("the local store did not open: \(error)") }
+    }
     var app: XCUIApplication!
 
     var isPad: Bool { UIDevice.current.userInterfaceIdiom == .pad }
 
     override func setUpWithError() throws {
+        openStore()
         continueAfterFailure = false
     }
 
