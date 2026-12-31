@@ -105,7 +105,10 @@ enum WorldAccess {
     /// its purchase date. Sandbox, TestFlight and App Review never count, so they see the pack store.
     static func isGrandfathered(_ install: OriginalInstall?) -> Bool {
         guard let install else { return false }
-        return SuiteGrandfather.isGrandfathered(originalAppVersion: install.version, originalPurchaseDate: install.date,
+        // A version with a missing part ("1.") is unreadable and proves nothing; the purchase date still can.
+        let parts = install.version.trimmingCharacters(in: .whitespaces).split(separator: ".", omittingEmptySubsequences: false)
+        let version = parts.contains("") ? nil : install.version
+        return SuiteGrandfather.isGrandfathered(originalAppVersion: version, originalPurchaseDate: install.date,
                                                 environment: install.isProduction ? .production : .sandbox, cutoff: cutoff)
     }
 

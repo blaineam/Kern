@@ -3,16 +3,22 @@ import StoreKit
 import StoreKitTest
 @testable import Kern
 
-/// The real StoreKit source, except for the one call a simulator with no Apple Account can't finish: `AppStore.sync()`
-/// waits there for a sign-in that never comes. That restore asks for it is still checked.
+/// The real StoreKit source for everything a simulator with no Apple Account can answer: products, buying and
+/// entitlements. Apple's two account calls wait there for a sign-in that never comes, so they are stood in for:
+/// `AppStore.sync()` (that restore asks for it is still checked) and `AppTransaction` (no verified answer; the
+/// earlier-buyer rule has its own tests).
 private struct NoAccountSource: WorldPackEntitlementSource {
     final class Asked: @unchecked Sendable { var sync = false }
     let real = StoreKitWorldPackSource()
     let asked = Asked()
-    func originalInstall() async -> OriginalInstall? { await real.originalInstall() }
+    func originalInstall() async -> OriginalInstall? { nil }
     func purchasedProductIDs() async -> Set<String> { await real.purchasedProductIDs() }
     func prices() async -> [WorldPack: String] { await real.prices() }
-    func purchase(_ pack: WorldPack) async throws -> Bool { try await real.purchase(pack) }
+    func purchase(_ pack: WorldPack) async throws -> Bool {
+        let bought = try await real.purchase(pack)
+        print("paywall step: bought \(pack.rawValue) \(bought)")
+        return bought
+    }
     func sync() async { asked.sync = true }
 }
 
