@@ -57,7 +57,7 @@ export default {
     lifetime: {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'Kern',
-      destination: 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0',
+      destination: `platform=iOS Simulator,name=iPhone 17 Pro,OS=${process.env.GITHUB_ACTIONS ? 'latest' : '27.0'}`,
       xcodegen: true,
       derivedDataPath: dd('ios'),
       extraArgs: ['-only-testing:KernTests/LifetimeUnlockTests', '-collect-test-diagnostics', 'never'],
@@ -68,7 +68,7 @@ export default {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'Kern',
       // OS pinned: two runtimes can each have a booted "iPhone 17 Pro".
-      destination: 'platform=iOS Simulator,name=iPhone 17 Pro,OS=27.0',
+      destination: `platform=iOS Simulator,name=iPhone 17 Pro,OS=${process.env.GITHUB_ACTIONS ? 'latest' : '27.0'}`,
       xcodegen: true,
       derivedDataPath: dd('ios'),
       // MillerKit is a vendored package; the figure is Kern.app's own code. Ratchet up, never down;
@@ -92,7 +92,7 @@ export default {
     'review-shot': {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'KernUI',
-      destination: 'platform=iOS Simulator,name=Kern UI iPhone 17 Pro,OS=27.0',
+      destination: `platform=iOS Simulator,name=Kern UI iPhone 17 Pro,OS=${process.env.GITHUB_ACTIONS ? 'latest' : '27.0'}`,
       shutdownSimulator: true,
       extraArgs: ['-collect-test-diagnostics', 'never', '-only-testing:KernUITests/ReviewShotUITests'],
       xcodegen: true,
@@ -103,7 +103,7 @@ export default {
     'ui-iphone': {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'KernUI',
-      destination: 'platform=iOS Simulator,name=Kern UI iPhone 17 Pro,OS=27.0',
+      destination: `platform=iOS Simulator,name=Kern UI iPhone 17 Pro,OS=${process.env.GITHUB_ACTIONS ? 'latest' : '27.0'}`,
       shutdownSimulator: true,
       // A simulator-side crash otherwise stalls the run 10 minutes collecting diagnostics.
       extraArgs: ['-collect-test-diagnostics', 'never'],
@@ -117,7 +117,7 @@ export default {
     'ui-ipad': {
       type: 'xcodebuild-test',
       project: 'Kern.xcodeproj', scheme: 'KernUI',
-      destination: 'platform=iOS Simulator,name=Kern UI iPad Pro 13-inch (M5),OS=27.0',
+      destination: `platform=iOS Simulator,name=Kern UI iPad Pro 13-inch (M5),OS=${process.env.GITHUB_ACTIONS ? 'latest' : '27.0'}`,
       shutdownSimulator: true,
       // A simulator-side crash otherwise stalls the run 10 minutes collecting diagnostics.
       extraArgs: ['-collect-test-diagnostics', 'never'],
