@@ -1,0 +1,1078 @@
+{
+ "app": "Kern",
+ "version": "1.2.3",
+ "problems": [],
+ "pictures": [
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "en-US",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "en-US",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "en-US",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "en-US",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "en-US",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "en-US",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "de-DE",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "de-DE",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "de-DE",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "de-DE",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "de-DE",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "de-DE",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "es-ES",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "es-ES",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "es-ES",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "es-ES",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "es-ES",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "es-ES",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "fr-FR",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "fr-FR",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "fr-FR",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "fr-FR",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "fr-FR",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "fr-FR",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "it",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "it",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "it",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "it",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "it",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "it",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ja",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ja",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ja",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ja",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ja",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ja",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ko",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ko",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ko",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ko",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ko",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "ko",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "pt-BR",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "pt-BR",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "pt-BR",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "pt-BR",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "pt-BR",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "pt-BR",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "zh-Hans",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "zh-Hans",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "zh-Hans",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "zh-Hans",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "zh-Hans",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_65",
+   "locale": "zh-Hans",
+   "picture": "06-home-midnight",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "en-US",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "en-US",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "en-US",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "en-US",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "en-US",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "en-US",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "de-DE",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "de-DE",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "de-DE",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "de-DE",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "de-DE",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "de-DE",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "es-ES",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "es-ES",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "es-ES",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "es-ES",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "es-ES",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "es-ES",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "fr-FR",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "fr-FR",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "fr-FR",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "fr-FR",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "fr-FR",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "fr-FR",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "it",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "it",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "it",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "it",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "it",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "it",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ja",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ja",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ja",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ja",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ja",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ja",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ko",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ko",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ko",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ko",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ko",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "ko",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "pt-BR",
+   "picture": "01-home-ocean",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "pt-BR",
+   "picture": "02-wheel-sunset",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "pt-BR",
+   "picture": "03-search-forest",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "pt-BR",
+   "picture": "04-chain-library",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "pt-BR",
+   "picture": "05-complete-printshop",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "pt-BR",
+   "picture": "06-home-midnight",
+   "state": "same",
+   "differs": 0.0
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "zh-Hans",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "zh-Hans",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "zh-Hans",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "zh-Hans",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "zh-Hans",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPAD_PRO_3GEN_129",
+   "locale": "zh-Hans",
+   "picture": "06-home-midnight",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "en-US",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "en-US",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "en-US",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "en-US",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "en-US",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "de-DE",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "de-DE",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "de-DE",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "de-DE",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "de-DE",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "es-ES",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "es-ES",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "es-ES",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "es-ES",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "es-ES",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "fr-FR",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "fr-FR",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "fr-FR",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "fr-FR",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "fr-FR",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "it",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "it",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "it",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "it",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "it",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ja",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ja",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ja",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ja",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ja",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ko",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ko",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ko",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ko",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "ko",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "pt-BR",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "pt-BR",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "pt-BR",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "pt-BR",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "pt-BR",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "zh-Hans",
+   "picture": "01-home-ocean",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "zh-Hans",
+   "picture": "02-wheel-sunset",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "zh-Hans",
+   "picture": "03-search-forest",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "zh-Hans",
+   "picture": "04-chain-library",
+   "state": "new",
+   "differs": null
+  },
+  {
+   "slot": "APP_IPHONE_DUO",
+   "locale": "zh-Hans",
+   "picture": "05-complete-printshop",
+   "state": "new",
+   "differs": null
+  }
+ ]
+}
