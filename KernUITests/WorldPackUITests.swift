@@ -9,7 +9,7 @@ final class WorldPackUITests: KernUITestCase {
     private func reveal(_ e: XCUIElement) {
         for _ in 0..<14 {
             if e.exists && e.isHittable { return }
-            element("SuiteShowcasePage").swipeUp(velocity: .slow)
+            app.swipeUp(velocity: .slow)
         }
     }
 
