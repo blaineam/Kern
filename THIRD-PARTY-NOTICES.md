@@ -9,3 +9,5 @@ These parts of Kern keep their own licenses.
 | TetherKit, by Blaine Miller | Swift package, from the Tether repository | see that repository |
 | MillerSuite, by Blaine Miller | Swift package, from the ark repository | see that repository |
 | MillerKit, by Blaine Miller | Swift package | MIT |
+
+The notices that ship inside the app are in `Kern/Resources/Acknowledgements.txt`.
