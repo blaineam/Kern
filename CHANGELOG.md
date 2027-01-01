@@ -4,6 +4,10 @@ All notable changes to Kern are documented here.
 
 ## [1.3.0]
 
+### Security
+- The app ships Apple's privacy manifest.
+- Refunded plans and packs are recognised, and purchases are checked more strictly.
+
 ### Added
 - **Every World:** one purchase that unlocks all five packs and every world added later. No subscription.
 
