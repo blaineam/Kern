@@ -46,7 +46,7 @@ Términos de uso (EULA): https://www.apple.com/legal/internet-services/itunes/de
 
 Construido en silencio:
 
-Sin cuentas. Sin anuncios. Sin recopilación de datos: nada sale de tu dispositivo salvo las puntuaciones de Game Center que decidas publicar. Funciona totalmente sin conexión, en iPhone y iPad, en cualquier tamaño de ventana.
+Sin cuentas. Sin anuncios. Sin recopilación de datos. Dos cosas pueden salir de tu dispositivo, y solo si tú quieres: una puntuación de Game Center que publiques y, cuando compites con amigos, el nombre que escribes y tus puntuaciones de la carrera, que pasan por un relé que no guarda nada. Funciona totalmente sin conexión, en iPhone y iPad, en cualquier tamaño de ventana.
 
 Trata tus letras con cariño.
 

@@ -46,7 +46,7 @@ Termos de Uso (EULA): https://www.apple.com/legal/internet-services/itunes/dev/s
 
 Feito do jeito quieto:
 
-Sem contas. Sem anúncios. Sem coleta de dados — nada sai do seu aparelho além das pontuações do Game Center que você escolher publicar. Funciona totalmente offline, no iPhone e no iPad, em qualquer tamanho de janela.
+Sem contas. Sem anúncios. Sem coleta de dados. Duas coisas podem sair do seu aparelho, e só quando você quiser: uma pontuação do Game Center que você publicar e, quando disputar com amigos, o nome que você digitar e as suas pontuações da corrida, repassados por um relay que não guarda nada. Funciona totalmente offline, no iPhone e no iPad, em qualquer tamanho de janela.
 
 Trate suas letras com carinho.
 

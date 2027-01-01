@@ -44,7 +44,7 @@ Terms of Use (EULA): https://www.apple.com/legal/internet-services/itunes/dev/st
 
 Built the quiet way:
 
-No accounts. No ads. No data collection — nothing leaves your device except the Game Center scores you choose to post. Works fully offline, on iPhone and iPad, in any window size. Music is generated on device, so no two sessions sound the same.
+No accounts. No ads. No data collection. Two things can leave your device, and only when you choose them: a Game Center score you post and, when you race friends, the name you type and your race scores, passed on by a relay that stores nothing. Works fully offline, on iPhone and iPad, in any window size. Music is generated on device, so no two sessions sound the same.
 
 Handle your letters with care.
 
@@ -58,9 +58,9 @@ Three word games, one fair score, in living worlds. New: optional world packs, o
 Kern is now free to download. If you bought it, thank you: every world is unlocked for you automatically.
 
 ## review_notes
-Kern is a fully offline word game. No account, login, or network connection is required for any feature — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
+Kern is a word game that plays fully offline. No account or login is required, and playing needs no network connection — all puzzles are generated on the device, and the dictionary and all content ship inside the app.
 
-Game Center is the only online surface and is entirely optional: signing in enables daily leaderboards and achievements; declining changes nothing else about the game.
+Game Center and Play with friends are the online parts, and both are entirely optional. Signing in to Game Center enables daily leaderboards and achievements. Play with friends sends the name the player types and their race scores to the others in the race, through a small relay that stores nothing. Using neither changes nothing else about the game.
 
 Quick tour for review: the home screen offers the three modes (Wheel, Search, Chain) — tap any to play today's daily puzzle. Once a day's puzzle is solved, the same button continues into endless free-play boards. The lightbulb in a puzzle grants 3 hints (animates a findable word); tapping any found word opens the system dictionary definition (on-device, offline). The strip at the bottom switches worlds (visual themes; Shuffle rotates them). The gear opens Settings (music and sound-effect toggles, replay tutorial, rate/about). Daily puzzles are derived from the device's calendar date, so every player worldwide sees the same boards on the same day; replaying a mode the same day does not resubmit scores.
 

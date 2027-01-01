@@ -46,7 +46,7 @@ Conditions d’utilisation (EULA): https://www.apple.com/legal/internet-services
 
 Construit en silence :
 
-Pas de compte. Pas de publicité. Aucune collecte de données — rien ne quitte votre appareil, hormis les scores Game Center que vous choisissez de publier. Fonctionne entièrement hors ligne, sur iPhone et iPad, dans toutes les tailles de fenêtre.
+Pas de compte. Pas de publicité. Aucune collecte de données. Seuls sortent, si vous le voulez, un score Game Center et, contre des amis, le nom saisi et vos scores, via un relais qui ne garde rien. Fonctionne entièrement hors ligne, sur iPhone et iPad, dans toutes les tailles de fenêtre.
 
 Maniez vos lettres avec soin.
 

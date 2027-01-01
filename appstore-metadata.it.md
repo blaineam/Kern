@@ -46,7 +46,7 @@ Termini di utilizzo (EULA): https://www.apple.com/legal/internet-services/itunes
 
 Costruito in silenzio:
 
-Niente account. Niente pubblicità. Nessuna raccolta dati — nulla lascia il tuo dispositivo, tranne i punteggi Game Center che scegli di pubblicare. Funziona completamente offline, su iPhone e iPad, in ogni dimensione di finestra.
+Niente account. Niente pubblicità. Nessuna raccolta dati. Due cose possono lasciare il tuo dispositivo, e solo se lo vuoi: un punteggio Game Center che pubblichi e, quando gareggi con gli amici, il nome che scrivi e i tuoi punteggi della gara, passati da un relay che non conserva nulla. Funziona completamente offline, su iPhone e iPad, in ogni dimensione di finestra.
 
 Tratta le tue lettere con cura.
 

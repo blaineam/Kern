@@ -46,7 +46,7 @@ Nutzungsbedingungen (EULA): https://www.apple.com/legal/internet-services/itunes
 
 Leise gebaut:
 
-Keine Konten. Keine Werbung. Keine Datensammlung – nichts verlässt dein Gerät außer den Game-Center-Scores, die du selbst postest. Funktioniert komplett offline, auf iPhone und iPad, in jeder Fenstergröße.
+Keine Konten. Keine Werbung. Keine Datensammlung. Zwei Dinge können dein Gerät verlassen, und nur wenn du es willst: ein Game-Center-Score, den du postest, und beim Rennen mit Freunden der Name, den du eingibst, und deine Rennergebnisse. Ein Relay gibt sie weiter und speichert nichts. Funktioniert komplett offline, auf iPhone und iPad, in jeder Fenstergröße.
 
 Geh achtsam mit deinen Buchstaben um.
 
